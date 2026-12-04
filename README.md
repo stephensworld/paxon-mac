@@ -2,6 +2,12 @@
 
 # Paxon – Packet Radio Terminal
 
+> **Note:** This repository is an unofficial macOS port, not made by the original author
+> (original: [github.com/udvlp/Paxon](https://github.com/udvlp/Paxon)). It is a native app
+> for Apple Silicon, built with Free Pascal/Lazarus, and still work in progress (branch
+> `macos-port`). In addition to the Windows version it supports AXUDP as a device.
+> Details, status and build instructions: [mac/README.md](mac/README.md) (German).
+
 Paxon is a terminal program for amateur radio **packet radio**, written in Object Pascal
 (Delphi 7) for Windows. Development started in 1996, and it was widely used in the
 German-speaking packet radio network.

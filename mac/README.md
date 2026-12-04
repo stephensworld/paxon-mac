@@ -37,7 +37,9 @@ Das Symbol ist `mac/icon/Paxon.svg` (Neuzeichnung), gerendert nach
   Gerätestatus und Info öffnen sich und sind für macOS skaliert.
 - Klänge (Wave-Dateien und Töne) und Drucken (über den Druckdialog von macOS,
   auch als PDF) funktionieren; die mitgelieferten Klangschemata liegen im Bündel
-  unter `Contents/Resources/Sound`.
+  unter `Contents/Resources/Sound`. Da es kein Installationsprogramm gibt,
+  gelten die Standardklänge des Windows-Setups, solange ein Ereignis nie
+  eingestellt wurde (u. a. `//RING`).
 - Hostmode-TNC über serielle Schnittstelle (`/dev/cu.*`) ist portiert und mit
   dem TNC-Simulator geprüft (Verbindungsauf- und -abbau, Fernsteuerbefehle,
   AutoBin und Didadit in beide Richtungen bytegenau, Textversand), aber noch
@@ -46,12 +48,17 @@ Das Symbol ist `mac/icon/Paxon.svg` (Neuzeichnung), gerendert nach
   Port der Gegenstelle sowie der eigene Port. Das AX.25-Protokoll (Schicht 2,
   Modulo 8) läuft dabei im Programm (`src/Ax25TncU.pas`) und hängt als
   „TNC in Software“ hinter der Hostmode-Logik. Im Feld Initialisierung gehen
-  u. a. `O <MaxFrame>`, `F <Frack in s>`, `N <Wiederholungen>`. Geprüft zwischen
-  zwei Paxon-Instanzen über ein Relais, auch mit 15 % Paketverlust; noch nicht
-  gegen einen fremden Knoten.
+  u. a. `O <MaxFrame>`, `F <Frack in s>`, `N <Wiederholungen>`. Automatisch
+  geprüft zwischen zwei Paxon-Instanzen über ein Relais, auch mit 15 %
+  Paketverlust; im praktischen Einsatz gegen einen AXUDP-Knoten verbunden, dort
+  aber nicht systematisch getestet. Die Firewall muss UDP auf dem eigenen Port
+  durchlassen.
 - Nicht enthalten: FlexNet, TFWin, PGP, Sprach-DLLs, Übernahme alter
   Windows-Einstellungen.
 - Einstellungen liegen in `~/.config/Paxon Terminal/reg.xml`.
+- Bekannte Fehler: Die Einstellungsdatei kann von zwei Threads gleichzeitig
+  geschrieben werden; selten erscheint dann die Fehlermeldung „Unable to create
+  file … reg.xml“.
 
 ## Entwicklungshilfen
 
