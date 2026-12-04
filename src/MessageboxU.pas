@@ -19,7 +19,7 @@ interface
 
 
 uses
-  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, ExtCtrls, StdCtrls, FormU;
+  LCLIntf, LCLType, Types, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, ExtCtrls, StdCtrls, FormU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -42,7 +42,7 @@ implementation
 
 
 uses
-  Consts;
+  LCLStrConsts;
 
 
 {$R *.dfm}
@@ -65,7 +65,7 @@ const
 
 const
   ModalResults: array[TMsgDlgBtn] of Integer = (mrYes, mrNo, mrOk, mrCancel, mrAbort, mrRetry, mrIgnore, mrAll, mrNoToAll,
-                                                mrYesToAll, 0);
+                                                mrYesToAll, 0, mrClose);
 
 var
   B: TMsgDlgBtn;
@@ -113,8 +113,9 @@ begin
   ButtonNames[mbRetry] := SRetry;
   ButtonNames[mbIgnore] := SIgnore;
   ButtonNames[mbAll] := SAll;
-  ButtonNames[mbNoToAll] := SMsgDlgNoToAll;   // from Consts: no new resource IDs (language DLLs)
-  ButtonNames[mbYesToAll] := SMsgDlgYesToAll;
+  ButtonNames[mbNoToAll] := rsMbNoToAll;   // from Consts: no new resource IDs (language DLLs)
+  ButtonNames[mbYesToAll] := rsMbYesToAll;
+  ButtonNames[mbClose] := rsMbClose;
   ButtonNames[mbHelp] := SHelp;
 
   if (mbOk in Buttons) then begin

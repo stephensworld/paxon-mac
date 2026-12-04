@@ -19,7 +19,7 @@ interface
 
 
 uses
-  PaxStorage, LCLIntf, LCLType, PaxWin, Classes, Syncobjs, Graphics, comctrls, Buttons, QueueU, GlobalU, PublisherU, SoundsConstsU, TextsConstsU;
+  LCLIntf, LCLType, Types, PaxStorage, PaxWin, Classes, SyncObjs, PaxSync, Graphics, comctrls, Buttons, QueueU, GlobalU, PublisherU, SoundsConstsU, TextsConstsU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

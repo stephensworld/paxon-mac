@@ -19,7 +19,7 @@ interface
 
 
 uses
-  LCLIntf, LCLType, PaxWin, LMessages, Messages, Classes, SysUtils;
+  LCLIntf, LCLType, Types, PaxWin, LMessages, Messages, Classes, SysUtils;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -35,7 +35,7 @@ implementation
 
 
 uses
-  DebOutU, SyncObjs, UnhandledExceptionU;
+  DebOutU, SyncObjs, PaxSync, UnhandledExceptionU;
 
 
 //

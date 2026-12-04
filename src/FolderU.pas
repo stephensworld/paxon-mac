@@ -19,7 +19,7 @@ interface
 
 
 uses
-  Classes, LCLIntf, LCLType, PaxWin, SysUtils, LMessages, Messages, Forms, Registry, StrUtils, InterfacesU, GlobalU, DebOutU;
+  Classes, LCLIntf, LCLType, Types, PaxWin, SysUtils, LMessages, Messages, Forms, Registry, StrUtils, InterfacesU, GlobalU, DebOutU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -77,6 +77,9 @@ function    ContainsReparsePoint (const BaseFolder, Path: String): Boolean;
 
 implementation
 
+uses
+  BaseUnix;
+
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -86,14 +89,13 @@ function    ContainsReparsePoint (const BaseFolder, Path: String): Boolean;
 // Both are expanded; BaseFolder itself is not checked. Parts that do not exist are ignored.
 var
   S, Base, Parent: String;
-  A: DWORD;
+  Info: BaseUnix.Stat;
 begin
   result := false;
   Base := ExcludeTrailingPathDelimiter (BaseFolder);
   S := ExcludeTrailingPathDelimiter (Path);
   while (Length (S) > Length (Base)) do begin
-    A := GetFileAttributes (PChar(S));
-    if (A <> DWORD($FFFFFFFF)) and (A and FILE_ATTRIBUTE_REPARSE_POINT <> 0) then begin
+    if (fpLStat (PChar(S), Info) = 0) and (fpS_ISLNK (Info.st_mode)) then begin
       result := true;
       exit;
     end;
@@ -163,21 +165,9 @@ end;
 
 
 function    TFolder.DataText: String;
-var
-  R: TRegistry;
+// The user's documents folder
 begin
-  R := TRegistry.create (KEY_READ or KEY_WRITE);
-  R.RootKey := HKEY_CURRENT_USER;
-  result := '';
-  if R.OpenKey ('Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders', false) then begin
-    try
-      result := R.ReadString ('Personal');
-    except
-      result := '';
-    end;
-  end;
-  result := IncludeTrailingPathDelimiter (result);
-  R.Free;
+  result := IncludeTrailingPathDelimiter (GetUserDir) + 'Documents' + PathDelim;
 end;
 
 

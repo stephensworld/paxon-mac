@@ -19,7 +19,7 @@ interface
 
 
 uses
-  LCLIntf, LCLType, PaxWin, Classes, SysUtils, LMessages, Messages, SyncObjs, InterfacesU, QueueU, SoundsConstsU;
+  LCLIntf, LCLType, Types, PaxWin, PaxSound, Classes, SysUtils, LMessages, Messages, SyncObjs, PaxSync, InterfacesU, QueueU, SoundsConstsU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -71,7 +71,7 @@ type
   end;
 
 
-  TPlaySeqThread = class (TThread)
+  TPlaySeqThread = class (TPaxThread)
     procedure   Execute; override;
   private
     FCaughtException: Exception;
@@ -143,7 +143,7 @@ const
 var
   L: Integer;
   B: Boolean;
-  H: Integer;
+  H: THandle;
 
 begin
 

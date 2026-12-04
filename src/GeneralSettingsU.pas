@@ -19,7 +19,7 @@ interface
 
 
 uses
-  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GlobalU, InterfacesU, StdCtrls, ComCtrls, ExtCtrls, SettingsU, Mask;
+  LCLIntf, LCLType, Types, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GlobalU, InterfacesU, StdCtrls, ComCtrls, ExtCtrls, SettingsU, Mask;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -121,8 +121,8 @@ begin
   AllLinesUpDown.Position := Config.ConsoleRows;
 
   // Allow only digits to be entered
-  SetWindowLong (ChannelCountEdit.Handle, GWL_STYLE, GetWindowLong (ChannelCountEdit.Handle, GWL_STYLE) or ES_NUMBER);
-  SetWindowLong (AllLinesEdit.Handle, GWL_STYLE, GetWindowLong (AllLinesEdit.Handle, GWL_STYLE) or ES_NUMBER);
+  ChannelCountEdit.NumbersOnly := true;
+  AllLinesEdit.NumbersOnly := true;
 
 end;
 

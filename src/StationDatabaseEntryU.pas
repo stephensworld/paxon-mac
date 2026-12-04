@@ -19,7 +19,7 @@ interface
 
 
 uses
-  PaxStorage, LCLIntf, LCLType, PaxWin, SysUtils, Classes, InterfacesU, GlobalU, SyncObjs, Forms, SoundsConstsU, TextsConstsU;
+  LCLIntf, LCLType, Types, PaxStorage, PaxWin, SysUtils, Classes, InterfacesU, GlobalU, SyncObjs, PaxSync, Forms, SoundsConstsU, TextsConstsU;
 
 
 // Stream names:
@@ -105,7 +105,7 @@ type
     class procedure PasswordStringsToStreamName (aMycall: string; aPasswordKind: TPasswordKind; aPasswordMethod: TPasswordMethod;
                                                  var StreamName: string);
 
-    function    _release: Integer; stdcall;
+    function    _release: Integer; cdecl;
 
     procedure   GetSoundEvent (Event: TSoundEvent; var Signal: TSignalType; var SignalWavFile: String;
                                var Announcement: TAnnouncementType);

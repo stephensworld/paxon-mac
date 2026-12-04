@@ -19,7 +19,7 @@ interface
 
 
 uses
-  Classes, LCLIntf, LCLType, PaxWin, SysUtils, LMessages, Messages, GlobalU, InterfacesU, FileStreamUlfU, SendFileU, MD5U, ConnectionAbstractU, ConnectionDidaditU, ConnectionDidaditReceiveBlockListU;
+  Classes, LCLIntf, LCLType, Types, PaxWin, SysUtils, LMessages, Messages, GlobalU, InterfacesU, FileStreamUlfU, SendFileU, MD5U, ConnectionAbstractU, ConnectionDidaditU, ConnectionDidaditReceiveBlockListU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

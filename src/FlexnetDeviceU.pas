@@ -19,7 +19,7 @@ interface
 
 
 uses
-  Classes, LCLIntf, LCLType, PaxWin, SysUtils, Controls, GlobalU, InterfacesU, DeviceU, FlexnetDeviceSettingsU, ChannelU, ChannelsU, QueueU, SyncObjs;
+  Classes, LCLIntf, LCLType, Types, PaxWin, SysUtils, Controls, GlobalU, InterfacesU, DeviceU, FlexnetDeviceSettingsU, ChannelU, ChannelsU, QueueU, SyncObjs, PaxSync;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

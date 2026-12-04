@@ -19,7 +19,7 @@ interface
 
 
 uses
-  LCLIntf, LCLType, PaxWin, LMessages, Messages, Classes, Controls, Forms, Graphics, SysUtils, ClipBrd, DragTextU, extctrls, ImgList;
+  LCLIntf, LCLType, Types, PaxWin, LMessages, Messages, Classes, Controls, Forms, Graphics, SysUtils, ClipBrd, ExtCtrls, StdCtrls, ImgList;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -78,6 +78,12 @@ type
     FScrollState: TScrollState;
     FFocused: Boolean;
     FFont: TFont;
+    FDrawFont: TFont;                 // FFont with a font that exists on this system
+    FScrollBar: TScrollBar;
+    FScrolling: Boolean;
+    FCaretShown: Boolean;
+    FDirty: Boolean;                  // buffer changed since it was last written to the file
+    FSelectTimer, FHintTimer, FHintHideTimer, FSaveTimer: TTimer;
     FCols: Integer;
     FRows: Integer;
     FLineBreak: TConsoleLineBreak;
@@ -96,8 +102,6 @@ type
     FTextBuffer: PAnsiChar;
     FBuffer: PAnsiChar;
     FFileHeader: PFileHeader;
-    FStream: TFileStream;
-    FMappingHandle: THandle;
     FFileName: AnsiString;
     FVirtualMemory: Boolean;
     FSelection: TRect;
@@ -121,8 +125,6 @@ type
     FListbackgroundColor: TColor;
 
     FGutterImages: TCustomImageList;
-
-    ApplicationEvents: TApplicationEvents;
 
     procedure   DoFontChanged (Sender: TObject);
     procedure   ResizeBuffer;
@@ -165,22 +167,24 @@ type
     procedure   SetCaretY (const Value: Integer);
     procedure   SetGutterImages (Value: TCustomImageList);
 
-    procedure   wmCreate       (var Msg: TMessage);       message WM_Create;
-    procedure   wmDestroy      (var Msg: TMessage);       message WM_Destroy;
-    procedure   wmSize         (var Msg: TwmSize);        message WM_Size;
-    procedure   wmHScroll      (var Msg: TwmHScroll);     message WM_HScroll;
-    procedure   wmVScroll      (var Msg: TwmVScroll);     message WM_VScroll;
-    procedure   wmSetFocus     (var Msg: TwmSetFocus);    message WM_SetFocus;
-    procedure   wmKillFocus    (var Msg: TwmKillFocus);   message WM_KillFocus;
-    procedure   wmGetDlgCode   (var Msg: TwmGetDlgCode);  message WM_GetDlgCode;
-    procedure   wmEraseBkgnd   (var Msg: TwmEraseBkgnd);  message WM_EraseBkgnd;
-    procedure   wmTimer        (var Msg: TMessage);       message WM_timer;
-    procedure   wmChar         (var Msg: TMessage);       message wm_char;
+    procedure   ScrollBarScroll (Sender: TObject; ScrollCode: TScrollCode; var ScrollPos: Integer);
+    procedure   SelectTimerTimer (Sender: TObject);
+    procedure   HintTimerTimer (Sender: TObject);
+    procedure   HintHideTimerTimer (Sender: TObject);
+    procedure   SaveTimerTimer (Sender: TObject);
+    procedure   SaveBuffer;
+    function    TextWidthPx: Integer;
+    procedure   DrawCells (P: PAnsiChar; Count, X, Y: Integer);
+    procedure   InvalidateArea (R: PRect);
 
   protected
 
     procedure   SetParent (AParent: TWinControl); override;
-    procedure   CreateParams (var Params: TCreateParams); override;
+    procedure   CreateWnd; override;
+    procedure   DestroyWnd; override;
+    procedure   Resize; override;
+    procedure   DoEnter; override;
+    procedure   DoExit; override;
     procedure   SetName (const NewName: TComponentName); override;
     procedure   Paint; override;
     procedure   KeyPress (var Key: AnsiChar); override;
@@ -234,11 +238,13 @@ type
     function    LastAbsNo: Cardinal;
 
     procedure   CopyToClipboard;
+    // Text of the console (one byte per character) as UTF-8
+    function    ToUTF8 (const S: AnsiString): String;
 
   published
 
-    property    OnHint: TOnHint read FOnHint write FOnHint default nil;
-    property    OnGutterClick: TOnGutterClick read FOnGutterClick write FOnGutterClick default nil;
+    property    OnHint: TOnHint read FOnHint write FOnHint;
+    property    OnGutterClick: TOnGutterClick read FOnGutterClick write FOnGutterClick;
 
     property    Align;
     property    ParentColor;
@@ -265,7 +271,6 @@ type
   end;
 
 
-procedure Register;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -282,43 +287,56 @@ const
   FileHeaderSignature = 'PaxonConsole. Copyright 2016 by Ulf Haueisen (ulf@paxon.app)'#13#10#26;
 
 
+//
+//  macOS port: the console keeps one byte per character, as it comes from the
+//  radio channel. For display the bytes are taken as Windows-1252; with ShowDOS
+//  the German umlauts of code page 437 are shown as umlauts as well.
+//
+
+const
+  // Windows-1252, 0x80..0x9F (the rest equals Latin-1)
+  CP1252High: array[$80..$9F] of Word = (
+    $20AC, $00B7, $201A, $0192, $201E, $2026, $2020, $2021, $02C6, $2030, $0160, $2039, $0152, $00B7, $017D, $00B7,
+    $00B7, $2018, $2019, $201C, $201D, $2022, $2013, $2014, $02DC, $2122, $0161, $203A, $0153, $00B7, $017E, $0178);
+
 var
-  ConvertTable: Array[#0..#255] of AnsiChar;
+  // UTF-8 text for each byte, without and with ShowDOS
+  CellText: array[Boolean, Byte] of String[4];
+
+
+function    CodepointToUTF8 (U: Cardinal): String;
+begin
+  if (U < $80) then begin
+    Result := Chr (U);
+  end else if (U < $800) then begin
+    Result := Chr ($C0 or (U shr 6)) + Chr ($80 or (U and $3F));
+  end else begin
+    Result := Chr ($E0 or (U shr 12)) + Chr ($80 or ((U shr 6) and $3F)) + Chr ($80 or (U and $3F));
+  end;
+end;
 
 
 procedure   InitConvertTable;
+const
+  // code page 437: Ä Ö Ü ä ö ü ß
+  DosCodes: array[0..6] of Byte = ($8E, $99, $9A, $84, $94, $81, $E1);
+  DosChars: array[0..6] of Word = ($C4, $D6, $DC, $E4, $F6, $FC, $DF);
 var
-  C: AnsiChar;
-  S, T: AnsiString;
-  I: Integer;
+  B: Integer;
+  U: Cardinal;
 begin
-  for C := #0 to #255 do ConvertTable[C] := C;
-  S := 'ÄÖÜäöüß´';
-  SetLength (T, Length (S));
-  CharToOem (PAnsiChar(S), PAnsiChar(T));
-  for I := 1 to Length (S) do begin
-    ConvertTable[T[I]] := S[I];
+  for B := 0 to 255 do begin
+    if (B < 32) or (B = 127) then begin
+      U := $20;
+    end else if (B >= $80) and (B <= $9F) then begin
+      U := CP1252High[B];
+    end else begin
+      U := B;
+    end;
+    CellText[false, B] := CodepointToUTF8 (U);
+    CellText[true, B] := CellText[false, B];
   end;
-end;
-
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-function    GetLastErrorText (F: DWord): AnsiString; overload;
-var
-  S: Array[0..250] of AnsiChar;
-begin
-  if FormatMessage (FORMAT_MESSAGE_FROM_SYSTEM or FORMAT_MESSAGE_MAX_WIDTH_MASK, nil, F, 0, S, 100, nil) = 0 then begin
-    StrPCopy (S, 'Nr. ' + IntToStr (F));
-  end;
-  result := AnsiString (S);
-end;
-
-
-function    GetLastErrorText: AnsiString; overload;
-begin
-  result := GetLastErrorText (GetLastError);
+  for B := 0 to 6 do CellText[true, DosCodes[B]] := CodepointToUTF8 (DosChars[B]);
 end;
 
 
@@ -355,13 +373,9 @@ begin
 
   inherited Create (AOwner);
 
-  ApplicationEvents := TApplicationEvents.create (self);
-
-  ApplicationEvents.OnDeactivate := ApplicationDeactivate;
-
   Width := 209;
   Height := 129;
-  ControlStyle := ControlStyle + [csClickEvents, csDoubleClicks, csReflector, csOpaque] - [csCaptureMouse];
+  ControlStyle := ControlStyle + [csClickEvents, csDoubleClicks, csOpaque] - [csCaptureMouse];
   FRows := 25;
   FCols := 80;
 
@@ -373,14 +387,16 @@ begin
   FFileName := '';
   FActive := false;
 
+  FCharSize := Point (8, 16);
+
+  FDrawFont := TFont.Create;
   FFont := TFont.Create;
-  FFont.Name := 'Fixedsys';
+  FFont.Name := 'Menlo';
   FFont.OnChange := DoFontChanged;
 
   FBuffer := nil;
   FTextBuffer := nil;
   FFileHeader := nil;
-  FStream := nil;
 
   FOrigin := Point (-1, -1);
 
@@ -391,26 +407,51 @@ begin
 
   FGutterWidth := 14;
 
+  FScrollBar := TScrollBar.Create (self);
+  FScrollBar.Kind := sbVertical;
+  FScrollBar.Align := alRight;
+  FScrollBar.TabStop := false;
+  FScrollBar.OnScroll := ScrollBarScroll;
+  FScrollBar.Parent := self;
+
+  FSelectTimer := TTimer.Create (self);
+  FSelectTimer.Enabled := false;
+  FSelectTimer.Interval := 20;
+  FSelectTimer.OnTimer := SelectTimerTimer;
+  FHintTimer := TTimer.Create (self);
+  FHintTimer.Enabled := false;
+  FHintTimer.OnTimer := HintTimerTimer;
+  FHintHideTimer := TTimer.Create (self);
+  FHintHideTimer.Enabled := false;
+  FHintHideTimer.OnTimer := HintHideTimerTimer;
+  FSaveTimer := TTimer.Create (self);
+  FSaveTimer.Interval := 30000;
+  FSaveTimer.OnTimer := SaveTimerTimer;
+
+  Application.AddOnDeactivateHandler (ApplicationDeactivate);
+
   InitColors;
 
   Enabled := True;
 
 end;
 
+
 destructor  TConsole.Destroy;
 begin
 
-  ApplicationEvents.Free;
+  Application.RemoveOnDeactivateHandler (ApplicationDeactivate);
 
   FCols := 0;
   FRows := 0;
   FActive := false;
 
-  ResizeBuffer; // free memory
+  ResizeBuffer; // write the file, free memory
 
   DestroyHint;
 
   FFont.Free;
+  FDrawFont.Free;
 
   inherited;
 
@@ -418,93 +459,86 @@ end;
 
 
 procedure   TConsole.InitColors;
-var
-  C1, C2: TColor;
-  DC: HDC;
-  I: Integer;
-  HighColor: Boolean;
+
+  function Mix (C1, C2: TColor; Part1: Double): TColor;
+  begin
+    C1 := ColorToRGB (C1);
+    C2 := ColorToRGB (C2);
+    Result := RGBToColor (Trunc (Red (C1) * Part1 + Red (C2) * (1 - Part1)),
+                          Trunc (Green (C1) * Part1 + Green (C2) * (1 - Part1)),
+                          Trunc (Blue (C1) * Part1 + Blue (C2) * (1 - Part1)));
+  end;
 
 begin
-
-  DC := GetDC (0);
-  try
-    I := GetDeviceCaps (DC, BITSPIXEL);
-    HighColor := (I >= 16);
-  finally
-    ReleaseDC (0, DC);
-  end;
-
-  VPalette[00] := RGB ($7F, $00, $00);
-  VPalette[01] := RGB ($9F, $00, $00);
-  VPalette[02] := RGB ($BF, $00, $00);
-  VPalette[03] := RGB ($DF, $00, $00);
-  VPalette[04] := RGB ($FF, $00, $00);
-  VPalette[05] := RGB ($00, $7F, $00);
-  VPalette[06] := RGB ($00, $9F, $00);
-  VPalette[07] := RGB ($00, $BF, $00);
-  VPalette[08] := RGB ($00, $6F, $6F);
-  VPalette[09] := RGB ($5F, $5F, $5F);
-  VPalette[10] := RGB ($00, $00, $7F);
-  VPalette[11] := RGB ($00, $00, $9F);
-  VPalette[12] := RGB ($00, $00, $BF);
-  VPalette[13] := RGB ($00, $00, $DF);
-  VPalette[14] := RGB ($00, $00, $FF);
-  VPalette[15] := RGB ($00, $00, $00);
-
-  if (HighColor) then begin
-
-    C1 := ColorToRGB (clBtnShadow);
-    C2 := ColorToRGB (clBtnFace);
-    FGutterLineColor := RGB (Trunc (GetRValue (C1) * 0.6 + GetRValue (C2) * 0.4),
-                             Trunc (GetGValue (C1) * 0.6 + GetGValue (C2) * 0.4),
-                             Trunc (GetBValue (C1) * 0.6 + GetBValue (C2) * 0.4));
-
-    C1 := ColorToRGB (clBtnHighlight);
-    C2 := ColorToRGB (clBtnFace);
-    FGutterColor := RGB (Trunc (GetRValue (C1) * 0.8 + GetRValue (C2) * 0.2),
-                         Trunc (GetGValue (C1) * 0.8 + GetGValue (C2) * 0.2),
-                         Trunc (GetBValue (C1) * 0.8 + GetBValue (C2) * 0.2));
-
-    C1 := ColorToRGB (clBtnHighlight);
-    C2 := ColorToRGB (clBtnFace);
-    FListbackgroundColor := RGB (Trunc (GetRValue (C1) * 0.4 + GetRValue (C2) * 0.6),
-                                 Trunc (GetGValue (C1) * 0.4 + GetGValue (C2) * 0.6),
-                                 Trunc (GetBValue (C1) * 0.4 + GetBValue (C2) * 0.6));
-
-  end else begin
-
-    FGutterLineColor := cl3DDkShadow;
-    FGutterColor := cl3DLight;
-    FListbackgroundColor := RGB ($D8, $D8, $D8);
-
-  end;
-
+  VPalette[00] := RGBToColor ($7F, $00, $00);
+  VPalette[01] := RGBToColor ($9F, $00, $00);
+  VPalette[02] := RGBToColor ($BF, $00, $00);
+  VPalette[03] := RGBToColor ($DF, $00, $00);
+  VPalette[04] := RGBToColor ($FF, $00, $00);
+  VPalette[05] := RGBToColor ($00, $7F, $00);
+  VPalette[06] := RGBToColor ($00, $9F, $00);
+  VPalette[07] := RGBToColor ($00, $BF, $00);
+  VPalette[08] := RGBToColor ($00, $6F, $6F);
+  VPalette[09] := RGBToColor ($5F, $5F, $5F);
+  VPalette[10] := RGBToColor ($00, $00, $7F);
+  VPalette[11] := RGBToColor ($00, $00, $9F);
+  VPalette[12] := RGBToColor ($00, $00, $BF);
+  VPalette[13] := RGBToColor ($00, $00, $DF);
+  VPalette[14] := RGBToColor ($00, $00, $FF);
+  VPalette[15] := RGBToColor ($00, $00, $00);
+  FGutterLineColor := Mix (clBtnShadow, clBtnFace, 0.6);
+  FGutterColor := Mix (clBtnHighlight, clBtnFace, 0.8);
+  FListbackgroundColor := Mix (clBtnHighlight, clBtnFace, 0.4);
 end;
 
 
-procedure   TConsole.CreateParams (var Params: TCreateParams);
-begin
-  inherited CreateParams (Params);
-  with Params do begin
-    Style := Style and (not (cs_HRedraw or cs_VRedraw or ws_Border));
-    // ExStyle := ExStyle or WS_EX_CLIENTEDGE;
-  end;
-end;
-
-
-procedure   TConsole.wmCreate (var Msg: TMessage);
+procedure   TConsole.CreateWnd;
 begin
   inherited;
   RecalibrateFont;
 end;
 
 
-procedure   TConsole.wmDestroy (var Msg: TMessage);
+procedure   TConsole.DestroyWnd;
 begin
-  KillTimer (Handle, 1);
-  KillTimer (Handle, 2);
-  KillTimer (Handle, 3);
+  FSelectTimer.Enabled := false;
+  FHintTimer.Enabled := false;
+  FHintHideTimer.Enabled := false;
   inherited;
+end;
+
+
+procedure   TConsole.InvalidateArea (R: PRect);
+begin
+  if (HandleAllocated) then InvalidateRect (Handle, R, false);
+end;
+
+
+// Writes the buffer to its file (history of the channel across restarts).
+procedure   TConsole.SaveBuffer;
+var
+  S: TFileStream;
+  Size: Cardinal;
+begin
+  FDirty := false;
+  if (not assigned (FBuffer)) or (not FVirtualMemory) or (Length (FFileName) = 0) then exit;
+  Size := Sizeof (TFileHeader) + Cardinal ((FFileHeader.Cols * 2 + ExtraBytesPerLine) * FFileHeader.Rows);
+  try
+    S := TFileStream.Create (FFileName, fmCreate);
+    try
+      S.WriteBuffer (FBuffer^, Size);
+    finally
+      S.Free;
+    end;
+  except
+    // the history is a convenience; failing to write it must not stop the program
+  end;
+end;
+
+
+procedure   TConsole.SaveTimerTimer (Sender: TObject);
+begin
+  if (FDirty) then SaveBuffer;
 end;
 
 
@@ -516,122 +550,66 @@ var
   BufferSize: Cardinal;
   FileHeaderSize: Cardinal;
   ClearMemory: Boolean;
-  H: THandle;
-  N: Cardinal;
+  S: TFileStream;
+  Header: TFileHeader;
 
 begin
 
   FileHeaderSize := Sizeof (TFileHeader);
 
   if (assigned (FBuffer)) then begin
-    if (FMappingHandle <> 0) then begin
-      UnmapViewOfFile (FBuffer);
-    end else begin
-      FreeMem (FBuffer);
-    end;
+    SaveBuffer;
+    FreeMem (FBuffer);
     FBuffer := nil;
   end;
 
   FTextBuffer := nil;
   FFileHeader := nil;
 
-  if (FMappingHandle <> 0) then begin
-    CloseHandle (FMappingHandle);
-    FMappingHandle := 0;
-  end;
-
-  if (assigned (FStream)) then begin
-    FStream.free;
-    FStream := nil;
-  end;
-
   ClearMemory := true;
+  BufferSize := (FCols * 2 + ExtraBytesPerLine) * FRows;
 
-  BufferSize := (FCols + ExtraBytesPerLine) * FRows * 2;
+  if (FCols > 0) and (FRows > 0) and (FActive) then begin
 
-  if (BufferSize > 0) then begin
+    GetMem (FBuffer, FileHeaderSize + BufferSize);
 
-    if (FVirtualMemory) then begin
-
-      if (Length (FFileName) > 0) then begin
-
-        if (FileExists (FFileName)) then begin
-          FStream := TFileStream.create (FFileName, fmOpenReadWrite or fmShareExclusive);
-          New (FFileHeader);
-          N := FStream.Read (FFileHeader^, FileHeaderSize);
-          if (N = FileHeaderSize) and (FFileHeader^.FormatVersion in [4..FormatVersion]) then begin
-            if (FFileHeader.Rows = 0) then FFileHeader.Rows := 1250; // for compatibility only
-            // A damaged or foreign file must not lead outside the buffer: the size
-            // must match the layout, FirstLine must be a buffer line, Cols (0 in
-            // older files) must match.
-            if (FFileHeader.Rows = FRows) and (FStream.Size = FileHeaderSize + BufferSize) and
-               (FFileHeader.FirstLine >= 0) and (FFileHeader.FirstLine < FRows) and
-               ((FFileHeader.Cols = 0) or (FFileHeader.Cols = FCols)) then begin
-              ClearMemory := false;
-            end else begin
-              FStream.Free;
-              FStream := nil;
-            end;
+    if (FVirtualMemory) and (Length (FFileName) > 0) and (FileExists (FFileName)) then begin
+      try
+        S := TFileStream.Create (FFileName, fmOpenRead or fmShareDenyNone);
+        try
+          // A damaged or foreign file must not lead outside the buffer: the size
+          // must match the layout, FirstLine must be a buffer line, Cols must match.
+          if (S.Size = FileHeaderSize + BufferSize) and (S.Read (Header, FileHeaderSize) = Integer (FileHeaderSize))
+          and (Header.FormatVersion = FormatVersion) and (Header.Rows = FRows) and (Header.Cols = FCols)
+          and (Header.FirstLine >= 0) and (Header.FirstLine < FRows) then begin
+            S.Position := 0;
+            S.ReadBuffer (FBuffer^, FileHeaderSize + BufferSize);
+            ClearMemory := false;
           end;
-          Dispose (FFileHeader);
-        end else begin
-          FStream := nil;
+        finally
+          S.Free;
         end;
-
-        if (not assigned (FStream)) then begin
-          FStream := TFileStream.create (FFileName, fmCreate or fmShareExclusive);
-        end;
-
-        H := FStream.Handle;
-
-      end else begin
-
-        FStream := nil;
-        H := $FFFFFFFF;
-
+      except
+        ClearMemory := true;
       end;
-
-      FMappingHandle := CreateFileMapping (H, nil, PAGE_READWRITE, 0, FileHeaderSize + BufferSize, nil);
-
-      if (FMappingHandle = 0) then begin
-        raise EConsole.create ('CreateFileMapping Error:' + GetLastErrorText);
-      end;
-
-      FBuffer := MapViewOfFile (FMappingHandle, FILE_MAP_ALL_ACCESS, 0, 0, FileHeaderSize + BufferSize);
-
-      if (not assigned (FBuffer)) then begin
-        raise EConsole.create ('MapViewOfFile Error:' + GetLastErrorText);
-      end;
-
-    end else begin
-
-      FStream := nil;
-      FMappingHandle := 0;
-      GetMem (FBuffer, FileHeaderSize + BufferSize);
-
-      if (not assigned (FBuffer)) then begin
-        raise EConsole.create ('GetMem Error:' + GetLastErrorText);
-      end;
-
     end;
 
     FFileHeader := Pointer(FBuffer);
-
-    FFileHeader.FormatVersion := FormatVersion;
-    FFileHeader.Cols := FCols;
+    FTextBuffer := Pointer(FBuffer);
+    Inc (FTextBuffer, FileHeaderSize);
 
     if (ClearMemory) then begin
       ClrScr;
     end;
 
-    FTextBuffer := Pointer(FBuffer);
-    Inc (FTextBuffer, FileHeaderSize);
+    FFileHeader.FormatVersion := FormatVersion;
+    FFileHeader.Cols := FCols;
 
     CursorTo (FFileHeader.Cursor.X, FFileHeader.Cursor.Y);
 
   end;
 
-  Repaint;
+  if (HandleAllocated) then Invalidate;
 
 end;
 
@@ -666,34 +644,28 @@ end;
 
 
 procedure   TConsole.DoFontChanged (Sender: TObject);
-const
-  MethodName = 'DoFontChanged';
-
 var
-  DC: HDC;
-  Save: THandle;
-  Metrics: TTextMetric;
-
+  Bmp: TBitmap;
 begin
-
-  DC := CreateDC (PAnsiChar('DISPLAY'), nil, nil, nil);
-  Save := SelectObject (DC, FFont.Handle);
-  GetTextMetrics (DC, Metrics);
-  SelectObject (DC, Save);
-  DeleteDC (DC);
-
-  with Metrics do begin
-    FCharSize.X := tmAveCharWidth;
-    FCharSize.Y := tmHeight + tmExternalLeading;
-    FCharAscent := tmAscent;
-    FOverhang   := Max (tmOverhang, tmMaxCharWidth - tmAveCharWidth);
+  // The Windows bitmap fonts (Paxon, Fixedsys, Terminal) do not exist here.
+  FDrawFont.Assign (FFont);
+  if (Screen.Fonts.IndexOf (FDrawFont.Name) < 0) or (not FDrawFont.IsMonoSpace) then FDrawFont.Name := 'Menlo';
+  FDrawFont.Quality := fqDefault;
+  Bmp := TBitmap.Create;
+  try
+    Bmp.SetSize (8, 8);
+    Bmp.Canvas.Font.Assign (FDrawFont);
+    FCharSize.X := Bmp.Canvas.TextWidth ('MMMMMMMMMM') div 10;
+    FCharSize.Y := Bmp.Canvas.TextHeight ('Mg');
+  finally
+    Bmp.Free;
   end;
-
-  // FGutterWidth := Trunc (FCharSize.X * 1.5) + 2;
-
-  InvalidateRect (Handle, nil, false);
+  if (FCharSize.X < 1) then FCharSize.X := 1;
+  if (FCharSize.Y < 1) then FCharSize.Y := 1;
+  FCharAscent := FCharSize.Y;
+  FOverhang := 0;
+  if (HandleAllocated) then Invalidate;
   RecalcSizeAndRange;
-
 end;
 
 
@@ -713,7 +685,7 @@ begin
 
     HandleNeeded;
 
-    FClientSize.X := ClientWidth  div FCharSize.X;
+    FClientSize.X := TextWidthPx div FCharSize.X;
     FClientSize.Y := ClientHeight div FCharSize.Y;
 
     FRange.X := FCols - FClientSize.X;
@@ -783,7 +755,7 @@ begin
     B.Top  := (FFileHeader.Cursor.Y - FOrigin.Y) * FCharSize.Y;
     B.Right := (FGutterWidth) + ((R - FOrigin.X + 1) * FCharSize.X) + FOverhang + FCharSize.X;
     B.Bottom := B.Top + FCharSize.Y;
-    InvalidateRect (Handle, @B, false);
+    InvalidateArea (@B);
   end
 end;
 
@@ -797,29 +769,39 @@ begin
     B.Top  := (Y - FOrigin.Y) * FCharSize.Y;
     B.Right := Width;
     B.Bottom := B.Top + FCharSize.Y;
-    InvalidateRect (Handle, @B, false);
+    InvalidateArea (@B);
   end
+end;
+
+
+// Width of the text area: client area without gutter and scroll bar
+function    TConsole.TextWidthPx: Integer;
+begin
+  Result := ClientWidth - FScrollBar.Width - FGutterWidth;
+  if (Result < 0) then Result := 0;
 end;
 
 
 procedure   TConsole.ShowCaret;
 begin
   if (HandleAllocated) and (FFocused) then begin
+    FCaretShown := true;
     UpdateCaretPos;
-    Windows.ShowCaret (Handle);
   end;
 end;
 
 
 procedure   TConsole.HideCaret;
 begin
-  Windows.HideCaret (Handle);
+  FCaretShown := false;
+  if (HandleAllocated) then InvalidateLine (FCaret.Y);
 end;
 
 
 procedure   TConsole.UpdateCaretPos;
 begin
-  if (FFocused) then SetCaretPos ((FCaret.X - FOrigin.X) * FCharSize.X + FGutterWidth, (FCaret.Y - FOrigin.Y) * FCharSize.Y);
+  // The caret is drawn in Paint.
+  if (FFocused) and (HandleAllocated) then Invalidate;
 end;
 
 
@@ -843,7 +825,7 @@ begin
     FFileHeader.Cursor.X := X;
     FFileHeader.Cursor.Y := Y;
 
-    InvalidateRect (Handle, @R, false);
+    InvalidateArea (@R);
 
   end;
 
@@ -855,75 +837,35 @@ end;
 // remove the residual overlapped pixels from the leftmost column.
 // Using the clip rect with ScrollWindowEx helps eliminate pixel flicker in
 // the left column.
+// Scroll window to given origin
 procedure   TConsole.ScrollTo (X, Y: Integer);
-const
-  MethodName = 'ScrollTo';
-var
-  R: TRect;
-  OldOrigin: TPoint;
-
 begin
-
   X := Max (0, Min (X, FRange.X));
   Y := Max (0, Min (Y, FRange.Y));
-
   if (X <> FOrigin.X) or (Y <> FOrigin.Y) then begin
-
-    OldOrigin := FOrigin;
     FOrigin.X := X;
     FOrigin.Y := Y;
     if (HandleAllocated) then begin
-      R := ClientRect;
-      if X > OldOrigin.X then Inc (R.Left, FOverhang);
-      if Y > OldOrigin.Y then R.Bottom := FClientSize.Y * FCharSize.Y;
-      ScrollWindowEx (Handle, (OldOrigin.X - X) * FCharSize.X, (OldOrigin.Y - Y) * FCharSize.Y, nil, @R, 0, @R, 0);
-      if (Y <> OldOrigin.Y) then begin
-        SetVertScrollPos;
-        if (Y > OldOrigin.Y) then begin
-          InvalidateRect (Handle, @R, false);
-          R.Top := R.Bottom;
-          R.Bottom := ClientRect.Bottom;
-        end;
-      end;
-
-      if (X <> OldOrigin.X) then begin
-        SetScrollPos (Handle, sb_Horz, X, True);
-        if (FOverhang > 0) then begin
-          if (X < OldOrigin.X) then begin
-            // Scroll right - left edge repaint
-            // Add overhang to invalidation rect to redraw leftmost char pair
-            R.Left := 0;
-            R.Right := Max (R.Right, (OldOrigin.X - X) * FCharSize.X + FOverhang);
-          end else begin
-            // Scroll left - right edge repaint
-            // Redraw leftmost chars to remove prev chars' overhang
-            InvalidateRect (Handle, @R, false);
-            R.Left := 0;
-            R.Top  := 0;
-            R.Right := FOverhang;
-            R.Bottom := ClientHeight;
-          end;
-        end;
-      end;
-
-      InvalidateRect (Handle, @R, false);
-      UpdateCaretPos;
-      UpdateWindow (Handle);
-
+      SetVertScrollPos;
+      Invalidate;
     end;
   end;
-
 end;
 
 
 procedure   TConsole.SetVertScrollPos;
 var
   B: TScrollState;
-
 begin
-
-  SetScrollPos (Handle, sb_Vert, FOrigin.Y, True);
-
+  if (not FScrolling) and (FScrollBar.Position <> FOrigin.Y) then begin
+    FScrolling := true;
+    try
+      FScrollBar.Position := FOrigin.Y;
+    finally
+      FScrolling := false;
+    end;
+  end;
+  if (not FActive) then exit;
   if (FOrigin.Y <= 0) then begin
     B := ssTop;
   end else if (FFileHeader.Cursor.Y <= (FClientSize.Y + FOrigin.Y - 1)) then begin
@@ -931,17 +873,12 @@ begin
   end else begin
     B := ssMiddle;
   end;
-
   if (B <> FScrollState) then begin
-
     FScrollState := B;
-
   end;
-
 end;
 
 
-// Scroll to make cursor visible (synchronous - immediate update)
 procedure   TConsole.TrackCursor;
 begin
   if (FActive) and (FScrollState = ssBottom) then begin
@@ -952,39 +889,40 @@ end;
 
 
 // Update scroll bars
+// Update scroll bar
 procedure   TConsole.SetScrollBars;
 var
-  ScrollInfo: TScrollInfo;
-
+  Page, Pos: Integer;
 begin
-
-  if (HandleAllocated) then begin
-    {
-    with ScrollInfo do begin
-      cbSize    := sizeof (ScrollInfo);
-      fMask     := sif_all;
-      nMin      := 0;
-      nMax      := FCols - 1;
-      nPage     := FClientSize.X;
-      nPos      := FOrigin.X;
-      nTrackPos := 0;
-    end;
-    SetScrollInfo (Handle, SB_HORZ, ScrollInfo, True);
-    }
-
-    with ScrollInfo do begin
-      cbSize    := sizeof (ScrollInfo);
-      fMask     := sif_all;
-      nMin      := 0;
-      nMax      := FRows - 1;
-      nPage     := FClientSize.Y;
-      nPos      := FOrigin.Y;
-      nTrackPos := 0;
-    end;
-    SetScrollInfo (Handle, SB_VERT, ScrollInfo, True);
-
+  FScrolling := true;
+  try
+    Page := FClientSize.Y;
+    if (Page < 1) then Page := 1;
+    if (Page > FRows) then Page := FRows;
+    Pos := FOrigin.Y;
+    if (Pos < 0) then Pos := 0;
+    FScrollBar.Enabled := (FRange.Y > 0);
+    FScrollBar.SetParams (Pos, 0, Max (FRows - 1, 0), Page);
+    FScrollBar.LargeChange := Max (Page - 1, 1);
+  finally
+    FScrolling := false;
   end;
+end;
 
+
+procedure   TConsole.ScrollBarScroll (Sender: TObject; ScrollCode: TScrollCode; var ScrollPos: Integer);
+begin
+  if (FScrolling) then exit;
+  FScrolling := true;
+  try
+    DestroyHint;
+    if (ScrollPos > FRange.Y) then ScrollPos := FRange.Y;
+    if (ScrollPos < 0) then ScrollPos := 0;
+    ScrollTo (FOrigin.X, ScrollPos);
+  finally
+    FScrolling := false;
+  end;
+  SetVertScrollPos;
 end;
 
 
@@ -1023,7 +961,7 @@ begin
     FCaret.X := 0;
     FCaret.Y := -1;
 
-    InvalidateRect (Handle, nil, false);
+    InvalidateArea (nil);
 
   end;
 
@@ -1147,6 +1085,8 @@ begin
 
   if (not assigned (aText)) then exit;
 
+  FDirty := true;
+
   ScrollY := 0;
 
   CY := FFileHeader.Cursor.Y;
@@ -1223,7 +1163,7 @@ begin
       if (FOrigin.Y < 0) then begin
         // the displayed text has scrolled out of the circular buffer
         FOrigin.Y := 0;
-        if (HandleAllocated) then InvalidateRect (Handle, nil, false);
+        if (HandleAllocated) then InvalidateArea (nil);
       end;
       SetVertScrollPos;
     end else begin
@@ -1294,241 +1234,162 @@ begin
 end;
 
 
-procedure   TConsole.Paint;
-const
-  MethodName = 'Paint';
-
+// Draws Count cells starting at P at the pixel position X, Y. Runs of ASCII
+// characters are drawn in one piece, other characters one by one, so that a
+// glyph taken from a substitute font cannot shift the columns.
+procedure   TConsole.DrawCells (P: PAnsiChar; Count, X, Y: Integer);
 var
-  M, I, N, X1, X2, X, Y1, Y2, Y, PY, K, Z: Integer;
-  R, TR: TRect;
-  T: THandle;
-  DX, DY: Integer;
-  InSelection: Boolean;
-  InSelectionChanged: Boolean;
-  InList: Boolean;
+  I, RunStart: Integer;
+  S: String;
+begin
+  I := 0;
+  while (I < Count) do begin
+    if (Byte (P[I]) >= 32) and (Byte (P[I]) < 127) then begin
+      RunStart := I;
+      while (I < Count) and (Byte (P[I]) >= 32) and (Byte (P[I]) < 127) do Inc (I);
+      SetString (S, P + RunStart, I - RunStart);
+      if (Trim (S) <> '') then Canvas.TextOut (X + RunStart * FCharSize.X, Y, S);
+    end else begin
+      S := CellText[FShowDOS, Byte (P[I])];
+      if (S <> ' ') then Canvas.TextOut (X + I * FCharSize.X, Y, S);
+      Inc (I);
+    end;
+  end;
+end;
 
-  ColorF: TColor;
-  ColorB: TColor;
-  ColorLineB: TColor;
 
-  ColorListB: TColor;
-  ColorDefB: TColor;
-  ColorSelB: TColor;
-  ColorSelF: TColor;
-
-  AnsiBuff: PAnsiChar;
-  P: PAnsiChar;
+procedure   TConsole.Paint;
+var
+  X, Y, Y1, Y2, PY, M, N, I, Z, XEnd, TextLeft, TextRight: Integer;
+  InSel, RunSel, InList: Boolean;
+  ColorLineB, ColorDefB, ColorSelB, ColorSelF: TColor;
   LineHeader: PLineHeader;
-
   PtrC, PtrT: PAnsiChar;
-  CanvasHandle: THandle;
+  R: TRect;
+
+  function CellSelected (CX, CY: Integer): Boolean;
+  begin
+    Result := (FSelection.Top <> -1) and IsPosInSelection (CX, CY);
+  end;
 
 begin
 
-  if (FActive) then begin
+  TextLeft := FGutterWidth;
+  TextRight := ClientWidth - FScrollBar.Width;
 
-    CanvasHandle := Canvas.Handle;
-
-    ColorListB := FListbackgroundColor;
-    ColorDefB := ColorToRGB (Color);
-    ColorSelB := ColorToRGB (clHighlight);
-    ColorSelF := ColorToRGB (clHighlightText);
-
-    GetMem (AnsiBuff, FCols + 1);
-
-    DX := FOrigin.X * FCharSize.X - FGutterWidth;
-    DY := FOrigin.Y * FCharSize.Y;
-
-    GetClipBox (CanvasHandle, R);
-
-    Canvas.Font.Assign (FFont);
-
-    OffsetRect (R, DX, DY);
-
-    X1 := (R.left - FOverhang) div FCharSize.X;
-    if (FOrigin.X > X1) then X1 := FOrigin.X;
-
-    X2 := (R.right + FCharSize.X) div FCharSize.X;
-    if (X2 > FCols) then X2 := FCols;
-
-    Y1 := R.top div FCharSize.Y;
-    if (Y1 < 0) then Y1 := 0;
-
-    Y2 := (R.bottom + FCharSize.Y - 1) div FCharSize.Y;
-    if (Y2 > FRows) then Y2 := FRows;
-
-    PY := Y1 * FCharSize.Y;
-
-    Canvas.Brush.Color := ColorDefB;
-    SetBkColor (CanvasHandle, ColorDefB);
-
-    if ((FRows * FCharSize.Y) < R.Bottom) then begin
-
-      Canvas.FillRect (Rect (R.Left - DX, FRows * FCharSize.Y - DY, R.Right - DX, R.Bottom - DY));
-
-      if (R.Left < 0) then begin
-        Canvas.Brush.Color := FGutterColor;
-        Canvas.FillRect (Rect (0, FRows * FCharSize.Y - DY, FGutterWidth - 2, R.Bottom - DY));
-        Canvas.Brush.Color := FGutterLineColor;
-        Canvas.FillRect (Rect (FGutterWidth - 2, FRows * FCharSize.Y - DY, FGutterWidth - 1, R.Bottom - DY));
-        Canvas.Brush.Color := ColorDefB;
-        Canvas.FillRect (Rect (FGutterWidth - 1, FRows * FCharSize.Y - DY, FGutterWidth - 0, R.Bottom - DY));
-      end;
-
-    end;
-
-    T := SelectObject (CanvasHandle, FFont.Handle);
-    Y := Y1;
-    if (FSelection.Top <> -1) then begin
-      InSelection := (Y > FSelection.Top) and (Y < FSelection.Bottom);
-      InSelectionChanged := InSelection;
-    end else begin
-      InSelection := false;
-      InSelectionChanged := false;
-    end;
-
-    while (Y < Y2) do begin
-
-      Z := Y + FFileHeader.FirstLine;
-      if (Z >= FRows) then Dec (Z, FRows);
-      LineHeader := @FTextBuffer[Z * (FCols * 2 + ExtraBytesPerLine)];
-      PtrT := PAnsiChar(Cardinal(LineHeader) + ExtraBytesPerLine);
-      PtrC := PAnsiChar(Cardinal(PtrT) + Cardinal(FCols));
-
-      if (R.Left < 0) then begin
-        Canvas.Brush.Color := FGutterColor;
-        Canvas.FillRect (Rect (0, PY - DY, FGutterWidth - 1, PY - DY + FCharSize.Y));
-        Canvas.Brush.Color := FGutterLineColor;
-        Canvas.FillRect (Rect (FGutterWidth - 2, PY - DY, FGutterWidth - 1, PY - DY + FCharSize.Y));
-        Canvas.Brush.Color := ColorDefB;
-        Canvas.FillRect (Rect (FGutterWidth - 1, PY - DY, FGutterWidth - 0, PY - DY + FCharSize.Y));
-        if (assigned (FGutterImages)) then begin
-          if (LineHeader.ImageIndex > 0) then begin
-            FGutterImages.Draw (Canvas, ((FGutterWidth - FGutterImages.Width) div 2 - 1),
-                                ((FCharSize.Y - FGutterImages.Height) div 2) + PY - DY, LineHeader.ImageIndex);
-          end;
-        end;
-      end;
-
-      InList := (LineHeader.LineType = 1) and (FFocused) and
-                (((FSelection.Top = -1) and (Y = FCaret.Y)) or ((Y >= FSelection.Top) and (Y <= FSelection.Bottom)));
-
-      if (InList) then begin
-        ColorLineB := ColorListB;
-      end else begin
-        ColorLineB := ColorDefB;
-      end;
-
-      N := Byte(PtrC[X1]);
-      if (InSelection) then begin
-        ColorF := ColorSelF;
-        ColorB := ColorSelB;
-      end else begin
-        ColorF := VPalette[N and $0F];
-        ColorB := ColorLineB;
-      end;
-
-      SetBKColor (CanvasHandle, ColorB);
-
-      M := X1;
-
-      for X := X1 to X2 do begin
-
-        I := Byte(PtrC[X]);
-
-        if (FSelection.Top <> -1) then begin
-          if (InSelection) then begin
-            if ((Y > FSelection.Bottom) or ((Y = FSelection.Bottom) and (X > FSelection.Right))) then begin
-              InSelection := false;
-              InSelectionChanged := true;
-            end;
-          end else begin
-            if ((Y > FSelection.Top) or ((Y = FSelection.Top) and (X >= FSelection.Left))) and
-               (not ((Y > FSelection.Bottom) or ((Y = FSelection.Bottom) and (X > FSelection.Right)))) then begin
-              InSelection := true;
-              InSelectionChanged := true;
-            end;
-          end;
-        end;
-
-        if (N <> I) or (X = X2) or (X = LineHeader.Length) or (InSelectionChanged) then begin
-
-          SetTextColor (CanvasHandle, ColorF);
-          N := I;
-          if (not InSelection) then ColorF := VPalette[N and $0F];
-
-          P := @PtrT[M];
-
-          if (FShowDOS) then begin
-            for K := 0 to X - M - 1 do AnsiBuff[K] := ConvertTable[P[K]];
-            P := AnsiBuff;
-          end;
-
-          ExtTextOut (CanvasHandle, M * FCharSize.X - DX, PY - DY, 0, nil, P, X - M, nil);
-
-          // Canvas.Pixels [M * FCharSize.X - DX, PY - DY] := clRed;
-
-          M := X;
-
-          if (X >= LineHeader.Length) then begin
-            InSelectionChanged := false;
-            break;
-          end else begin
-            if (InSelectionChanged) then begin
-              if (InSelection) then begin
-                SetBkColor (CanvasHandle, ColorSelB);
-                ColorF := ColorSelF;
-              end else begin
-                SetBkColor (CanvasHandle, ColorLineB);
-              end;
-              InSelectionChanged := false;
-            end;
-          end;
-
-        end;
-
-      end;
-
-      SetBkColor (CanvasHandle, ColorLineB);
-      TR.Left := LineHeader.Length * FCharSize.X - DX;
-      TR.Top := PY - DY;
-      TR.Right := Width;
-      TR.Bottom := TR.Top + FCharSize.Y;
-      ExtTextOut (CanvasHandle, TR.Left, TR.Top, eto_opaque, @TR, nil, 0, nil);
-
-      Inc (Y);
-      Inc (PY, FCharSize.Y);
-
-    end;
-
-    SelectObject (CanvasHandle, T);
-
-    if (Y1 <= FFileHeader.Cursor.Y) and (FFileHeader.Cursor.Y <= Y2) then begin
-      Canvas.Brush.Color := clGray;
-      Canvas.FillRect (Rect (FFileHeader.Cursor.X * FCharSize.X + 1 - DX,
-                            (FFileHeader.Cursor.Y + 1) * FCharSize.Y - 4 - DY,
-                            (FFileHeader.Cursor.X + 1) * FCharSize.X - DX,
-                            (FFileHeader.Cursor.Y + 1) * FCharSize.Y - 2 - DY));
-    end;
-
-    FreeMem (AnsiBuff, FCols + 1);
-
-  end else begin
-
+  if (not FActive) or (not assigned (FTextBuffer)) then begin
     Canvas.Brush.Color := clAppWorkSpace;
     Canvas.FillRect (Rect (0, 0, ClientWidth, ClientHeight));
+    exit;
+  end;
 
+  ColorDefB := ColorToRGB (Color);
+  ColorSelB := ColorToRGB (clHighlight);
+  ColorSelF := ColorToRGB (clHighlightText);
+
+  Canvas.Font.Assign (FDrawFont);
+
+  R := Canvas.ClipRect;
+  if (R.Bottom <= R.Top) then R := ClientRect;
+  Y1 := Max (0, R.Top div FCharSize.Y + FOrigin.Y);
+  Y2 := Min (FRows, (R.Bottom + FCharSize.Y - 1) div FCharSize.Y + FOrigin.Y);
+
+  // below the last line
+  PY := (FRows - FOrigin.Y) * FCharSize.Y;
+  if (PY < ClientHeight) then begin
+    Canvas.Brush.Color := FGutterColor;
+    Canvas.FillRect (Rect (0, PY, FGutterWidth - 2, ClientHeight));
+    Canvas.Brush.Color := FGutterLineColor;
+    Canvas.FillRect (Rect (FGutterWidth - 2, PY, FGutterWidth - 1, ClientHeight));
+    Canvas.Brush.Color := ColorDefB;
+    Canvas.FillRect (Rect (FGutterWidth - 1, PY, TextRight, ClientHeight));
+  end;
+
+  for Y := Y1 to Y2 - 1 do begin
+
+    PY := (Y - FOrigin.Y) * FCharSize.Y;
+
+    Z := Y + FFileHeader.FirstLine;
+    if (Z >= FRows) then Dec (Z, FRows);
+    LineHeader := @FTextBuffer[Z * (FCols * 2 + ExtraBytesPerLine)];
+    PtrT := PAnsiChar (LineHeader) + ExtraBytesPerLine;
+    PtrC := PtrT + FCols;
+
+    // gutter
+    Canvas.Brush.Style := bsSolid;
+    Canvas.Brush.Color := FGutterColor;
+    Canvas.FillRect (Rect (0, PY, FGutterWidth - 2, PY + FCharSize.Y));
+    Canvas.Brush.Color := FGutterLineColor;
+    Canvas.FillRect (Rect (FGutterWidth - 2, PY, FGutterWidth - 1, PY + FCharSize.Y));
+    if (assigned (FGutterImages)) and (LineHeader.ImageIndex > 0) then begin
+      FGutterImages.Draw (Canvas, ((FGutterWidth - FGutterImages.Width) div 2 - 1),
+                          ((FCharSize.Y - FGutterImages.Height) div 2) + PY, LineHeader.ImageIndex);
+    end;
+
+    InList := (LineHeader.LineType = 1) and (FFocused) and
+              (((FSelection.Top = -1) and (Y = FCaret.Y)) or ((Y >= FSelection.Top) and (Y <= FSelection.Bottom)));
+    if (InList) then ColorLineB := FListbackgroundColor else ColorLineB := ColorDefB;
+
+    // background of the line
+    Canvas.Brush.Color := ColorLineB;
+    Canvas.FillRect (Rect (FGutterWidth - 1, PY, TextRight, PY + FCharSize.Y));
+
+    // selection
+    if (FSelection.Top <> -1) and (Y >= FSelection.Top) and (Y <= FSelection.Bottom) then begin
+      M := -1;
+      for X := FOrigin.X to FCols do begin
+        InSel := (X < FCols) and CellSelected (X, Y);
+        if (InSel) and (M < 0) then M := X;
+        if (not InSel) and (M >= 0) then begin
+          Canvas.Brush.Color := ColorSelB;
+          Canvas.FillRect (Rect (TextLeft + (M - FOrigin.X) * FCharSize.X, PY,
+                                 Min (TextRight, TextLeft + (X - FOrigin.X) * FCharSize.X), PY + FCharSize.Y));
+          M := -1;
+        end;
+      end;
+    end;
+
+    // text: runs of equal colour
+    Canvas.Brush.Style := bsClear;
+    XEnd := Min (LineHeader.Length, FCols);
+    XEnd := Min (XEnd, FOrigin.X + (TextRight - TextLeft) div FCharSize.X + 1);
+    M := FOrigin.X;
+    while (M < XEnd) do begin
+      N := Byte (PtrC[M]);
+      RunSel := CellSelected (M, Y);
+      I := M + 1;
+      while (I < XEnd) and (Byte (PtrC[I]) = N) and (CellSelected (I, Y) = RunSel) do Inc (I);
+      if (RunSel) then Canvas.Font.Color := ColorSelF else Canvas.Font.Color := TColor (FVPalette[N and $0F]);
+      DrawCells (PtrT + M, I - M, TextLeft + (M - FOrigin.X) * FCharSize.X, PY);
+      M := I;
+    end;
+    Canvas.Brush.Style := bsSolid;
+
+  end;
+
+  // write position of the channel
+  if (Y1 <= FFileHeader.Cursor.Y) and (FFileHeader.Cursor.Y < Y2) then begin
+    Canvas.Brush.Color := clGray;
+    Canvas.FillRect (Rect (TextLeft + (FFileHeader.Cursor.X - FOrigin.X) * FCharSize.X + 1,
+                           (FFileHeader.Cursor.Y - FOrigin.Y + 1) * FCharSize.Y - 4,
+                           TextLeft + (FFileHeader.Cursor.X - FOrigin.X + 1) * FCharSize.X,
+                           (FFileHeader.Cursor.Y - FOrigin.Y + 1) * FCharSize.Y - 2));
+  end;
+
+  // caret
+  if (FFocused) and (FCaretShown) and (FCaret.Y >= Y1) and (FCaret.Y < Y2) then begin
+    Canvas.Brush.Color := clWindowText;
+    X := TextLeft + (FCaret.X - FOrigin.X) * FCharSize.X;
+    Canvas.FillRect (Rect (X, (FCaret.Y - FOrigin.Y) * FCharSize.Y, X + 2, (FCaret.Y - FOrigin.Y + 1) * FCharSize.Y));
   end;
 
 end;
 
 
-procedure   TConsole.wmSize (var Msg: TwmSize);
+procedure   TConsole.Resize;
 begin
-  if (FFocused) then HideCaret;
   inherited;
   RecalcSizeAndRange;
-  if (FFocused) then ShowCaret;
 end;
 
 
@@ -1560,18 +1421,6 @@ begin
     sb_Vert: Y := GetNewPos (Y, FClientSize.Y - 1, FRange.Y);
   end;
   ScrollTo (X, Y);
-end;
-
-
-procedure   TConsole.wmHScroll (var Msg: TwmHScroll);
-begin
-  DoScroll (sb_Horz, Msg.ScrollCode, Msg.Pos);
-end;
-
-
-procedure   TConsole.wmVScroll (var Msg: TwmVScroll);
-begin
-  DoScroll (sb_Vert, Msg.ScrollCode, Msg.Pos);
 end;
 
 
@@ -1717,16 +1566,12 @@ begin
     end;
 
     vk_tab: begin
-      if (Shift = []) then begin
-        if (Owner is TCustomForm) then begin
-          PostMessage (TCustomForm(Owner).Handle, WM_NEXTDLGCTL, 1, 0);
-        end;
-      end;
+      if (Shift = []) and (GetParentForm (self) <> nil) then GetParentForm (self).SelectNext (self, false, true);
       Key := 0;
     end;
 
     vk_insert, ord ('C'): begin
-      if (Shift = [ssCtrl]) then begin
+      if (Shift = [ssCtrl]) or (Shift = [ssMeta]) then begin
         CopyToClipboard;
         Key := 0;
       end;
@@ -1750,7 +1595,7 @@ begin
 
         FSelection := Rect (-1, -1, -1, -1);
 
-        InvalidateRect (Handle, @R, false);
+        InvalidateArea (@R);
 
       end;
 
@@ -1762,21 +1607,6 @@ begin
 
   end;
 
-end;
-
-
-procedure   TConsole.wmChar (var Msg: TMessage);
-begin
-  case (Msg.wParam) of
-    9: begin
-      Msg.wParam := 0;
-      Msg.lParam := 0;
-      Msg.Result := 0;
-    end;
-    else begin
-      inherited;
-    end;
-  end;
 end;
 
 
@@ -1816,54 +1646,32 @@ begin
 end;
 
 
-procedure   TConsole.wmSetFocus (var Msg: TwmSetFocus);
-const
-  MethodName = 'wmSetFocus';
+procedure   TConsole.DoEnter;
 begin
-  if (Application.Terminated) then exit;
-  if (TabStop) then begin
+  if (not Application.Terminated) and (TabStop) and (FActive) then begin
     FFocused := True;
     if (FCaret.Y < 0) or (FCaret.Y >= FOrigin.Y + FClientSize.Y) then begin
       FCaret.Y := FOrigin.Y + FClientSize.Y - 1;
     end else if (FCaret.Y < FOrigin.Y) then begin
       FCaret.Y := FOrigin.Y;
     end;
-    Windows.CreateCaret (Handle, 0, GetSystemMetrics (SM_CXBORDER), FCharSize.Y);
     ShowCaret;
     if (FSelectionAnchor.X = -1) then begin
       FSelectionAnchor.X := FCaret.X;
       FSelectionAnchor.Y := FCaret.Y;
     end;
-    InvalidateLine (FCaret.Y);
   end;
-  InvalidateRect (Handle, nil, false);
+  if (HandleAllocated) then Invalidate;
   inherited;
 end;
 
 
-procedure   TConsole.wmKillFocus (var Msg: TwmKillFocus);
-const
-  MethodName = 'wmKillFocus';
+procedure   TConsole.DoExit;
 begin
-  if (Application.Terminated) then exit;
   inherited;
-  InvalidateLine (FCaret.Y);
-  InvalidateRect (Handle, nil, false);
-  Windows.DestroyCaret;
   FFocused := false;
-end;
-
-
-procedure   TConsole.wmGetDlgCode (var Msg: TwmGetDlgCode);
-begin
-  inherited;
-  Msg.Result := Msg.Result or DLGC_WANTARROWS or DLGC_WANTTAB or DLGC_WANTALLKEYS or DLGC_WANTCHARS;
-end;
-
-
-procedure   TConsole.wmEraseBkgnd (var Msg: TwmEraseBkgnd);
-begin
-  Msg.Result := -1;
+  FCaretShown := false;
+  if (HandleAllocated) and (not Application.Terminated) then Invalidate;
 end;
 
 
@@ -1900,7 +1708,7 @@ begin
         FSelectionAnchor.Y := YT;
         if (FSelection.Left <> -1) then begin
           FSelection := Rect (-1, -1, -1, -1);
-          InvalidateRect (Handle, nil, false);
+          InvalidateArea (nil);
         end;
 
         if (XT <> FCaret.X) or (YT <> FCaret.Y) then begin
@@ -1925,7 +1733,7 @@ begin
           UpdateCaretPos;
         end;
 
-        InvalidateRect (Handle, nil, false);
+        InvalidateArea (nil);
 
       end;
 
@@ -1949,7 +1757,7 @@ begin
           UpdateCaretPos;
         end;
 
-        InvalidateRect (Handle, nil, false);
+        InvalidateArea (nil);
 
       end;
 
@@ -1965,7 +1773,7 @@ begin
           UpdateCaretPos;
         end;
 
-        InvalidateRect (Handle, nil, false);
+        InvalidateArea (nil);
 
       end;
 
@@ -1990,7 +1798,7 @@ begin
 
     if (DragStartingPoint.X <> -1) then begin
       FSelection := Rect (-1, -1, -1, -1);
-      InvalidateRect (Handle, nil, false);
+      InvalidateArea (nil);
     end;
     DragStartingPoint := Point (-1, -1);
     Screen.Cursor := crDefault;
@@ -2020,8 +1828,8 @@ var
 
 begin
 
-  KillTimer (Handle, 1);
-  KillTimer (Handle, 2);
+  FSelectTimer.Enabled := false;
+  FHintTimer.Enabled := false;
 
   XT := Max (FOrigin.X, (X - FGutterWidth + FOrigin.X * FCharSize.X - FOverhang + FCharSize.X div 2 - 1) div FCharSize.X);
   // YT = FRows is allowed only for the selection (selects to the end), not for the caret
@@ -2047,24 +1855,15 @@ begin
         ScrollTo (0, FOrigin.Y + 3);
       end;
 
-      SetTimer (Handle, 1, 20, nil);
+      FSelectTimer.Enabled := true;
 
       FMousePos := Point (X, Y);
 
     end else begin
 
       if (((abs (DragStartingPoint.X - X) >= 8) or (abs (DragStartingPoint.Y - Y) >= 8))) then begin
-        if (not FDragsText) then begin
-          // DragText returns only after the drop; meanwhile do not start a
-          // second operation. The OLE objects are reference-counted.
-          FDragsText := true;
-          try
-            DragText (SelectedText);
-          finally
-            FDragsText := false;
-          end;
-          DragStartingPoint := Point (-1, -1);
-        end;
+        // dragging text out of the window is not available in the macOS port
+        DragStartingPoint := Point (-1, -1);
       end else begin
         Screen.Cursor := crArrow;
       end;
@@ -2087,7 +1886,8 @@ begin
 
   if (Abs (FHintPos.X - X) >= 4) or (Abs (FHintPos.Y - Y) >= 4) then begin
     DestroyHint;
-    SetTimer (Handle, 2, Application.HintPause, nil);
+    FHintTimer.Interval := Max (Application.HintPause, 1);
+    FHintTimer.Enabled := true;
   end;
 
 end;
@@ -2124,24 +1924,25 @@ begin
 end;
 
 
-procedure   TConsole.wmTimer (var msg: TMessage);
+procedure   TConsole.SelectTimerTimer (Sender: TObject);
 begin
-  case msg.wParam of
-    1: begin
-      KillTimer (Handle, 1);
-      with FMousePos do begin
-        PostMessage (Handle, WM_MOUSEMOVE, 0, makelong (Word(FMousePos.x), Word(FMousePos.y)));
-      end;
-    end;
-    2: begin
-      KillTimer (Handle, 2);
-      HandleHint;
-    end;
-    3: begin
-      KillTimer (Handle, 3);
-      DestroyHint;
-    end;
-  end;
+  // keeps scrolling while the mouse is held outside the window during selection
+  FSelectTimer.Enabled := false;
+  if (MouseCapture) then MouseMove ([ssLeft], FMousePos.X, FMousePos.Y);
+end;
+
+
+procedure   TConsole.HintTimerTimer (Sender: TObject);
+begin
+  FHintTimer.Enabled := false;
+  HandleHint;
+end;
+
+
+procedure   TConsole.HintHideTimerTimer (Sender: TObject);
+begin
+  FHintHideTimer.Enabled := false;
+  DestroyHint;
 end;
 
 
@@ -2218,7 +2019,7 @@ begin
         R.Top    := (Y1 - FOrigin.Y) * FCharSize.Y;
         R.Right  := Width;
         R.Bottom := (Y2 - FOrigin.Y + 1) * FCharSize.Y;
-        InvalidateRect (Handle, @R, false);
+        InvalidateArea (@R);
       end;
 
       if (FSelection.Bottom <> NewSel.Bottom) or (FSelection.Right <> NewSel.Right) then begin
@@ -2228,7 +2029,7 @@ begin
         R.Top    := (Y1 - FOrigin.Y) * FCharSize.Y;
         R.Right  := Width;
         R.Bottom := (Y2 - FOrigin.Y + 1) * FCharSize.Y;
-        InvalidateRect (Handle, @R, false);
+        InvalidateArea (@R);
       end;
 
       FSelection := NewSel;
@@ -2306,7 +2107,7 @@ begin
 
       RecalcSizeAndRange;
 
-      InvalidateRect (Handle, nil, false);
+      InvalidateArea (nil);
 
     end;
 
@@ -2383,15 +2184,24 @@ begin
 end;
 
 
+function    TConsole.ToUTF8 (const S: AnsiString): String;
+var
+  I: Integer;
+begin
+  Result := '';
+  for I := 1 to Length (S) do begin
+    if (S[I] in [#9, #10, #13]) then Result := Result + S[I] else Result := Result + CellText[FShowDOS, Byte (S[I])];
+  end;
+end;
+
+
 procedure   TConsole.CopyToClipboard;
-const
-  MethodName = 'CopySelection';
 var
   S: AnsiString;
 begin
   S := SelectedText;
   if (Length (S) > 0) then begin
-    Clipboard.SetTextBuf (PAnsiChar(S));
+    Clipboard.AsText := StringReplace (ToUTF8 (S), #13#10, LineEnding, [rfReplaceAll]);
   end;
 end;
 
@@ -2400,14 +2210,14 @@ procedure   TConsole.Unselect;
 begin
   FSelection := Rect (-1, -1, -1, -1);
   FSelectionAnchor := Point (-1, -1);
-  InvalidateRect (Handle, nil, false);
+  InvalidateArea (nil);
 end;
 
 
 procedure   TConsole.SetShowDOS (const Value: Boolean);
 begin
   FShowDOS := Value;
-  Repaint;
+  if (HandleAllocated) then Invalidate;
 end;
 
 
@@ -2415,8 +2225,7 @@ procedure   TConsole.VisibleChanging;
 begin
   if (Visible) then begin
     DestroyHint;
-    GetCursorPos (FHintPos);
-    FHintPos := ScreenToClient (FHintPos);
+    if (HandleAllocated) then FHintPos := ScreenToClient (Mouse.CursorPos);
   end;
   inherited;
 end;
@@ -2430,57 +2239,6 @@ var
   XT, YT: Integer;
   HT: THintType;
 
-  function GetCursorHeightMargin: Integer;
-
-    function FindScanline (Source: Pointer; MaxLen: Cardinal; Value: Cardinal): Cardinal; assembler;
-    asm
-      PUSH    ECX
-      MOV     ECX, EDX
-      MOV     EDX, EDI
-      MOV     EDI, EAX
-      POP     EAX
-      REPE    SCASB
-      MOV     EAX, ECX
-      MOV     EDI, EDX
-    end;
-
-  var
-    IconInfo: TIconInfo;
-    BitmapInfoSize, BitmapBitsSize, ImageSize: DWORD;
-    Bitmap: PBitmapInfoHeader;
-    Bits: Pointer;
-    BytesPerScanline: Integer;
-
-  begin
-    Result := GetSystemMetrics(SM_CYCURSOR);
-    if GetIconInfo (GetCursor, IconInfo) then
-    try
-      GetDIBSizes (IconInfo.hbmMask, BitmapInfoSize, BitmapBitsSize);
-      Bitmap := AllocMem(DWORD (BitmapInfoSize) + BitmapBitsSize);
-      try
-        Bits := Pointer(DWORD (Bitmap) + BitmapInfoSize);
-        if GetDIB(IconInfo.hbmMask, 0, Bitmap^, Bits^) and (Bitmap^.biBitCount = 1) then begin
-          with Bitmap^ do begin
-            BytesPerScanline := ((biWidth * biBitCount + 31) and not 31) div 8;
-            ImageSize := biWidth * BytesPerScanline;
-            Bits := Pointer(DWORD (Bits) + BitmapBitsSize - ImageSize);
-            Result := FindScanline(Bits, ImageSize, $FF);
-            if (Result = 0) and (biHeight >= 2 * biWidth) then begin
-              Result := FindScanline (Pointer(DWORD (Bits) - ImageSize), ImageSize, $00);
-            end;
-            Result := Result div BytesPerScanline;
-          end;
-          Dec (Result, IconInfo.yHotSpot);
-        end;
-      finally
-        FreeMem (Bitmap, BitmapInfoSize + BitmapBitsSize);
-      end;
-    finally
-      if (IconInfo.hbmColor <> 0) then DeleteObject (IconInfo.hbmColor);
-      if (IconInfo.hbmMask <> 0) then DeleteObject (IconInfo.hbmMask);
-    end;
-  end;
-
 begin
 
   assert (MainThreadID = GetCurrentThreadID);
@@ -2489,11 +2247,11 @@ begin
 
   if (FActive) then begin
 
-    GetCursorPos (SP);
+    SP := Mouse.CursorPos;
 
     CP := ScreenToClient (SP);
 
-    if (CP.X >= 0) and (CP.Y >= 0) and (CP.X < ClientWidth) and (CP.Y < ClientHeight) then begin
+    if (CP.X >= 0) and (CP.Y >= 0) and (CP.X < ClientWidth - FScrollBar.Width) and (CP.Y < ClientHeight) then begin
 
       if (ShowHint) then begin
 
@@ -2535,7 +2293,7 @@ begin
 
           if (Length (S) > 0) then begin
 
-            Inc (SP.Y, GetCursorHeightMargin);
+            Inc (SP.Y, 20);
 
             FHintWindow := HintWindowClass.Create (Self);
 
@@ -2544,7 +2302,8 @@ begin
 
             FHintWindow.ActivateHint (R, S);
 
-            SetTimer (Handle, 3, Application.HintHidePause, nil);
+            FHintHideTimer.Interval := Max (Application.HintHidePause, 1);
+            FHintHideTimer.Enabled := true;
 
           end;
 
@@ -2678,7 +2437,7 @@ begin
   R.Right := FGutterWidth;
   R.Bottom := R.Top + FCharSize.Y;
 
-  InvalidateRect (Handle, @R, false);
+  InvalidateArea (@R);
 
 end;
 
@@ -2692,10 +2451,6 @@ end;
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-procedure   Register;
-begin
-  RegisterComponents ('Paxon', [TConsole]);
-end;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

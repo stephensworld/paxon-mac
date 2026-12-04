@@ -19,7 +19,7 @@ interface
 
 
 uses
-  PaxStorage, LCLIntf, LCLType, PaxWin, SysUtils, Classes, InterfacesU, GlobalU, SyncObjs, Forms;
+  LCLIntf, LCLType, Types, PaxStorage, PaxWin, SysUtils, Classes, InterfacesU, GlobalU, SyncObjs, PaxSync, Forms;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -19,7 +19,7 @@ interface
 
 
 uses
-  Classes, LCLIntf, LCLType, PaxWin, SysUtils, Forms, LMessages, Messages, InterfacesU, SyncObjs;
+  Classes, LCLIntf, LCLType, Types, PaxWin, SysUtils, Forms, LMessages, Messages, InterfacesU, SyncObjs, PaxSync;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -89,7 +89,7 @@ type
   end;
 
 
-  TDeviceThread = class(TThread)
+  TDeviceThread = class (TPaxThread)
   private
     procedure   CreateMessageQueue;
   protected

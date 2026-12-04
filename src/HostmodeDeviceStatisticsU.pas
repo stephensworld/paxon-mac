@@ -19,7 +19,7 @@ interface
 
 
 uses
-  Classes, LCLIntf, LCLType, PaxWin, SysUtils, Forms, Controls, LMessages, Messages;
+  Classes, LCLIntf, LCLType, Types, PaxWin, SysUtils, Forms, Controls, LMessages, Messages;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -22,7 +22,7 @@ interface
 
 
 uses
-  LCLIntf, LCLType, PaxWin, SysUtils, Registry;
+  LCLIntf, LCLType, Types, PaxWin, SysUtils, Registry;
 
 
 type

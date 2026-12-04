@@ -19,7 +19,7 @@ interface
 
 
 uses
-  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Forms, Dialogs, StdCtrls, Graphics, ComCtrls, ExtCtrls, Menus, ActnList, ImgList, Controls, FormU, ToolbarU, CheckInstanceU, GlobalU, InterfacesU, DevicesU, ChannelsU, ChannelU, UnhandledExceptionU, MessageboxU, RicheditPaxonU, QueueU, SplashU, ConfigU, MyCallsU, FolderU, StationDatabaseU, SettingsU, Gauges, PanelUlfU;
+  LCLIntf, LCLType, Types, PaxWin, LMessages, Messages, SysUtils, Classes, Forms, Dialogs, StdCtrls, Graphics, ComCtrls, ExtCtrls, Menus, ActnList, ImgList, Controls, FormU, ToolbarU, CheckInstanceU, GlobalU, InterfacesU, DevicesU, ChannelsU, ChannelU, UnhandledExceptionU, MessageboxU, RicheditPaxonU, QueueU, SplashU, ConfigU, MyCallsU, FolderU, StationDatabaseU, SettingsU, Gauges, PanelUlfU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

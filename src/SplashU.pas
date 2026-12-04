@@ -19,7 +19,7 @@ interface
 
 
 uses
-  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, ExtCtrls, StdCtrls, GlobalU, FormU;
+  LCLIntf, LCLType, Types, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, ExtCtrls, StdCtrls, GlobalU, FormU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -75,9 +75,6 @@ begin
     try
       JPEG := TJPEGImage.Create;
       try
-        JPEG.PixelFormat := jf8Bit;
-        JPEG.Performance := jpBestSpeed;
-        JPEG.Smoothing := false;
         JPEG.LoadFromStream (ResStream);
         Image.Picture.Graphic := JPEG;
       finally

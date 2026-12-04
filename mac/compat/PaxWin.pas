@@ -15,7 +15,7 @@ unit PaxWin;
 interface
 
 uses
-  Classes, SysUtils, SyncObjs, LCLType, LCLIntf, LMessages, Messages, Forms, Controls;
+  Classes, SysUtils, SyncObjs, PaxSync, LCLType, LCLIntf, LMessages, Messages, Forms, Controls, ExtCtrls;
 
 const
   WAIT_OBJECT_0 = 0;
@@ -27,6 +27,9 @@ const
   ERROR_ALREADY_EXISTS = 183;
   ERROR_FILE_EXISTS = 80;
   WM_QUIT = $0012;
+  WM_TIMER = $0113;
+  QS_SENDMESSAGE = $0040;
+  QS_ALLEVENTS = $04BF;
 
 function    GetLastError: Integer;
 procedure   SetLastError (E: Integer);
@@ -41,6 +44,12 @@ function    PeekMessage (var Msg: TMsg; Wnd: HWND; MsgFilterMin, MsgFilterMax, R
 function    GetMessage (var Msg: TMsg; Wnd: HWND; MsgFilterMin, MsgFilterMax: Cardinal): Boolean;
 // Waits until a message is in the queue of the calling thread or the time is up.
 function    WaitThreadMessage (Timeout: Cardinal): Boolean;
+// Waits for one of the objects (see PaxSync) or a message for the calling thread:
+// then the result is WAIT_OBJECT_0 + Count. In the main thread it returns after
+// 10 ms at the latest with that result, so that the caller can run CheckSynchronize.
+function    MsgWaitForMultipleObjects (Count: Integer; const Handles; WaitAll: Boolean; Timeout, WakeMask: Cardinal): Cardinal;
+// Messages of a thread queue have no window: nothing to do outside the main thread.
+procedure   DispatchMessage (const Msg: TMsg);
 // Creates the queue of the calling thread; RemoveThreadQueue frees it again.
 procedure   CreateThreadQueue;
 procedure   RemoveThreadQueue;
@@ -49,8 +58,19 @@ procedure   RemoveThreadQueue;
 type
   TWndMethod = procedure (var Msg: TMessage) of object;
 
+  TWndProcFunc = function (Window: HWND; Message: Cardinal; wParam: WPARAM; lParam: LPARAM): LRESULT;
+
 function    AllocateHWnd (Method: TWndMethod): HWND;
 procedure   DeallocateHWnd (Wnd: HWND);
+// A message-only window with a window procedure and one pointer of user data
+// (GetWindowLong/SetWindowLong with index 0), as the Windows version registers them.
+function    CreateMsgWindow (Proc: TWndProcFunc; UserData: Pointer): HWND;
+function    DestroyWindow (Wnd: HWND): Boolean;
+function    GetWindowLong (Wnd: HWND; Index: Integer): PtrInt;
+function    SetWindowLong (Wnd: HWND; Index: Integer; Value: PtrInt): PtrInt;
+// Timers of message-only windows send WM_TIMER to the window. Other windows: LCL.
+function    SetTimer (Wnd: HWND; IDEvent: UINT_PTR; Elapse: Cardinal; TimerFunc: TTimerProc): UINT_PTR;
+function    KillTimer (Wnd: HWND; IDEvent: UINT_PTR): Boolean;
 function    DefWindowProc (Wnd: HWND; Msg: Cardinal; wParam: WPARAM; lParam: LPARAM): LRESULT;
 function    IsWindow (Wnd: HWND): Boolean;
 
@@ -72,7 +92,18 @@ threadvar
 
 type
   TMsgWindow = class
+    Id: HWND;
     Method: TWndMethod;
+    Proc: TWndProcFunc;
+    UserData: PtrInt;
+    Timers: TList;              // of TTimer; Tag = timer id. Main thread only.
+    Elapse: Cardinal;           // parameters of a SetTimer call on its way to the main thread
+    TimerId: UINT_PTR;
+    destructor  Destroy; override;
+    procedure   TimerTimer (Sender: TObject);
+    procedure   DoSetTimer;
+    procedure   DoKillTimer;
+    procedure   DoFreeTimers;
   end;
 
   // A message on its way to the main thread
@@ -100,11 +131,40 @@ var
   MsgWindows: TList;        // protected by QueueLock
 
 
+var
+  LastWindowId: PtrUInt = 0;
+
+
+// Handles of message-only windows are odd numbers, so they can be told from the
+// handles of the LCL (pointers), and are never used twice.
 function    FindMsgWindow (Wnd: HWND): TMsgWindow;
+var
+  I: Integer;
 begin
+  Result := nil;
+  if ((Wnd and 1) = 0) then exit;
   QueueLock.Enter;
   try
-    if (MsgWindows.IndexOf (Pointer (Wnd)) >= 0) then Result := TMsgWindow (Pointer (Wnd)) else Result := nil;
+    for I := 0 to MsgWindows.Count - 1 do begin
+      if (TMsgWindow (MsgWindows[I]).Id = Wnd) then begin
+        Result := TMsgWindow (MsgWindows[I]);
+        exit;
+      end;
+    end;
+  finally
+    QueueLock.Leave;
+  end;
+end;
+
+
+function    NewMsgWindow: TMsgWindow;
+begin
+  Result := TMsgWindow.Create;
+  QueueLock.Enter;
+  try
+    Inc (LastWindowId);
+    Result.Id := HWND ((LastWindowId shl 1) or 1);
+    MsgWindows.Add (Result);
   finally
     QueueLock.Leave;
   end;
@@ -115,35 +175,166 @@ function    AllocateHWnd (Method: TWndMethod): HWND;
 var
   W: TMsgWindow;
 begin
-  W := TMsgWindow.Create;
+  W := NewMsgWindow;
   W.Method := Method;
+  Result := W.Id;
+end;
+
+
+function    CreateMsgWindow (Proc: TWndProcFunc; UserData: Pointer): HWND;
+var
+  W: TMsgWindow;
+begin
+  W := NewMsgWindow;
+  W.UserData := PtrInt (UserData);
+  W.Proc := Proc;
+  Result := W.Id;
+end;
+
+
+function    DestroyWindow (Wnd: HWND): Boolean;
+var
+  W: TMsgWindow;
+begin
+  W := FindMsgWindow (Wnd);
+  Result := (W <> nil);
+  if (not Result) then exit;
   QueueLock.Enter;
   try
-    MsgWindows.Add (W);
+    MsgWindows.Remove (W);
   finally
     QueueLock.Leave;
   end;
-  Result := HWND (Pointer (W));
+  // the timers belong to the main thread
+  if (GetCurrentThreadId = MainThreadID) then W.DoFreeTimers else TThread.Synchronize (nil, W.DoFreeTimers);
+  W.Free;
 end;
 
 
 procedure   DeallocateHWnd (Wnd: HWND);
+begin
+  DestroyWindow (Wnd);
+end;
+
+
+function    GetWindowLong (Wnd: HWND; Index: Integer): PtrInt;
 var
   W: TMsgWindow;
 begin
-  QueueLock.Enter;
-  try
-    if (MsgWindows.Remove (Pointer (Wnd)) >= 0) then W := TMsgWindow (Pointer (Wnd)) else W := nil;
-  finally
-    QueueLock.Leave;
+  W := FindMsgWindow (Wnd);
+  if (W <> nil) and (Index = 0) then Result := W.UserData else Result := 0;
+end;
+
+
+function    SetWindowLong (Wnd: HWND; Index: Integer; Value: PtrInt): PtrInt;
+var
+  W: TMsgWindow;
+begin
+  Result := 0;
+  W := FindMsgWindow (Wnd);
+  if (W <> nil) and (Index = 0) then begin
+    Result := W.UserData;
+    W.UserData := Value;
   end;
-  W.Free;
+end;
+
+
+destructor  TMsgWindow.Destroy;
+begin
+  DoFreeTimers;
+  inherited;
+end;
+
+
+procedure   TMsgWindow.DoFreeTimers;
+var
+  I: Integer;
+begin
+  if (Timers <> nil) then begin
+    for I := 0 to Timers.Count - 1 do TObject (Timers[I]).Free;
+    FreeAndNil (Timers);
+  end;
+end;
+
+
+procedure   TMsgWindow.TimerTimer (Sender: TObject);
+begin
+  // the window may be destroyed while its procedure runs: go through the handle
+  SendMessage (Id, WM_TIMER, (Sender as TTimer).Tag, 0);
+end;
+
+
+procedure   TMsgWindow.DoSetTimer;
+var
+  I: Integer;
+  T: TTimer;
+begin
+  if (Timers = nil) then Timers := TList.Create;
+  T := nil;
+  for I := 0 to Timers.Count - 1 do begin
+    if (UINT_PTR (TTimer (Timers[I]).Tag) = TimerId) then T := TTimer (Timers[I]);
+  end;
+  if (T = nil) then begin
+    T := TTimer.Create (nil);
+    T.Tag := PtrInt (TimerId);
+    T.OnTimer := TimerTimer;
+    Timers.Add (T);
+  end;
+  T.Enabled := false;
+  if (Elapse < 1) then T.Interval := 1 else T.Interval := Elapse;
+  T.Enabled := true;
+end;
+
+
+procedure   TMsgWindow.DoKillTimer;
+var
+  I: Integer;
+begin
+  if (Timers = nil) then exit;
+  for I := Timers.Count - 1 downto 0 do begin
+    if (UINT_PTR (TTimer (Timers[I]).Tag) = TimerId) then begin
+      TObject (Timers[I]).Free;
+      Timers.Delete (I);
+    end;
+  end;
+end;
+
+
+function    SetTimer (Wnd: HWND; IDEvent: UINT_PTR; Elapse: Cardinal; TimerFunc: TTimerProc): UINT_PTR;
+var
+  W: TMsgWindow;
+begin
+  W := FindMsgWindow (Wnd);
+  if (W = nil) then begin
+    Result := LCLIntf.SetTimer (Wnd, IDEvent, Elapse, TimerFunc);
+  end else begin
+    W.TimerId := IDEvent;
+    W.Elapse := Elapse;
+    if (GetCurrentThreadId = MainThreadID) then W.DoSetTimer else TThread.Synchronize (nil, W.DoSetTimer);
+    Result := IDEvent;
+    if (Result = 0) then Result := 1;
+  end;
+end;
+
+
+function    KillTimer (Wnd: HWND; IDEvent: UINT_PTR): Boolean;
+var
+  W: TMsgWindow;
+begin
+  W := FindMsgWindow (Wnd);
+  if (W = nil) then begin
+    Result := ((Wnd and 1) = 0) and (Wnd <> 0) and LCLIntf.KillTimer (Wnd, IDEvent);
+  end else begin
+    W.TimerId := IDEvent;
+    if (GetCurrentThreadId = MainThreadID) then W.DoKillTimer else TThread.Synchronize (nil, W.DoKillTimer);
+    Result := true;
+  end;
 end;
 
 
 function    IsWindow (Wnd: HWND): Boolean;
 begin
-  Result := (Wnd <> 0) and ((FindMsgWindow (Wnd) <> nil) or (FindControl (Wnd) <> nil));
+  if ((Wnd and 1) <> 0) then Result := (FindMsgWindow (Wnd) <> nil) else Result := (Wnd <> 0) and (FindControl (Wnd) <> nil);
 end;
 
 
@@ -162,13 +353,17 @@ begin
   Result := 0;
   W := FindMsgWindow (Wnd);
   if (W <> nil) then begin
-    FillChar (M, SizeOf (M), 0);
-    M.Msg := Msg;
-    M.WParam := wParam;
-    M.LParam := lParam;
-    W.Method (M);
-    Result := M.Result;
-  end else if (FindControl (Wnd) <> nil) then begin
+    if (assigned (W.Proc)) then begin
+      Result := W.Proc (Wnd, Msg, wParam, lParam);
+    end else begin
+      FillChar (M, SizeOf (M), 0);
+      M.Msg := Msg;
+      M.WParam := wParam;
+      M.LParam := lParam;
+      W.Method (M);
+      Result := M.Result;
+    end;
+  end else if ((Wnd and 1) = 0) and (FindControl (Wnd) <> nil) then begin
     Result := LCLIntf.SendMessage (Wnd, Msg, wParam, lParam);
   end;
 end;
@@ -365,6 +560,52 @@ begin
     // the queue belongs to the calling thread, so E stays valid here
     Result := (E.WaitFor (Timeout) = wrSignaled);
   end;
+end;
+
+
+function    MsgWaitForMultipleObjects (Count: Integer; const Handles; WaitAll: Boolean; Timeout, WakeMask: Cardinal): Cardinal;
+var
+  H: array [0..63] of THandle;
+  Q: TThreadQueue;
+  N: Integer;
+begin
+  if (Count > 62) then Count := 62;
+  if (Count > 0) then Move (Handles, H[0], Count * SizeOf (THandle));
+  N := Count;
+  if (GetCurrentThreadId = MainThreadID) then begin
+    if (Timeout > 10) then Timeout := 10;
+    if (N = 0) then begin
+      Sleep (Timeout);
+      Result := WAIT_OBJECT_0;
+    end else begin
+      Result := WaitForHandles (PHandleArray (@H[0]), N, Timeout);
+      if (Result = WAIT_TIMEOUT) then Result := WAIT_OBJECT_0 + Cardinal (Count);
+    end;
+    exit;
+  end;
+  QueueLock.Enter;
+  try
+    Q := FindQueue (GetCurrentThreadId);
+    // the queue belongs to the calling thread, so its event stays valid
+    if (Q <> nil) then begin
+      H[N] := Q.Event.Handle;
+      Inc (N);
+    end;
+  finally
+    QueueLock.Leave;
+  end;
+  if (N = 0) then begin
+    if (Timeout <> INFINITE) then Sleep (Timeout);
+    Result := WAIT_TIMEOUT;
+  end else begin
+    Result := WaitForHandles (PHandleArray (@H[0]), N, Timeout);
+  end;
+end;
+
+
+procedure   DispatchMessage (const Msg: TMsg);
+begin
+  // the LCL has no DispatchMessage; messages for its windows never get here
 end;
 
 

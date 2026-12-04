@@ -19,7 +19,7 @@ interface
 
 
 uses
-  LCLIntf, LCLType, PaxWin, SysUtils, Classes, InterfacesU, GlobalU, SyncObjs, PublisherU, FileStreamUlfU, PGPClassU;
+  LCLIntf, LCLType, Types, PaxWin, SysUtils, Classes, InterfacesU, GlobalU, SyncObjs, PaxSync, PublisherU, FileStreamUlfU, PGPClassU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -103,7 +103,7 @@ var
   SR: TSearchRec;
 begin
   if (FindFirst (FileName, faAnyFile, SR) = 0) then begin
-    result := Int64 (SR.FindData.nFileSizeHigh) * $100000000 + SR.FindData.nFileSizeLow;
+    result := SR.Size;
     FindClose (SR);
   end else begin
     result := -1;
@@ -198,7 +198,7 @@ begin
   PartSizeBytes := FSizePerPart * 1024;
 
   if FindFirst (FFileToSend, faAnyFile, SR) = 0 then begin
-    Size64 := Int64 (SR.FindData.nFileSizeHigh) * $100000000 + SR.FindData.nFileSizeLow;
+    Size64 := SR.Size;
     // Zeitstempel, die DOS-Datumswerte nicht darstellen (vor 1980), werfen
     // EConvertError; das darf FindClose und das Freigeben von FStream nicht
     // überspringen.
@@ -244,13 +244,12 @@ begin
 
     FileDateStr := FormatDateTime ('yyyymmddhhmmss', DT);
 
-    SetLength (TempPath, MAX_PATH);
-    I := GetTempPath (MAX_PATH, PChar(TempPath));
-    SetLength (TempPath, I);
+    TempPath := GetTempDir (false);
+    I := Length (TempPath);
     if (I <= 0) then begin
       DebOut (self, MethodName, 'Temp-Pfad: Fehler');
     end else begin
-      if (TempPath[I] <> '\') then TempPath := TempPath + '\';
+      TempPath := IncludeTrailingPathDelimiter (TempPath);
       DebOut (self, MethodName, 'Temp-Pfad: ' + TempPath);
     end;
 

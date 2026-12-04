@@ -19,7 +19,7 @@ interface
 
 
 uses
-  Classes, LCLIntf, LCLType, PaxWin, SysUtils, ComCtrls, GlobalU, InterfacesU, DeviceU, UnhandledExceptionU, SettingsU, PublisherU;
+  Classes, LCLIntf, LCLType, Types, PaxWin, SysUtils, ComCtrls, GlobalU, InterfacesU, DeviceU, UnhandledExceptionU, SettingsU, PublisherU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

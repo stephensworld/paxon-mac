@@ -19,7 +19,7 @@ interface
 
 
 uses
-  LCLIntf, LCLType, PaxWin, SysUtils, Classes, SyncObjs, Buttons, GlobalU, InterfacesU, PublisherU, FileStreamUlfU;
+  LCLIntf, LCLType, Types, PaxWin, SysUtils, Classes, SyncObjs, PaxSync, Buttons, GlobalU, InterfacesU, PublisherU, FileStreamUlfU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

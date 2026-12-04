@@ -19,7 +19,7 @@ interface
 
 
 uses
-  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, PublisherU, DevicesU, DeviceU, FormU, ComCtrls, Dialogs, GlobalU, InterfacesU;
+  LCLIntf, LCLType, Types, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, PublisherU, DevicesU, DeviceU, FormU, ComCtrls, Dialogs, GlobalU, InterfacesU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

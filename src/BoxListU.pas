@@ -19,7 +19,7 @@ interface
 
 
 uses
-  LCLIntf, LCLType, PaxWin, Classes, SysUtils, Contnrs, GlobalU, InterfacesU, ConsoleU;
+  LCLIntf, LCLType, Types, PaxWin, Classes, SysUtils, Contnrs, GlobalU, InterfacesU, ConsoleU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -19,7 +19,7 @@ interface
 
 
 uses
-  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Forms, ActnList, Controls, StdCtrls, ComCtrls, ExtCtrls, Dialogs, ImgList, Graphics, SyncObjs, Buttons, GlobalU, InterfacesU, PublisherU, FileStreamUlfU, ConsoleU, RicheditPaxonU, SendFileDlgU, BoxListU, ToolbarU;
+  LCLIntf, LCLType, Types, PaxWin, LMessages, Messages, SysUtils, Classes, Forms, ActnList, Controls, StdCtrls, ComCtrls, ExtCtrls, Dialogs, ImgList, Graphics, SyncObjs, PaxSync, Buttons, GlobalU, InterfacesU, PublisherU, FileStreamUlfU, ConsoleU, RicheditPaxonU, SendFileDlgU, BoxListU, ToolbarU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -227,7 +227,7 @@ const
   SMonitorCaption = 'Monitor';
 
 
-function    SyncWndProc (Window: HWND; Message, wParam, lParam: Longint): Longint; stdcall;
+function    SyncWndProc (Window: HWND; Message: Cardinal; wParam: WPARAM; lParam: LPARAM): LRESULT;
 var
   K: TChannel;
   II: Word;
@@ -1969,38 +1969,11 @@ end;
 
 
 procedure   TChannel.CreateSyncWindow;
-var
-  TempClass: TWndClass;
-  ClassRegistered: Boolean;
-  SyncWindowClass: TWndClass;
-  SyncWindowClassName: String;
-
 begin
 
   assert (MainThreadID = GetCurrentThreadID);
 
-  SyncWindowClassName := 'KanalSyncWindow';
-
-  SyncWindowClass.style := 0;
-  SyncWindowClass.lpfnWndProc := @SyncWndProc;
-  SyncWindowClass.cbClsExtra := 0;
-  SyncWindowClass.cbWndExtra := sizeof (Pointer);
-  SyncWindowClass.hIcon := 0;
-  SyncWindowClass.hCursor := 0;
-  SyncWindowClass.hbrBackground := 0;
-  SyncWindowClass.lpszMenuName := nil;
-  SyncWindowClass.lpszClassName := PChar(SyncWindowClassName);
-  SyncWindowClass.hInstance := HInstance;
-
-  ClassRegistered := GetClassInfo (HInstance, SyncWindowClass.lpszClassName, TempClass);
-
-  if (not ClassRegistered) or (TempClass.lpfnWndProc <> @SyncWndProc) then begin
-    if (ClassRegistered) then Windows.UnregisterClass (SyncWindowClass.lpszClassName, HInstance);
-    Windows.RegisterClass (SyncWindowClass);
-  end;
-
-  SyncWindow := CreateWindow (SyncWindowClass.lpszClassName, '', 0, 0, 0, 0, 0, 0, 0, HInstance, nil);
-  SetWindowLong (SyncWindow, 0, Integer(self));
+  SyncWindow := CreateMsgWindow (@SyncWndProc, self);
 
 end;
 

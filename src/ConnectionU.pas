@@ -19,7 +19,7 @@ interface
 
 
 uses
-  Classes, LCLIntf, LCLType, PaxWin, SysUtils, LMessages, Messages, SyncObjs, Forms, RemoteCommandsU, InterfacesU, QueueU, DeviceU, SendFileU, ConnectionAbstractU, PublisherU, GlobalU, TextsConstsU, StatusU;
+  Classes, LCLIntf, LCLType, Types, PaxWin, SysUtils, LMessages, Messages, SyncObjs, PaxSync, Forms, RemoteCommandsU, InterfacesU, QueueU, DeviceU, SendFileU, ConnectionAbstractU, PublisherU, GlobalU, TextsConstsU, StatusU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -242,7 +242,7 @@ type
   end;
 
 
-  TConnectionThread = class (TThread)
+  TConnectionThread = class (TPaxThread)
   private
     PacketConnection: TConnection;
   protected
@@ -284,7 +284,7 @@ end;
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-function    TimerWndProc (Window: HWND; Message, wParam, lParam: Longint): Longint; stdcall;
+function    TimerWndProc (Window: HWND; Message: Cardinal; wParam: WPARAM; lParam: LPARAM): LRESULT;
 var
   PacketConnection: TConnection;
 begin
@@ -1720,38 +1720,11 @@ end;
 
 
 procedure   TConnection.CreateTimerWindowSync;
-var
-  TempClass: TWndClass;
-  ClassRegistered: Boolean;
-  TimerWindowClass: TWndClass;
-  TimerWindowClassName: String;
-
 begin
 
   DestroyTimerWindow;
 
-  TimerWindowClassName := 'VerbindungTimerWindow';
-
-  TimerWindowClass.style := 0;
-  TimerWindowClass.lpfnWndProc := @TimerWndProc;
-  TimerWindowClass.cbClsExtra := 0;
-  TimerWindowClass.cbWndExtra := sizeof (Pointer);
-  TimerWindowClass.hIcon := 0;
-  TimerWindowClass.hCursor := 0;
-  TimerWindowClass.hbrBackground := 0;
-  TimerWindowClass.lpszMenuName := nil;
-  TimerWindowClass.lpszClassName := PChar(TimerWindowClassName);
-  TimerWindowClass.hInstance := HInstance;
-
-  ClassRegistered := GetClassInfo (HInstance, TimerWindowClass.lpszClassName, TempClass);
-
-  if (not ClassRegistered) or (TempClass.lpfnWndProc <> @TimerWndProc) then begin
-    if (ClassRegistered) then Windows.UnregisterClass (TimerWindowClass.lpszClassName, HInstance);
-    Windows.RegisterClass (TimerWindowClass);
-  end;
-
-  TimerWindow := CreateWindow (TimerWindowClass.lpszClassName, '', 0, 0, 0, 0, 0, 0, 0, HInstance, nil);
-  SetWindowLong (TimerWindow, 0, Integer(self));
+  TimerWindow := CreateMsgWindow (@TimerWndProc, self);
 
 end;
 

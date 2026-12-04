@@ -19,7 +19,7 @@ interface
 
 
 uses
-  LCLIntf, LCLType, PaxWin, LMessages, Messages, LanguagesU;
+  LCLIntf, LCLType, Types, PaxWin, LMessages, Messages, LanguagesU;
 
 
 const
