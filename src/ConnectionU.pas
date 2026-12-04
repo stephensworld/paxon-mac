@@ -695,6 +695,10 @@ var
 
 begin
 
+  // text of the user interface (UTF-8) goes on air as Windows-1252
+  aText := ToAir (aText);
+  UniqueString (aText);
+
   L := Length (aText);
 
   if (aControlChars) then begin

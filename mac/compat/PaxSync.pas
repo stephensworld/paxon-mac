@@ -21,6 +21,7 @@ uses
 
 const
   WAIT_OBJECT_0 = 0;
+  WAIT_ABANDONED_0 = $80;
   WAIT_TIMEOUT = 258;
   WAIT_FAILED = Cardinal($FFFFFFFF);
   INFINITE = Cardinal($FFFFFFFF);

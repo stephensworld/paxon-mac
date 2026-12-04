@@ -32,7 +32,7 @@ type
     BtnOk: TButton;
     BtnCancelDlg: TButton;
     Panel1: TPanel;
-    RichEdit1: TRichEdit;
+    RichEdit1: TMemo;
     GroupBoxBottom: TGroupBox;
     GroupBoxTop: TGroupBox;
     TextListview: TListView;
@@ -84,17 +84,16 @@ end;
 
 procedure   TSendFileTemplatesDlg.FormCreate (Sender: TObject);
 var
-  ResStream: TResourceStream;
   LI: TListItem;
 
 begin
 
-  ResStream := TResourceStream.Create (FindResourceHInstance (HInstance), 'SendFileVariables', RT_RCDATA);
-  try
-    Richedit1.Lines.LoadFromStream (ResStream);
-  finally
-    ResStream.Free;
-  end;
+  // The Windows version shows this text from an RTF resource (SendFileVariables.rtf)
+  RichEdit1.Lines.Text := 'Info: Folgende Platzhalter können im Text verwendet werden:' + LineEnding + LineEnding +
+                          '%o'#9'Dateiname der Originaldatei' + LineEnding +
+                          '%n'#9'Dateiname des Teils' + LineEnding +
+                          '%p'#9'Nummer des aktuellen Teils' + LineEnding +
+                          '%q'#9'Anzahl aller Teile';
 
   assert (assigned (SendFileTemplates));
 
@@ -159,7 +158,7 @@ procedure   TSendFileTemplatesDlg.TextMemoChange (Sender: TObject);
 begin
   if (ItemIndex >= 0) then begin
     SendFileTemplates[ItemIndex] := TextMemo.Text;
-    TextListview.Items[ItemIndex].Update;
+    TextListview.Invalidate;
   end;
 end;
 

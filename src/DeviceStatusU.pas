@@ -40,7 +40,6 @@ type
     FWidth: Integer;
     Subscriber: ISubscriber;
     procedure    FormClose (Sender: TObject; var Action: TCloseAction);
-    procedure    wmGetMinMaxInfo   (var Msg: TMessage); message wm_getminmaxinfo;
     procedure    Notify (DeviceItem: TDevice); virtual;
   end;
 
@@ -114,6 +113,9 @@ end;
 procedure   TDevicesStatus.FormShow (Sender: TObject);
 begin
   FWidth := Width;
+  // the width is fixed, only the height can be changed
+  Constraints.MinWidth := FWidth;
+  Constraints.MaxWidth := FWidth;
   MainWindow.ActionDeviceStatus.Checked := true;
   if (assigned (DeviceList)) then begin
     Notify (nil);
@@ -152,17 +154,6 @@ begin
   end;
   MainWindow.ActionDeviceStatus.Checked := false;
   DevicesStatus := nil;
-end;
-
-
-procedure   TDevicesStatus.wmGetMinMaxInfo (var Msg: TMessage);
-begin
-  if (FWidth <> 0) then begin
-    with PMinMaxInfo (Msg.lParam)^ do begin
-      ptMinTrackSize.X := FWidth;
-      ptMaxTrackSize.X := FWidth;
-    end;
-  end;
 end;
 
 

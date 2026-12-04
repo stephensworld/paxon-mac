@@ -58,7 +58,7 @@ object HostmodeSerialDeviceSettingsForm: THostmodeSerialDeviceSettingsForm
       object PortLabel: TLabel
         Left = 12
         Top = 15
-        Width = 69
+        Width = 169
         Height = 13
         AutoSize = False
         Caption = '&Anschluss'
@@ -83,7 +83,7 @@ object HostmodeSerialDeviceSettingsForm: THostmodeSerialDeviceSettingsForm
       object BaudrateComboBox: TComboBox
         Left = 102
         Top = 30
-        Width = 73
+        Width = 100
         Height = 21
         Style = csDropDownList
         ItemHeight = 13
@@ -92,7 +92,7 @@ object HostmodeSerialDeviceSettingsForm: THostmodeSerialDeviceSettingsForm
       object PortComboBox: TComboBox
         Left = 12
         Top = 30
-        Width = 73
+        Width = 169
         Height = 21
         Style = csDropDownList
         ItemHeight = 13

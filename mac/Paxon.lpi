@@ -8,7 +8,7 @@
       <Title Value="Paxon"/>
       <UseAppBundle Value="True"/>
     </General>
-    <RequiredPackages Count="1"><Item1><PackageName Value="LCL"/></Item1></RequiredPackages>
+    <RequiredPackages Count="2"><Item1><PackageName Value="LCL"/></Item1><Item2><PackageName Value="Printer4Lazarus"/></Item2></RequiredPackages>
     <Units Count="1"><Unit0><Filename Value="Paxon.lpr"/><IsPartOfProject Value="True"/></Unit0></Units>
   </ProjectOptions>
   <CompilerOptions>

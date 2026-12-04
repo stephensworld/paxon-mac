@@ -86,7 +86,7 @@ implementation
 
 
 uses
-  DebOutU, AddDeviceU, MessageBoxU, MainU, FlexnetDeviceU;
+  DebOutU, AddDeviceU, MessageBoxU, MainU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -196,7 +196,6 @@ var
   Dialog: TAddDeviceForm;
   DeviceItem: TDevice;
   N, I: Integer;
-  HasFlexnet: Boolean;
 
 begin
 
@@ -214,19 +213,8 @@ begin
 
     with Dialog do begin
 
-      // The FlexNet DLL keeps global state: only one FlexNet device is possible.
-      // Devices removed but not yet applied are still running, so count them too.
-      HasFlexnet := false;
-      for I := 0 to Listview.Items.Count - 1 do begin
-        if (TDevice (Listview.Items[I].Data) is TFlexnetDevice) then HasFlexnet := true;
-      end;
-      for I := 0 to DeletedDevices.Count - 1 do begin
-        if (TDevice (DeletedDevices[I]) is TFlexnetDevice) then HasFlexnet := true;
-      end;
-
       // Objects: index into DeviceClasses
       for N := 0 to (Length (DeviceClasses) - 1) do begin
-        if (HasFlexnet) and (DeviceClasses[N].InheritsFrom (TFlexnetDevice)) then continue;
         Listbox.Items.AddObject (DeviceClasses[N].Name, TObject (N));
       end;
 

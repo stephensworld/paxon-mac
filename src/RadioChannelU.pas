@@ -59,7 +59,7 @@ implementation
 
 
 uses
-  ConnectionU, FlexnetDeviceU, ChannelsU, DebOutU;
+  ConnectionU, ChannelsU, DebOutU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -162,7 +162,7 @@ end;
 
 function    TRadioChannel.IsFlexNet: Boolean;
 begin
-  result := FOwnerDevice is TFlexnetDevice;
+  result := false;   // FlexNet exists on Windows only
 end;
 
 

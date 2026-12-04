@@ -646,10 +646,19 @@ end;
 procedure   TConsole.DoFontChanged (Sender: TObject);
 var
   Bmp: TBitmap;
+  N: Integer;
 begin
   // The Windows bitmap fonts (Paxon, Fixedsys, Terminal) do not exist here.
+  // "Paxon <width>x<height>" stands for the system's monospaced font with that
+  // cell height in pixels.
   FDrawFont.Assign (FFont);
-  if (Screen.Fonts.IndexOf (FDrawFont.Name) < 0) or (not FDrawFont.IsMonoSpace) then FDrawFont.Name := 'Menlo';
+  N := Pos ('x', FFont.Name);
+  if (Copy (FFont.Name, 1, 6) = 'Paxon ') and (N > 0) then begin
+    FDrawFont.Name := 'Menlo';
+    FDrawFont.Height := StrToIntDef (Copy (FFont.Name, N + 1, 2), 15);
+  end else if (Screen.Fonts.IndexOf (FDrawFont.Name) < 0) or (not FDrawFont.IsMonoSpace) then begin
+    FDrawFont.Name := 'Menlo';
+  end;
   FDrawFont.Quality := fqDefault;
   Bmp := TBitmap.Create;
   try

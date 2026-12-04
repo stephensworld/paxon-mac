@@ -209,10 +209,8 @@ type
 
     procedure   wmActivateInstance (var Msg: TMessage); message wm_activate_instance;
     procedure   wmDebugMonitor (var Msg: TMessage); message wm_debugmonitor;
-    procedure   wmEndSession (var Msg: TMessage); message wm_endsession;
-    procedure   wmGetMinMaxInfo (var Msg: TMessage); message wm_getminmaxinfo;
     procedure   wmEraseBkgnd (var Msg: TMessage); message wm_erasebkgnd;
-    procedure   wmSyscommand (var Msg: TMessage); message wm_Syscommand;
+    procedure   FormDropFiles (Sender: TObject; const FileNames: array of String);
     procedure   FontInit;
     procedure   FontDeinit;
     procedure   DestroyKeyHintWindow;
@@ -259,10 +257,9 @@ var
 implementation
 
 {$R *.dfm}
-{$R WinXP.res}
 
 uses
-  DebOutU, StationDatabaseDlgU, InfoU, CommandU, ConnectCommandU, DeviceStatusU, PGPClassU, Registry, MultiMon, ReceiveFilePostprocessorU, SoundsU, SoundsConstsU, TextsU, TextsConstsU, DropTargetU, LanguagesU, RemoteCommandsU, ConnectionsListU, SendFileDlgU;
+  LCLProc, DebOutU, StationDatabaseDlgU, InfoU, CommandU, ConnectCommandU, DeviceStatusU, PGPClassU, Registry, ReceiveFilePostprocessorU, SoundsU, SoundsConstsU, TextsU, TextsConstsU, LanguagesU, RemoteCommandsU, ConnectionsListU, SendFileDlgU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -271,9 +268,6 @@ uses
 procedure   TMainWindow.CreateParams (var Params: TCreateParams);
 begin
   inherited;
-  with Params do begin
-    Style := Style and not (CS_HREDRAW or CS_VREDRAW);
-  end;
 end;
 
 
@@ -301,8 +295,6 @@ var
   R, RM: TRect;
   S: string;
   HasError: Boolean;
-  Mon: HMonitor;
-  MonInfo: TMonitorInfo;
   C1, C2: TColor;
 
 begin
@@ -334,14 +326,17 @@ begin
 
   Folders := TFolder.create;
 
-  TDropTarget.create;
+  AllowDropFiles := true;
+  OnDropFiles := FormDropFiles;
 
   Registry := TRegistry.Create (KEY_READ or KEY_WRITE);
 
   MinimumSize.X := 340;
   MinimumSize.Y := 280;
+  Constraints.MinWidth := MinimumSize.X;
+  Constraints.MinHeight := MinimumSize.Y;
 
-  SystemParametersInfo (SPI_GETWORKAREA, 0, @ScreenR, 0);
+  ScreenR := Screen.WorkAreaRect;
 
   FResizePanel1Height := ResizePanel1.Height;
   FResizePanel2Height := ResizePanel2.Height;
@@ -357,12 +352,7 @@ begin
       R.Right := R.Left + Registry.ReadInteger ('DX');
       R.Bottom := R.Top + Registry.ReadInteger ('DY');
 
-      Mon := MonitorFromRect (@R, MONITOR_DEFAULTTONEAREST);
-
-      MonInfo.cbSize := sizeof (MonInfo);
-      GetMonitorInfo (Mon, @MonInfo);
-
-      RM := MonInfo.rcWork;
+      RM := Screen.MonitorFromRect (R).WorkareaRect;
 
       if (R.Right - R.Left > RM.Right - RM.Left) then R.Right := R.Left + RM.Right - RM.Left;
 
@@ -425,24 +415,6 @@ begin
     end;
   except
     DlgSplash := nil;
-  end;
-
-  // App Paths under HKEY_CURRENT_USER (since Windows 7), so that no administrator rights are needed
-  Registry.RootKey := HKEY_CURRENT_USER;
-  if (Registry.OpenKey ('\Software\Microsoft\Windows\CurrentVersion\App Paths\' + ExtractFileName (Forms.Application.ExeName),
-                        True)) then begin
-    try
-      S := Registry.ReadString ('');
-    except
-      S := '';
-    end;
-    if (CompareText (S, Forms.Application.ExeName) <> 0) then begin
-      try
-        Registry.WriteString ('', Forms.Application.ExeName);
-      except
-      end;
-    end;
-    Registry.CloseKey;
   end;
 
   TSounds.create;
@@ -617,8 +589,6 @@ procedure   TMainWindow.PaxonDestroy;
 var
   Registry: TRegistry;
   I: Integer;
-  WP: TWindowPlacement;
-  MonInfo: TMonitorInfo;
   R: TRect;
 
   // Close a modeless form while all globals still exist: its OnClose saves or
@@ -698,16 +668,10 @@ begin
             // The normal (restored) bounds, also while maximized or minimized.
             // rcNormalPosition is in workspace coordinates, i.e. relative to the
             // work area of the window's monitor; FormCreate expects screen coordinates.
-            WP.length := SizeOf (WP);
-            if (GetWindowPlacement (Handle, @WP)) then begin
-              R := WP.rcNormalPosition;
-              MonInfo.cbSize := SizeOf (MonInfo);
-              if (GetMonitorInfo (MonitorFromWindow (Handle, MONITOR_DEFAULTTONEAREST), @MonInfo)) then begin
-                OffsetRect (R, MonInfo.rcWork.Left - MonInfo.rcMonitor.Left,
-                               MonInfo.rcWork.Top - MonInfo.rcMonitor.Top);
-              end;
-            end else begin
+            if (WindowState = wsNormal) then begin
               R := BoundsRect;
+            end else begin
+              R := Bounds (RestoredLeft, RestoredTop, RestoredWidth, RestoredHeight);
             end;
             Registry.WriteInteger ('X', R.Left);
             Registry.WriteInteger ('Y', R.Top);
@@ -726,10 +690,6 @@ begin
 
   end;
 
-  try
-    RevokeDragDrop (Handle);
-  except
-  end;
 
   if (assigned (DeviceList)) then begin
     try
@@ -838,9 +798,7 @@ end;
 procedure   TMainWindow.wmActivateInstance (var Msg: TMessage);
 begin
   Forms.Application.Restore;
-  SetForegroundWindow (MainWindow.Handle);
-  SetWindowPos (Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE or SWP_SHOWWINDOW);
-  SetWindowPos (Handle, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE or SWP_SHOWWINDOW);
+  BringToFront;
 end;
 
 
@@ -968,9 +926,12 @@ begin
 end;
 
 
-procedure   TMainWindow.wmGetMinMaxInfo (var Msg: TMessage);
+procedure   TMainWindow.FormDropFiles (Sender: TObject; const FileNames: array of String);
+// Files dropped on the window: send them on the current channel
 begin
-  PMinMaxInfo (Msg.lParam)^.ptMinTrackSize := MinimumSize;
+  if (Length (FileNames) > 0) and (assigned (ChannelList)) and (assigned (ChannelList.CurrentChannel)) then begin
+    ChannelList.CurrentChannel.SendFileDialog (FileNames);
+  end;
 end;
 
 
@@ -1100,7 +1061,7 @@ end;
 
 procedure   TMainWindow.ActionHelpContentsExecute (Sender: TObject);
 begin
-  ShellExecute(0, 'OPEN', PChar('https://www.paxon.app/help.html?ver=' + Version), '', '', SW_SHOWNORMAL);
+  OpenURL ('https://www.paxon.app/help.html');
 end;
 
 
@@ -1371,13 +1332,6 @@ begin
 end;
 
 
-procedure   TMainWindow.wmEndSession (var Msg: TMessage);
-begin
-  if (Msg.WParam <> 0) then PaxonDestroy;
-  Msg.Result := 0;
-end;
-
-
 procedure   TMainWindow.wmEraseBkgnd (var Msg: TMessage);
 begin
   Msg.Result := 1;
@@ -1436,36 +1390,10 @@ end;
 
 
 procedure   TMainWindow.ImageListInit;
-var
-  bmp: HBitmap;
-
 begin
-
-  if (HighColor and Config.HighColor) then begin
-
-    ImageList.Handle := ImageList_Create (16, 16, ILC_COLOR8 or ILC_MASK, 4, 4);
-    bmp := LoadImage (HInstance, 'ToolbarSmallHigh', IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
-    ImageList_AddMasked (ImageList.Handle, bmp, RGB (255, 0, 255));
-    DeleteObject (bmp);
-
-    GutterImages.Handle := ImageList_Create (8, 9, ILC_COLOR8 or ILC_MASK, 4, 4);
-    bmp := LoadImage (HInstance, 'ConsoleHigh', IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
-    ImageList_AddMasked (GutterImages.Handle, bmp, RGB (255, 0, 255));
-    DeleteObject (bmp);
-
-    ChannelStateImages.Handle := ImageList_Create (10, 13, ILC_COLOR8 or ILC_MASK, 4, 4);
-    bmp := LoadImage (HInstance, 'ChannelStateHigh', IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
-    ImageList_AddMasked (ChannelStateImages.Handle, bmp, RGB (255, 0, 255));
-    DeleteObject (bmp);
-
-  end else begin
-
-    ImageList.Handle := ImageList_LoadImage (HInstance, 'ToolbarSmall', 16, 4, RGB (255, 0, 255), IMAGE_BITMAP, 0);
-    GutterImages.Handle := ImageList_LoadImage (HInstance, 'Console', 8, 4, RGB (255, 0, 255), IMAGE_BITMAP, 0);
-    ChannelStateImages.Handle := ImageList_LoadImage (HInstance, 'ChannelState', 10, 4, RGB (255, 0, 255), IMAGE_BITMAP, 0);
-
-  end;
-
+  LoadImageStrip (ImageList, 'ToolbarSmallHigh', 16, 16, TColor ($FF00FF));
+  LoadImageStrip (GutterImages, 'ConsoleHigh', 8, 9, TColor ($FF00FF));
+  LoadImageStrip (ChannelStateImages, 'ChannelStateHigh', 10, 13, TColor ($FF00FF));
 end;
 
 
@@ -1514,53 +1442,20 @@ end;
 
 
 procedure   TMainWindow.FontInit;
-const
-  SCanNotLoadRequiredFile = 'Die erforderliche Datei "%s" kann nicht geladen werden.';
-
-var
-  FontPath: String;
-  I, N: Integer;
-
+// The Windows version loads its own raster fonts (Paxon.fon) here. macOS cannot
+// use them; the consoles take a monospaced system font instead.
 begin
-
-  FontPath := ChangeFileExt (Application.ExeName, '.fon');
-
-  for I := 1 to 10 do begin
-    N := AddFontResource (PChar(FontPath));
-    if (N > 0) then break;
-    RemoveFontResource (PChar(FontPath));
-  end;
-  if (N <= 0) then begin
-    raise Exception.Create (Format (SCanNotLoadRequiredFile, [ExtractFilename (FontPath)]));
-  end;
-
 end;
 
 
 procedure   TMainWindow.FontDeinit;
-var
-  FontPath: String;
-  I: Integer;
-  N: LongBool;
 begin
-  FontPath := ChangeFileExt (Application.ExeName, '.fon');
-  for I := 1 to 10 do begin
-    N := RemoveFontResource (PChar(FontPath));
-    if (N) then break;
-  end;
 end;
 
 
 procedure   TMainWindow.ApplicationEventsShowHint (var HintStr: String; var CanShow: Boolean; var HintInfo: THintInfo);
 begin
   DestroyKeyHintWindow;
-end;
-
-
-procedure   TMainWindow.wmSyscommand (var Msg: TMessage);
-begin
-  DestroyKeyHintWindow;
-  inherited;
 end;
 
 
@@ -1648,14 +1543,12 @@ end;
 procedure   TMainWindow.ClipMouse (const R: TRect);
 begin
   MouseClipRect := R;
-  ClipCursor (@R);
 end;
 
 
 procedure   TMainWindow.ClipMouse;
 begin
   MouseClipRect := Rect (0, 0, MaxInt, MaxInt);
-  ClipCursor (nil);
 end;
 
 

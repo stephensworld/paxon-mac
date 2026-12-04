@@ -108,6 +108,9 @@ uses
 
 
 
+{$R ../src/Resources-Global.res}
+
+
 begin
 
   // Initialize the main thread for COM/OLE (ShellExecute, structured storage of the

@@ -286,7 +286,7 @@ begin
 
     try
 
-      D := Windows.MsgWaitForMultipleObjects (UsedEventHandleCount, UsedEventHandles, false, INFINITE, QS_ALLEVENTS);
+      D := MsgWaitForMultipleObjects (UsedEventHandleCount, UsedEventHandles, false, INFINITE, QS_ALLEVENTS);
 
       if (D = WAIT_OBJECT_0 + UsedEventHandleCount) then begin
 

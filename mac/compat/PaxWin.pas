@@ -15,7 +15,7 @@ unit PaxWin;
 interface
 
 uses
-  Classes, SysUtils, SyncObjs, PaxSync, LCLType, LCLIntf, LMessages, Messages, Forms, Controls, ExtCtrls;
+  Classes, SysUtils, SyncObjs, PaxSync, LCLType, LCLIntf, LMessages, Messages, Forms, Controls, ExtCtrls, Graphics, ImgList;
 
 const
   WAIT_OBJECT_0 = 0;
@@ -58,6 +58,10 @@ procedure   RemoveThreadQueue;
 type
   TWndMethod = procedure (var Msg: TMessage) of object;
 
+  // The VCL's name for the component
+  TApplicationEvents = class (TApplicationProperties)
+  end;
+
   TWndProcFunc = function (Window: HWND; Message: Cardinal; wParam: WPARAM; lParam: LPARAM): LRESULT;
 
 function    AllocateHWnd (Method: TWndMethod): HWND;
@@ -80,12 +84,29 @@ function    PostMessage (Wnd: HWND; Msg: Cardinal; wParam: WPARAM; lParam: LPARA
 function    SendMessage (Wnd: HWND; Msg: Cardinal; wParam: WPARAM; lParam: LPARAM): LRESULT;
 
 // Terminates the process at once, without finalization.
+// Text on the radio channel is one byte per character (Windows-1252), text of
+// the user interface is UTF-8.
+// ToAir: UTF-8 to Windows-1252. Text that is not valid UTF-8 or plain ASCII is
+// returned unchanged, so text that already is in the channel's coding passes.
+function    ToAir (const S: String): String;
+function    AirToUTF8 (const S: String): String;
+// Windows-1252 to the DOS code page 437, byte by byte (Src and Dst may be the same)
+procedure   CharToOem (Src, Dst: PChar);
+function    IsPositiveResult (ModalResult: TModalResult): Boolean;
+function    MessageBeep (Kind: Cardinal): Boolean;
+// Upper case in place; the text is one byte per character (Windows-1252)
+function    CharUpper (P: PChar): PChar;
+function    IsCharAlphaNumeric (C: Char): Boolean;
 procedure   ExitProcess (ExitCode: Integer);
+
+// Fills an image list from a bitmap resource holding the images side by side;
+// MaskColor is the transparent colour.
+procedure   LoadImageStrip (List: TCustomImageList; const ResName: String; ImageWidth, ImageHeight: Integer; MaskColor: TColor);
 
 implementation
 
 uses
-  BaseUnix, FileUtil, LazFileUtils;
+  BaseUnix, FileUtil, LazFileUtils, LazUTF8, LConvEncoding;
 
 threadvar
   LastErr: Integer;
@@ -416,6 +437,118 @@ begin
 end;
 
 
+procedure   LoadImageStrip (List: TCustomImageList; const ResName: String; ImageWidth, ImageHeight: Integer; MaskColor: TColor);
+var
+  Strip, One: TBitmap;
+  I: Integer;
+begin
+  List.Clear;
+  List.Width := ImageWidth;
+  List.Height := ImageHeight;
+  Strip := TBitmap.Create;
+  One := TBitmap.Create;
+  try
+    Strip.LoadFromResourceName (HInstance, ResName);
+    One.SetSize (ImageWidth, ImageHeight);
+    for I := 0 to Strip.Width div ImageWidth - 1 do begin
+      One.Canvas.CopyRect (Rect (0, 0, ImageWidth, ImageHeight), Strip.Canvas,
+                           Rect (I * ImageWidth, 0, (I + 1) * ImageWidth, ImageHeight));
+      List.AddMasked (One, MaskColor);
+    end;
+  finally
+    One.Free;
+    Strip.Free;
+  end;
+end;
+
+
+function    CharUpper (P: PChar): PChar;
+begin
+  Result := P;
+  if (P = nil) then exit;
+  while (P^ <> #0) do begin
+    case P^ of
+      'a'..'z', #$E0..#$F6, #$F8..#$FE: P^ := Chr (Ord (P^) - 32);
+    end;
+    Inc (P);
+  end;
+end;
+
+
+function    IsCharAlphaNumeric (C: Char): Boolean;
+begin
+  Result := C in ['0'..'9', 'A'..'Z', 'a'..'z', #$C0..#$D6, #$D8..#$F6, #$F8..#$FF];
+end;
+
+
+function    ToAir (const S: String): String;
+var
+  I: Integer;
+  HasHigh: Boolean;
+begin
+  Result := S;
+  HasHigh := false;
+  for I := 1 to Length (S) do begin
+    if (S[I] >= #$80) then begin
+      HasHigh := true;
+      break;
+    end;
+  end;
+  if (not HasHigh) then exit;
+  if (FindInvalidUTF8Codepoint (PChar(S), Length (S)) >= 0) then exit;
+  Result := UTF8ToCP1252 (S);
+end;
+
+
+function    AirToUTF8 (const S: String): String;
+begin
+  Result := CP1252ToUTF8 (S);
+end;
+
+
+var
+  OemTable: array [Char] of Char;
+  OemTableReady: Boolean = false;
+
+
+procedure   CharToOem (Src, Dst: PChar);
+var
+  C: Char;
+  S: String;
+begin
+  if (not OemTableReady) then begin
+    for C := #0 to #255 do begin
+      OemTable[C] := C;
+      if (C >= #$80) then begin
+        S := UTF8ToCP437 (CP1252ToUTF8 (C));
+        if (Length (S) = 1) and (S[1] <> '?') then OemTable[C] := S[1] else OemTable[C] := '?';
+      end;
+    end;
+    OemTableReady := true;
+  end;
+  if (Src = nil) or (Dst = nil) then exit;
+  while (Src^ <> #0) do begin
+    Dst^ := OemTable[Src^];
+    Inc (Src);
+    Inc (Dst);
+  end;
+  Dst^ := #0;
+end;
+
+
+function    IsPositiveResult (ModalResult: TModalResult): Boolean;
+begin
+  Result := (ModalResult = mrOk) or (ModalResult = mrYes) or (ModalResult = mrAll) or (ModalResult = mrYesToAll);
+end;
+
+
+function    MessageBeep (Kind: Cardinal): Boolean;
+begin
+  SysUtils.Beep;
+  Result := true;
+end;
+
+
 procedure   ExitProcess (ExitCode: Integer);
 begin
   fpExit (ExitCode);
@@ -672,6 +805,8 @@ end;
 
 
 initialization
+
+  RegisterClass (TApplicationEvents);
 
   QueueLock := SyncObjs.TCriticalSection.Create;
   Queues := TList.Create;

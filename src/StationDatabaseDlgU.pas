@@ -171,19 +171,13 @@ var
   end;
 
 
-var
-  bmp: HBitmap;
-
 begin
 
   DebOut (self, MethodName, 'begin...');
 
   inherited;
 
-  CallsignImageList.Handle := ImageList_Create (12, 13, ILC_COLOR8 or ILC_MASK, 4, 4);
-  bmp := LoadImage (HInstance, 'StationDatabase', IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
-  ImageList_AddMasked (CallsignImageList.Handle, bmp, RGB (255, 0, 255));
-  DeleteObject (bmp);
+  LoadImageStrip (CallsignImageList, 'StationDatabase', 12, 13, TColor ($FF00FF));
 
   CallsignListView.Columns[0].Width := CallsignListView.ClientWidth - GetSystemMetrics (SM_CYHSCROLL) - 2;
 
@@ -282,7 +276,7 @@ begin
           N := CallsignListView.Items.Count - 1;
           CallsignListView.Items.Count := N;
           CallsList.Delete (I);
-          CallsignListView.UpdateItems (0, MaxInt);
+          CallsignListView.Invalidate;
           if (I < N) then K := I else K := N - 1;
           if (K >= 0) then begin
             L := CallsignListView.Items[K];
@@ -386,7 +380,7 @@ begin
         if (assigned (E)) then begin
           I := CallsList.Add (Callsign);
           CallsignListView.Items.Count := CallsignListView.Items.Count + 1;
-          CallsignListView.UpdateItems (0, MaxInt);
+          CallsignListView.Invalidate;
           E := nil;
         end;
       end;

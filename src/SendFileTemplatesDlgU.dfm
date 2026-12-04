@@ -59,7 +59,7 @@ object SendFileTemplatesDlg: TSendFileTemplatesDlg
     Color = clInfoBk
     FullRepaint = False
     TabOrder = 2
-    object RichEdit1: TRichEdit
+    object RichEdit1: TMemo
       Left = 2
       Top = 2
       Width = 168

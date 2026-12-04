@@ -30,6 +30,10 @@ const
   WindowCaptionName = 'Paxon Terminal';
 
   ConsoleFontName = 'Paxon';
+  // The Windows version has its own raster fonts "Paxon <width>x<height>". On macOS
+  // the name stands for the monospaced system font with that cell height in pixels.
+  ConsoleFontSizes: array [0..7] of String = ('06x10', '07x12', '08x13', '09x15', '10x16', '11x18', '12x20', '14x24');
+  ConsoleFontDefaultSize = '09x15';
 
   RootRegKey = '\Software\Ulf Haueisen\' + ApplicationName;
 

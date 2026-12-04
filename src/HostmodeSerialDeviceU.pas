@@ -27,7 +27,8 @@ uses
 type
 
   THostmodeSerialDeviceParameter = class (THostmodeDeviceParameter)
-    CommNo: Integer;
+    // macOS: the device file of the port, e.g. /dev/cu.usbserial-1420
+    CommPort: String;
     CommBaudrate: Integer;
   end;
 
@@ -35,9 +36,10 @@ type
   THostmodeSerialDevice = class (THostmodeDevice)
   private
 
-    FComm: THandle;
-
-    procedure   CheckFifo (ComName: String);
+    FComm: Integer;                 // file descriptor, -1 = closed
+    // as the COMMTIMEOUTS of Windows, in ms
+    FReadIntervalTimeout, FReadTimeoutMultiplier, FReadTimeoutConstant: Integer;
+    FWriteTimeoutMultiplier, FWriteTimeoutConstant: Integer;
 
   protected
 
@@ -74,7 +76,81 @@ type
 implementation
 
 uses
-  Registry;
+  Registry, BaseUnix, Unix, termio;
+
+const
+  invalid_handle_value = -1;
+
+
+// The serial ports of the system: the call-out devices /dev/cu.*
+procedure   ListSerialPorts (List: TStrings);
+var
+  SR: TSearchRec;
+  SL: TStringList;
+begin
+  SL := TStringList.Create;
+  try
+    if (FindFirst ('/dev/cu.*', faAnyFile, SR) = 0) then begin
+      try
+        repeat
+          SL.Add ('/dev/' + SR.Name);
+        until (FindNext (SR) <> 0);
+      finally
+        FindClose (SR);
+      end;
+    end;
+    SL.Sort;
+    List.Assign (SL);
+  finally
+    SL.Free;
+  end;
+end;
+
+
+// '/dev/cu.usbserial-1420' -> 'usbserial-1420'
+function    PortDisplayName (const Port: String): String;
+begin
+  Result := Port;
+  if (Copy (Result, 1, 8) = '/dev/cu.') then Delete (Result, 1, 8);
+  if (Result = '') then Result := '-';
+end;
+
+
+// A number for the port that stays the same: part of the IDs of the radio channels
+function    PortID (const Port: String): Integer;
+var
+  I: Integer;
+  H: Cardinal;
+begin
+  H := 0;
+  for I := 1 to Length (Port) do H := (H * 31 + Ord (Port[I])) and $FFFFFF;
+  Result := 1000 + Integer (H mod 9000);
+end;
+
+
+function    TickMs: QWord;
+begin
+  Result := GetTickCount64;
+end;
+
+
+// Waits until the descriptor can be read (or written); false after Timeout ms
+function    WaitFd (Fd: Integer; ForWrite: Boolean; Timeout: Integer): Boolean;
+var
+  FDS: TFDSet;
+  TV: TTimeVal;
+  R: Integer;
+begin
+  if (Timeout < 0) then Timeout := 0;
+  repeat
+    fpFD_ZERO (FDS);
+    fpFD_SET (Fd, FDS);
+    TV.tv_sec := Timeout div 1000;
+    TV.tv_usec := (Timeout mod 1000) * 1000;
+    if (ForWrite) then R := fpSelect (Fd + 1, nil, @FDS, nil, @TV) else R := fpSelect (Fd + 1, @FDS, nil, nil, @TV);
+  until (R >= 0) or (fpGetErrNo <> ESysEINTR);
+  Result := (R > 0);
+end;
 
 const
   Baudrates: array[0..6] of Integer = (4800, 9600, 19200, 38400, 57600, 115200, 230400);
@@ -93,9 +169,11 @@ procedure   THostmodeSerialDevice.AfterConstruction;
 begin
   inherited;
   with (FParam as THostmodeSerialDeviceParameter) do begin
-    CommNo := 1;
+    CommPort := '';
     CommBaudrate := 38400;
   end;
+  FComm := invalid_handle_value;
+  SetTimeouts (false);
 end;
 
 
@@ -116,10 +194,11 @@ const
   MethodName = 'CommOpen';
 
 var
-  DCB: TDCB;
+  T: Termios;
   S: string;
   Error: Boolean;
   Baudrate: Integer;
+  Flags, Lines: Integer;
 
 begin
 
@@ -129,82 +208,79 @@ begin
   // runs in the device thread: read the parameters under the lock (ApplySettings)
   LockParam;
   try
-    S := Format ('COM%d', [(FParam as THostmodeSerialDeviceParameter).CommNo]);
+    S := (FParam as THostmodeSerialDeviceParameter).CommPort;
     Baudrate := (FParam as THostmodeSerialDeviceParameter).CommBaudrate;
   finally
     UnlockParam;
   end;
 
-  CheckFifo (S);
+  FComm := invalid_handle_value;
 
-  // '\\.\COMn' is valid for all numbers, 'COMn' only up to COM9
-  FComm := CreateFile (PChar('\\.\' + S), generic_read or generic_write, 0, nil, open_existing, 0, 0);
-
-  if (FComm = invalid_handle_value) then begin
-    Debout (self, MethodName, 'CreateFile fehlgeschlagen');
+  if (S = '') then begin
+    Debout (self, MethodName, 'Kein Anschluss ausgewählt');
     Error := true;
   end;
 
   if (not Error) then begin
-    if (GetFileType(FComm) <> FILE_TYPE_CHAR) then begin
-      Debout (self, MethodName, 'GetFileType fehlgeschlagen: Keine Schnittstelle');
+    // O_NONBLOCK: do not wait for the carrier line while opening
+    FComm := fpOpen (S, O_RDWR or O_NOCTTY or O_NONBLOCK);
+    if (FComm < 0) then begin
+      Debout (self, MethodName, 'open fehlgeschlagen: ' + SysErrorMessage (fpGetErrNo));
+      FComm := invalid_handle_value;
       Error := true;
     end;
   end;
 
   if (not Error) then begin
-    if (not SetupComm (FComm, 512, 512)) then begin
-      Debout (self, MethodName, 'SetupComm fehlgeschlagen');
+    if (IsATTY (FComm) <> 1) then begin
+      Debout (self, MethodName, 'Keine Schnittstelle');
       Error := true;
     end;
   end;
 
   if (not Error) then begin
-    if (not SetTimeouts (false)) then begin
+    // nobody else may open the port meanwhile
+    fpIOCtl (FComm, TIOCEXCL, nil);
+    Flags := fpFcntl (FComm, F_GETFL);
+    if (Flags >= 0) then fpFcntl (FComm, F_SETFL, Flags and (not O_NONBLOCK));
+    SetTimeouts (false);
+  end;
+
+  if (not Error) then begin
+    FillChar (T, SizeOf (T), 0);
+    if (TCGetAttr (FComm, T) <> 0) then begin
+      Debout (self, MethodName, 'tcgetattr fehlgeschlagen');
       Error := true;
     end;
   end;
 
   if (not Error) then begin
-    FillChar (DCB, sizeof (DCB), 0);
-    DCB.DCBlength := sizeof (DCB);
-    DCB.BaudRate := Baudrate;
-    DCB.Flags := (1 shl  0)  // fBinary:1, binary mode, no EOF check (default: 1)
-              or (0 shl  1)  // fParity:1, enable parity checking (default: 0)
-              or (0 shl  2)  // fOutxCtsFlow:1, CTS output flow control (default: 0)
-              or (0 shl  3)  // fOutxDsrFlow:1, DSR output flow control (default: 0)
-              or (DTR_CONTROL_ENABLE shl  4)  // fDtrControl:2, DTR flow control type (default: DTR_CONTROL_ENABLE)
-              or (0 shl  6)  // fDsrSensitivity:1, DSR sensitivity (default: 0)
-              or (0 shl  7)  // fTXContinueOnXoff:1, XOFF continues Tx (default: 0)
-              or (0 shl  8)  // fOutX:1, XON/XOFF out flow control (default: 0)
-              or (0 shl  9)  // fInX:1, XON/XOFF in flow control (default: 0)
-              or (0 shl 10)  // fErrorChar:1, enable error replacement (default: 0)
-              or (0 shl 11)  // fNull:1, enable null stripping (default: 0)
-              or (RTS_CONTROL_TOGGLE shl 12)  // fRtsControl:2, RTS flow control (default: RTS_CONTROL_TOGGLE)
-              or (0 shl 14); // fAbortOnError:1, abort reads/writes on error (default: 0)
-    DCB.wReserved := 0;
-    DCB.XonLim := 3072;
-    DCB.XoffLim := 1024;
-    DCB.ByteSize := 8;
-    DCB.Parity := NoParity;
-    DCB.StopBits := OneStopBit;
-    DCB.XOnChar := #17;
-    DCB.XOffChar := #19;
-    DCB.ErrorChar := #3;
-    DCB.EofChar := #26;
-    DCB.EvtChar := #1;
-    DCB.wReserved1 := 0;
-
-    if (not SetCommState (FComm, DCB)) then begin
-      Debout (self, MethodName, 'SetCommState fehlgeschlagen');
+    // 8 data bits, no parity, 1 stop bit, no flow control, no processing of the data
+    CFMakeRaw (T);
+    T.c_cflag := (T.c_cflag and (not (CSIZE or PARENB or CSTOPB or CRTSCTS))) or CS8 or CREAD or CLOCAL;
+    T.c_iflag := T.c_iflag and (not (IXON or IXOFF or IXANY));
+    // read returns at once with what is there; the timeouts are done in CommRead
+    T.c_cc[VMIN] := 0;
+    T.c_cc[VTIME] := 0;
+    // on macOS the speed constants are the speeds themselves
+    CFSetISpeed (T, Baudrate);
+    CFSetOSpeed (T, Baudrate);
+    if (TCSetAttr (FComm, TCSANOW, T) <> 0) then begin
+      Debout (self, MethodName, 'tcsetattr fehlgeschlagen: ' + SysErrorMessage (fpGetErrNo));
       Error := true;
     end;
+  end;
 
+  if (not Error) then begin
+    // DTR and RTS on, as the Windows version sets them
+    Lines := TIOCM_DTR or TIOCM_RTS;
+    fpIOCtl (FComm, TIOCMBIS, @Lines);
+    TCFlush (FComm, TCIOFLUSH);
   end;
 
   if (Error) then begin
     if (FComm <> invalid_handle_value) then begin
-      CloseHandle (FComm);
+      fpClose (FComm);
       FComm := invalid_handle_value;
     end;
     SetStatus (gs_error, SOpeningPort);
@@ -221,8 +297,8 @@ function    THostmodeSerialDevice.CommClose: Boolean;
 begin
   Result := false;
   if (not (FComm = invalid_handle_value)) then begin
-    FlushFileBuffers (FComm);
-    CloseHandle (FComm);
+    // no tcdrain: it waits without limit if the device does not take the data
+    fpClose (FComm);
     FComm := invalid_handle_value;
     Result := true;
   end;
@@ -230,130 +306,72 @@ end;
 
 
 function    THostmodeSerialDevice.CommRead (var Buffer; nNumberOfBytesToRead: DWORD; var lpNumberOfBytesRead: DWORD): Boolean;
+// As ReadFile with COMMTIMEOUTS: returns when all bytes are there, when the total
+// time (multiplier * bytes + constant) is over, or when no further byte followed
+// within the interval time. A timeout is not an error.
+var
+  Fd, Wait: Integer;
+  Deadline, Now: QWord;
+  P: PByte;
+  N: TSsize;
 begin
-  result := ReadFile (FComm, Buffer, nNumberOfBytesToRead, lpNumberOfBytesRead, nil);
+  lpNumberOfBytesRead := 0;
+  Fd := FComm;
+  Result := (Fd <> invalid_handle_value);
+  if (not Result) or (nNumberOfBytesToRead = 0) then exit;
+  P := @Buffer;
+  Deadline := TickMs + QWord (FReadTimeoutMultiplier) * nNumberOfBytesToRead + QWord (FReadTimeoutConstant);
+  while (lpNumberOfBytesRead < nNumberOfBytesToRead) do begin
+    Now := TickMs;
+    if (Now >= Deadline) then break;
+    Wait := Deadline - Now;
+    if (lpNumberOfBytesRead > 0) and (FReadIntervalTimeout > 0) and (FReadIntervalTimeout < Wait) then begin
+      Wait := FReadIntervalTimeout;
+    end;
+    if (not WaitFd (Fd, false, Wait)) then begin
+      if (lpNumberOfBytesRead > 0) and (FReadIntervalTimeout > 0) then break;
+      continue;
+    end;
+    N := fpRead (Fd, P[lpNumberOfBytesRead], nNumberOfBytesToRead - lpNumberOfBytesRead);
+    if (N > 0) then begin
+      Inc (lpNumberOfBytesRead, N);
+    end else if (N = 0) or ((fpGetErrNo <> ESysEINTR) and (fpGetErrNo <> ESysEAGAIN)) then begin
+      // the device is gone (USB adapter pulled)
+      Result := false;
+      SetLastError (fpGetErrNo);
+      break;
+    end;
+  end;
 end;
 
 
 function    THostmodeSerialDevice.CommWrite (const Buffer; nNumberOfBytesToWrite: DWORD;
                                              var lpNumberOfBytesWritten: DWORD): Boolean;
-begin
-  result := WriteFile (FComm, Buffer, nNumberOfBytesToWrite, lpNumberOfBytesWritten, nil);
-end;
-
-
-procedure   THostmodeSerialDevice.CheckFifo (ComName: String);
-// Reads the FIFO settings of the serial driver and reports deviations only via DebOut.
-// Previously they were written to HKEY_LOCAL_MACHINE here on every open; but an application
-// does not reconfigure system drivers (and must not do so without administrator rights).
-const
-  MethodName = 'CheckFifo';
-  FifoValues: array [0..2] of String = ('ForceFifoEnable', 'RxFIFO', 'TxFIFO');
 var
-  Reg: TRegistry;
-  SL: TStringList;
-  I, N: Integer;
-  S, T: String;
-
-  procedure CheckKeyValues (const Key: String);
-  // Reg is open on Key
-  var
-    J, W: Integer;
-  begin
-    for J := 0 to High (FifoValues) do begin
-      if (Reg.GetDataType (FifoValues[J]) = rdInteger) then begin
-        W := Reg.ReadInteger (FifoValues[J]);
-        if (W <> 1) then begin
-          DebOut (self, MethodName, '%s\%s = %d (abweichend von 1)', [Key, FifoValues[J], W]);
-        end;
-      end else begin
-        DebOut (self, MethodName, '%s\%s nicht gesetzt', [Key, FifoValues[J]]);
-      end;
-    end;
-  end;
-
+  Fd: Integer;
+  Deadline, Now: QWord;
+  P: PByte;
+  N: TSsize;
 begin
-
-  DebOut (self, MethodName, 'begin...');
-
-  try
-
-    SL := TStringList.Create;
-
-    Reg := TRegistry.create (KEY_READ);
-
-    try
-
-      Reg.RootKey := HKEY_LOCAL_MACHINE;
-
-      //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-      S := '\SYSTEM\CurrentControlSet\Services\Serial';
-
-      if (Reg.OpenKey (S, false)) then begin
-        CheckKeyValues (S);
-        Reg.CloseKey;
-      end;
-
-      //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-      if (Reg.OpenKey ('\SYSTEM\CurrentControlSet\Services\Serial\Enum', false)) then begin
-        try
-          N := Reg.ReadInteger ('Count')
-        except
-          N := 0;
-        end;
-        for I := 0 to N - 1 do begin
-          try
-            S := Reg.ReadString (IntToStr (I))
-          except
-            S := '';
-          end;
-          if (S <> '') then begin
-            SL.Add (S);
-          end;
-        end;
-        Reg.CloseKey;
-      end;
-
-      for I := 0 to SL.Count - 1 do begin
-
-        S := Format ('\SYSTEM\CurrentControlSet\Enum\%s\Device Parameters', [SL[I]]);
-
-        if (Reg.OpenKey (S, false)) then begin
-
-          try
-            T := Reg.ReadString ('PortName');
-          except
-            T := '';
-          end;
-
-          if (SameText (ComName, T)) then begin
-            DebOut (self, MethodName, S);
-            CheckKeyValues (S);
-          end;
-
-          Reg.CloseKey;
-
-        end;
-
-      end;
-
-      //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-    finally
-
-      Reg.free;
-      SL.Free;
-
+  lpNumberOfBytesWritten := 0;
+  Fd := FComm;
+  Result := (Fd <> invalid_handle_value);
+  if (not Result) or (nNumberOfBytesToWrite = 0) then exit;
+  P := @Buffer;
+  Deadline := TickMs + QWord (FWriteTimeoutMultiplier) * nNumberOfBytesToWrite + QWord (FWriteTimeoutConstant);
+  while (lpNumberOfBytesWritten < nNumberOfBytesToWrite) do begin
+    Now := TickMs;
+    if (Now >= Deadline) then break;
+    if (not WaitFd (Fd, true, Deadline - Now)) then continue;
+    N := fpWrite (Fd, P[lpNumberOfBytesWritten], nNumberOfBytesToWrite - lpNumberOfBytesWritten);
+    if (N > 0) then begin
+      Inc (lpNumberOfBytesWritten, N);
+    end else if (fpGetErrNo <> ESysEINTR) and (fpGetErrNo <> ESysEAGAIN) then begin
+      Result := false;
+      SetLastError (fpGetErrNo);
+      break;
     end;
-
-  except
-    DebOut (self, MethodName, 'EXCEPTION');
   end;
-
-  DebOut (self, MethodName, 'end.');
-
 end;
 
 
@@ -375,13 +393,12 @@ begin
 
       with P do begin
 
-        // Windows numbers COM ports up to COM255 (USB adapters often get high numbers).
+        // The serial ports present now; the configured one stays in the list even
+        // if its adapter is not plugged in at the moment.
         with PortComboBox do begin
-          Items.Clear;
-          for N := 1 to 255 do begin
-            Items.Add (Format ('COM%d', [N]));
-          end;
-          if (CommNo >= 1) and (CommNo <= 255) then ItemIndex := CommNo - 1 else ItemIndex := -1;
+          ListSerialPorts (Items);
+          if (CommPort <> '') and (Items.IndexOf (CommPort) < 0) then Items.Add (CommPort);
+          ItemIndex := Items.IndexOf (CommPort);
         end;
 
         // A baud rate from the registry that is not in the list is added, so that
@@ -414,11 +431,11 @@ begin
         // nothing selected: keep the previous value (P)
         with FNewParam as THostmodeSerialDeviceParameter do begin
           if (PortComboBox.ItemIndex >= 0) then begin
-            CommNo := StrToIntDef (Copy (PortComboBox.Items[PortComboBox.ItemIndex], 4, MaxInt), 1);
+            CommPort := PortComboBox.Items[PortComboBox.ItemIndex];
           end else begin
-            CommNo := P.CommNo;
+            CommPort := P.CommPort;
           end;
-          DeviceID := CommNo;
+          DeviceID := PortID (CommPort);
           if (BaudrateCombobox.ItemIndex >= 0) then begin
             CommBaudrate := StrToIntDef (BaudrateCombobox.Items[BaudrateCombobox.ItemIndex], 38400);
           end else begin
@@ -465,7 +482,7 @@ begin
   DebOut (self, MethodName, 'begin...');
 
   if (assigned (FNewParam)) then begin
-    Reset := ((FParam as THostmodeSerialDeviceParameter).CommNo <> (FNewParam as THostmodeSerialDeviceParameter).CommNo) or
+    Reset := ((FParam as THostmodeSerialDeviceParameter).CommPort <> (FNewParam as THostmodeSerialDeviceParameter).CommPort) or
       ((FParam as THostmodeSerialDeviceParameter).CommBaudrate <> (FNewParam as THostmodeSerialDeviceParameter).CommBaudrate) or
       (Status <> gs_ready);
 
@@ -516,8 +533,8 @@ begin
       if (Registry.OpenKey (FRegKey, false)) then begin
         try
           with (FParam as THostmodeSerialDeviceParameter) do begin
-            CommNo := Registry.ReadInteger ('ComPort');
-            DeviceID := CommNo;
+            CommPort := Registry.ReadString ('Port');
+            DeviceID := PortID (CommPort);
           end;
         except
         end;
@@ -549,7 +566,7 @@ begin
   try
     Registry.RootKey := HKEY_CURRENT_USER;
     if (Registry.OpenKey (FRegKey, true)) then begin
-      Registry.WriteInteger ('ComPort', (FParam as THostmodeSerialDeviceParameter).CommNo);
+      Registry.WriteString ('Port', (FParam as THostmodeSerialDeviceParameter).CommPort);
       Registry.WriteInteger ('Baudrate', (FParam as THostmodeSerialDeviceParameter).CommBaudrate);
       Registry.CloseKey;
     end;
@@ -561,50 +578,22 @@ end;
 
 
 function    THostmodeSerialDevice.SetTimeouts (aResync: Boolean): Boolean;
-const
-  MethodName = 'SetTimeouts';
-
-var
-  CommTimeouts: TCommTimeouts;
-
+// The values of the Windows version; CommRead and CommWrite apply them.
 begin
-
-  Result := false;
-
-  if (not GetCommTimeouts(FComm, CommTimeouts)) then begin
-    Debout (self, MethodName, 'GetCommTimeouts fehlgeschlagen');
-    exit;
-  end;
-
   if (aResync) then begin
-
-    with CommTimeouts do begin
-      ReadIntervalTimeout         :=   0;
-      ReadTotalTimeoutMultiplier  :=   5;
-      ReadTotalTimeoutConstant    :=  50;
-      WriteTotalTimeoutMultiplier :=   5;
-      WriteTotalTimeoutConstant   := 500;
-    end;
-
+    FReadIntervalTimeout    :=   0;
+    FReadTimeoutMultiplier  :=   5;
+    FReadTimeoutConstant    :=  50;
+    FWriteTimeoutMultiplier :=   5;
+    FWriteTimeoutConstant   := 500;
   end else begin
-
-    with CommTimeouts do begin
-      ReadIntervalTimeout         := 500;
-      ReadTotalTimeoutMultiplier  :=  50;
-      ReadTotalTimeoutConstant    := 500;
-      WriteTotalTimeoutMultiplier :=  50;
-      WriteTotalTimeoutConstant   := 500;
-    end;
-
+    FReadIntervalTimeout    := 500;
+    FReadTimeoutMultiplier  :=  50;
+    FReadTimeoutConstant    := 500;
+    FWriteTimeoutMultiplier :=  50;
+    FWriteTimeoutConstant   := 500;
   end;
-
-  if (not SetCommTimeouts (FComm, CommTimeouts)) then begin
-    Debout (self, MethodName, 'SetCommTimeouts fehlgeschlagen');
-    exit;
-  end;
-
   Result := true;
-
 end;
 
 
@@ -612,15 +601,15 @@ procedure   THostmodeSerialDevice.UpdateParamText;
 begin
   if (FNewParam = nil) then begin
     if (Status <> gs_inactive) then begin
-      ParameterText := Format ('COM%d, %d',
-                               [(FParam as THostmodeSerialDeviceParameter).CommNo,
+      ParameterText := Format ('%s, %d',
+                               [PortDisplayName ((FParam as THostmodeSerialDeviceParameter).CommPort),
                                 (FParam as THostmodeSerialDeviceParameter).CommBaudrate]);
     end else begin
       ParameterText := '-';
     end;
   end else begin
-    ParameterText := Format ('COM%d, %d',
-                             [(FNewParam as THostmodeSerialDeviceParameter).CommNo,
+    ParameterText := Format ('%s, %d',
+                             [PortDisplayName ((FNewParam as THostmodeSerialDeviceParameter).CommPort),
                               (FNewParam as THostmodeSerialDeviceParameter).CommBaudrate]);
   end;
 end;
@@ -628,7 +617,7 @@ end;
 
 procedure   THostmodeSerialDevice.CommPurge;
 begin
-  PurgeComm (FComm, PURGE_TXCLEAR or PURGE_RXCLEAR);
+  if (FComm <> invalid_handle_value) then TCFlush (FComm, TCIOFLUSH);
 end;
 
 

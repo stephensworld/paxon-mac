@@ -183,7 +183,7 @@ implementation
 
 
 uses
-  DebOutU, Registry, MainU, ChannelsU, RadioChannelU, ConfigU, SsidIteratorU, UnhandledExceptionU, StrUtils, ConnectionsListU, HostmodeTFWinDeviceU;
+  DebOutU, Registry, MainU, ChannelsU, RadioChannelU, ConfigU, SsidIteratorU, UnhandledExceptionU, StrUtils, ConnectionsListU;
 
 
 // Compares a connection path as entered (RealPath) with the TNC's answer to 'C':
@@ -931,7 +931,7 @@ begin
 
       if (not Terminated) then begin
 
-        if (self is THostmodeTFWinDevice) then begin
+        if (false) then begin   // TFWin exists on Windows only
 
           FDeviceName := 'TFWin';
 
@@ -3173,7 +3173,7 @@ begin
   H := 0;
   T := FThread;
   if (assigned (T)) then begin
-    if (not DuplicateHandle (GetCurrentProcess, T.Handle, GetCurrentProcess, @H, SYNCHRONIZE, false, 0)) then H := 0;
+    H := DuplicateHandle (T.Handle);
   end;
 
   inherited;
@@ -3198,7 +3198,7 @@ begin
   // would stay locked forever and the lists might be half modified. In that case do not wait and
   // free nothing, but replace the lock and the lists and leave the old ones behind (a leak instead of
   // a hang or double free). Apart from the main thread, nobody accesses them any more.
-  if (TryEnterCriticalSection (TCriticalSectionAccess (MessagesCriticalSection).FSection)) then begin
+  if (MessagesCriticalSection.TryEnter) then begin
     try
       FMessagesClosed := true;
       ConnectRequests := FOpenConnects;

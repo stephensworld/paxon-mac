@@ -205,7 +205,7 @@ implementation
 
 
 uses
-  Printers, DebOutU, MainU, ChannelsU, ConnectionU, StationDatabaseU, MessageBoxU, FolderU, OverwriteAppendFileFormU, SoundsU, SoundsConstsU, ConfigU, SynchronizeU, TextsU, TextsConstsU, DevicesU;
+  Printers, PaxSound, DebOutU, MainU, ChannelsU, ConnectionU, StationDatabaseU, MessageBoxU, FolderU, OverwriteAppendFileFormU, SoundsU, SoundsConstsU, ConfigU, SynchronizeU, TextsU, TextsConstsU, DevicesU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -431,14 +431,13 @@ begin
     with Font do begin
       CharSet := ANSI_CHARSET;
       Color := clBlack;
-      Name := ConsoleFontName + ' 08x12';
+      Name := 'Menlo';
       Pitch := fpFixed;
       Size := 9;
       Style := [];
     end;
     HideScrollbars := false;
     HideSelection  := True;
-    ImeMode        := imDontCare;
     MaxLength      := 0;
     PlainText      := False;
     ReadOnly       := False;
@@ -529,7 +528,6 @@ begin
     end;
 
     if (assigned (FInputEdit)) then begin
-      RevokeDragDrop (FInputEdit.Handle);
       FInputEdit.Free;
       FInputEdit := nil;
     end;
@@ -755,10 +753,6 @@ begin
       I := SelStart;
       SelStart := 0;
       SelLength := $7FFFFFFF;
-      SelAttributes.Name := F.Name;
-      SelAttributes.Size := F.Size;
-      DefAttributes.Name := F.Name;
-      DefAttributes.Size := F.Size;
       SelStart := I;
       ShowSelection (true);
     end;
@@ -849,10 +843,10 @@ begin
 
     if (not FocusSet) then begin
       if (MainWindow.Visible) and (not MainWindow.Active) then begin
-        Windows.SetFocus (MainWindow.Handle);
+        MainWindow.SetFocus;
       end;
       if (assigned (FInputEdit)) then begin
-        Windows.SetFocus (FInputEdit.Handle);
+        if (FInputEdit.CanFocus) then FInputEdit.SetFocus;
         try
           FInputEdit.SetFocus;
         except
@@ -911,7 +905,9 @@ begin
     V := PacketConnection;
     if (assigned (V)) then begin
       if (Length (Text) > 0) then begin
+        Text := ToAir (Text);
         if (FSendDosUmlauts) then begin
+          UniqueString (Text);
           CharToOem (PChar(Text), PChar(Text));
         end;
         V.SendTextData (Text, true, true, (V.StationType in [st_unknown, st_terminal, st_box]));
@@ -1087,11 +1083,8 @@ begin
 
   SetImage;
 
-  if (assigned (MainWindow)) and (MainWindow.IsReady) and (not IsWindowVisible (MainWindow.Handle)) then begin
-    FlashWindow (MainWindow.Handle, true);
-    FlashWindow (Forms.Application.Handle, true);
-    FlashWindow (MainWindow.Handle, true);
-    FlashWindow (Forms.Application.Handle, true);
+  if (assigned (MainWindow)) and (MainWindow.IsReady) and (not Forms.Application.Active) then begin
+    RequestUserAttention;
   end;
 
   DebOut (self, MethodName, 'end.');
@@ -1660,7 +1653,7 @@ begin
     BoxList.free;
     BoxList := nil;
     if (assigned (FInputEdit)) then begin
-      Windows.SetFocus (FInputEdit.Handle);
+      if (FInputEdit.CanFocus) then FInputEdit.SetFocus;
       try
         FInputEdit.SetFocus;
       except
@@ -2623,7 +2616,7 @@ var
   S: String;
   LH: PLineHeader;
   X, X2, Y, Y1, Y2: Integer;
-  TY: Integer;
+  TY, PX: Integer;
   LpP: Integer;
   PT, PC: PChar;
   Col: Byte;
@@ -2675,11 +2668,10 @@ begin
 
   Printer := Printers.Printer;
 
-  // W := GetDeviceCaps (Printer.Handle, HORZRES);
-  H := GetDeviceCaps (Printer.Handle, VERTRES);
+  H := Printer.PageHeight;
 
-  DPIX := GetDeviceCaps (Printer.Handle, LOGPIXELSX);
-  DPIY := GetDeviceCaps (Printer.Handle, LOGPIXELSY);
+  DPIX := Printer.XDPI;
+  DPIY := Printer.YDPI;
 
   Printer.BeginDoc;
 
@@ -2687,9 +2679,9 @@ begin
 
     C := Printer.Canvas;
 
-    SetBkMode (C.Handle, transparent);
+    C.Brush.Style := bsClear;
 
-    C.Font.Name := 'Courier New';
+    C.Font.Name := 'Menlo';
     C.Font.Size := 9;
 
     TY := Round (C.TextHeight('Mg') * 1);
@@ -2710,7 +2702,7 @@ begin
         PT := Console.ScreenPtrT (0, Y);
         PC := Console.ScreenPtrC (0, Y);
 
-        C.MoveTo (pxX (BorderL), (pxY (BorderT) + TY * I));
+        PX := pxX (BorderL);
 
         X := 0;
 
@@ -2733,8 +2725,10 @@ begin
             else FCol := $606060;
           end;
 
+          S := FConsole.ToUTF8 (S);
           C.Font.Color := FCol;
-          C.TextOut (C.PenPos.X, C.PenPos.Y, S);
+          C.TextOut (PX, pxY (BorderT) + TY * I, S);
+          Inc (PX, C.TextWidth (S));
 
           X := X2;
 

@@ -31,6 +31,10 @@ function    PlaySound (FileName: PChar; Module: PtrUInt; Flags: Cardinal): Boole
 // Plays a tone of the given frequency (Hz) and duration (ms) and waits for its end.
 procedure   Tone (Frequency, Duration: Integer);
 
+// Asks for the user's attention while another program is in front (the Dock icon
+// bounces): the stand-in for the flashing task bar button.
+procedure   RequestUserAttention;
+
 
 implementation
 
@@ -79,6 +83,12 @@ begin
   finally
     Pool.release;
   end;
+end;
+
+
+procedure   RequestUserAttention;
+begin
+  NSApp.requestUserAttention (NSInformationalRequest);
 end;
 
 

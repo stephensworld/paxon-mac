@@ -149,15 +149,11 @@ procedure   TDevice.Error (Text: string);
 const
   MethodName = 'Error';
 var
-  S: array[0..250] of Char;
+  S: String;
   F: Integer;
 begin
   F := GetLastError;
-  StrPCopy (S, 'Geraet/' + Text + ': ');
-  if (FormatMessage (FORMAT_MESSAGE_FROM_SYSTEM or FORMAT_MESSAGE_MAX_WIDTH_MASK,
-                     nil, F, 0, PChar(StrEnd(S)), 100, nil) = 0) then begin
-    StrPCopy (S, 'Nr. ' + IntToStr(F));
-  end;
+  S := 'Geraet/' + Text + ': ' + SysErrorMessage (F);
   DebOut (self, MethodName, S);
   raise EDevice.Create (S);
 end;
@@ -195,8 +191,8 @@ const
 var
   L: Integer;
   B: Boolean;
-  H: Integer;
-  T: TThread;
+  H: THandle;
+  T: TPaxThread;
 
 begin
 
@@ -373,6 +369,7 @@ begin
   finally
     // Init may already have started a new device thread: only forget this one.
     if (DeviceItem.FThread = self) then DeviceItem.FThread := nil;
+    RemoveThreadQueue;
   end;
 
 end;
@@ -389,11 +386,9 @@ end;
 
 
 procedure   TDeviceThread.CreateMessageQueue;
-var
-  Msg: TMsg;
 begin
   // Create the thread message queue:
-  PeekMessage (Msg, 0, 0, 0, PM_NOREMOVE);
+  CreateThreadQueue;
 end;
 
 
