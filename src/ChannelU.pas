@@ -205,7 +205,7 @@ implementation
 
 
 uses
-  Printers, PaxSound, DebOutU, MainU, ChannelsU, ConnectionU, StationDatabaseU, MessageBoxU, FolderU, OverwriteAppendFileFormU, SoundsU, SoundsConstsU, ConfigU, SynchronizeU, TextsU, TextsConstsU, DevicesU;
+  Printers, OSPrinters, PrintersDlgs, PaxSound, DebOutU, MainU, ChannelsU, ConnectionU, StationDatabaseU, MessageBoxU, FolderU, OverwriteAppendFileFormU, SoundsU, SoundsConstsU, ConfigU, SynchronizeU, TextsU, TextsConstsU, DevicesU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -2601,6 +2601,7 @@ const
 
 var
   Printer: TPrinter;
+  Dialog: TPrintDialog;
   C: TCanvas;
   I: Integer;
   {W, } H: Integer;
@@ -2659,6 +2660,14 @@ begin
   if (Y1 < 0) or (Y2 < Y1) then exit;
 
   Printer := Printers.Printer;
+
+  // macOS: the pages are drawn first; at the end the print panel of the system shows
+  // them and lets the user choose the printer, save a PDF or cancel.
+  // (PAXON_PRINTPDF, set by the development aids, prints without the panel.)
+  Dialog := TPrintDialog.Create (nil);
+  try
+
+  if (GetEnvironmentVariable ('PAXON_PRINTPDF') = '') and (not Dialog.Execute) then exit;
 
   H := Printer.PageHeight;
 
@@ -2742,6 +2751,10 @@ begin
     // Do not leave the print job open, otherwise every further BeginDoc fails
     if (Printer.Printing) then Printer.Abort;
     raise;
+  end;
+
+  finally
+    Dialog.Free;
   end;
 
 end;

@@ -11,6 +11,7 @@
 unit PaxFormCheck;
 
 {$mode delphi}{$H+}
+{$modeswitch objectivec1}
 
 interface
 
@@ -27,7 +28,7 @@ procedure   InstallSnapshot;
 implementation
 
 uses
-  ExtCtrls, Graphics, Controls, Menus, LCLProc, LCLIntf, PaxCtrls, PaxSound;
+  ExtCtrls, Graphics, Controls, Menus, LCLProc, LCLIntf, CocoaAll, PaxWin, PaxCtrls, PaxSound, InterfacesU, ChannelsU;
 
 type
   TSnapshot = class
@@ -96,6 +97,32 @@ begin
 end;
 
 
+// PAXON_PRINTPDF=<file>: writes some text to the current channel and prints it into
+// a PDF file instead of to a printer
+procedure   PrintTest;
+var
+  K: IChannel;
+  C: TComponent;
+  I: Integer;
+  D: NSMutableDictionary;
+begin
+  D := NSPrintInfo.sharedPrintInfo.dictionary;
+  D.setObject_forKey (NSPrintSaveJob, NSPrintJobDisposition);
+  D.setObject_forKey (NSURL.fileURLWithPath (NSString.stringWithUTF8String (PChar (GetEnvironmentVariable ('PAXON_PRINTPDF')))),
+                      NSPrintJobSavingURL);
+  K := ChannelList.CurrentChannel;
+  K.WriteOutput (15, '*** Drucktest: Verbunden mit DB0XYZ' + #13);
+  for I := 1 to 3 do begin
+    K.WriteOutput (10, ToAir (Format ('Empfangene Zeile %d: Grüße aus Köln, Maße in µm, äöüßÄÖÜ', [I])) + #13);
+    K.WriteOutput (1, Format ('Gesendete Zeile %d', [I]) + #13);
+  end;
+  C := Application.MainForm.FindComponent ('ActionPrint');
+  (C as TBasicAction).Execute;
+  WriteLn (StdErr, 'PRINT done');
+  Flush (StdErr);
+end;
+
+
 // PAXON_MENU=1: lists the native menu of the main form
 procedure   DumpMenu (M: TMenuItem; const Indent: String);
 var
@@ -127,6 +154,16 @@ begin
     with TSoundTest.Create (true) do begin
       FreeOnTerminate := true;
       Start;
+    end;
+  end;
+  if (Ticks = 2) and (GetEnvironmentVariable ('PAXON_PRINTPDF') <> '') then begin
+    try
+      PrintTest;
+    except
+      on E: Exception do begin
+        WriteLn (StdErr, 'EXCEPTION PRINT ', E.ClassName, ': ', E.Message);
+        Flush (StdErr);
+      end;
     end;
   end;
   if (Ticks = 2) and (GetEnvironmentVariable ('PAXON_MENU') <> '') then begin
