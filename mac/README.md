@@ -15,7 +15,7 @@ Das Ergebnis liegt in `mac/build/Paxon.app`.
 
 Für App Store Connect wird außerdem Xcode benötigt (`xcode-select` auf Xcode.app):
 `build.sh` trägt die SDK-Version des installierten Xcode in `LC_BUILD_VERSION`
-ein (Mindestversion 11.0; gelinkt wird weiter gegen das SDK, das FPC wählt),
+ein (Mindestversion 12.0, da nur arm64 gebaut wird; gelinkt wird weiter gegen das SDK, das FPC wählt),
 `make-app.sh` ergänzt die Info.plist um die Xcode-Schlüssel (`DTSDKName`,
 `DTXcode` usw.), alles zur Bauzeit ermittelt.
 
@@ -30,6 +30,7 @@ ein (Mindestversion 11.0; gelinkt wird weiter gegen das SDK, das FPC wählt),
   Benutzer gewählte Dateien, Drucken). Die Einstellungen liegen dann im
   Container der App.
 - `PAXON_BUNDLE_ID=…`: eigene Bündelkennung (Vorgabe `de.stwo.paxon`).
+- `PAXON_VERSION=<x.y>`: Versionsnummer (`CFBundleShortVersionString`, Vorgabe 3.1.3012).
 - `PAXON_BUILD=<Zahl>`: Buildnummer (`CFBundleVersion`, Vorgabe die Version).
 - `PAXON_PROFILE=<Datei.provisionprofile>` (nur mit `PAXON_SANDBOX=1`): wird als
   `Contents/embedded.provisionprofile` eingebettet; die Entitlements erhalten
@@ -40,6 +41,15 @@ ein (Mindestversion 11.0; gelinkt wird weiter gegen das SDK, das FPC wählt),
 (`mac/build/Paxon.pkg`). Nötig sind `PAXON_SIGN_IDENTITY` („Apple Distribution:
 …“), `PAXON_INSTALLER_IDENTITY` (Installer-Zertifikat) und `PAXON_PROFILE`; das
 Skript lädt nichts hoch, sondern gibt die passende `xcrun altool`-Zeile aus.
+
+Ohne lokale Distributionszertifikate geht es über Xcodes automatische
+Signatur: `mac/make-archive.sh` baut das Bündel mit Sandbox, signiert es mit
+einem Entwicklungszertifikat (`PAXON_SIGN_IDENTITY`) und den Kennungen des
+Teams (`PAXON_TEAM_ID`) und legt daraus `mac/build/archive/Paxon.xcarchive`
+samt `ExportOptions.plist` an. Mit `PAXON_UPLOAD=1` lädt es das Archiv per
+`xcodebuild -exportArchive -allowProvisioningUpdates` hoch; Xcode signiert dabei
+mit den vom Team verwalteten Zertifikaten neu (nötig ist ein in Xcode
+angemeldeter Account des Teams).
 
 In der Sandbox geprüft: Start, Einstellungen, Klänge, Drucken als PDF, AXUDP
 (Verbindung und Dateiübertragung bytegenau, Sender bzw. Empfänger in der

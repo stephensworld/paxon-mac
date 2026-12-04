@@ -3,10 +3,11 @@
 # Inoffizielle macOS-Portierung von Paxon (MIT-Lizenz, siehe LICENSE.md).
 cd "$(dirname "$0")" || exit 1
 ./build.sh "$@" || exit 1
-VERSION=3.1.3012
+VERSION="${PAXON_VERSION:-3.1.3012}"
 # PAXON_SIGN_IDENTITY: Zertifikat für die Signatur (Vorgabe "-": ad hoc)
 # PAXON_SANDBOX=1:     mit App-Sandbox signieren (Paxon.entitlements)
 # PAXON_BUNDLE_ID:     Bündelkennung
+# PAXON_VERSION:       Versionsnummer (CFBundleShortVersionString, Vorgabe 3.1.3012)
 # PAXON_BUILD:         Buildnummer (CFBundleVersion, Vorgabe: VERSION)
 # PAXON_PROFILE:       Bereitstellungsprofil (.provisionprofile), wird als
 #                      Contents/embedded.provisionprofile eingebettet (nur mit PAXON_SANDBOX=1)
@@ -43,7 +44,7 @@ cp build/Paxon "$APP/Contents/MacOS/Paxon"
 /usr/bin/strip "$APP/Contents/MacOS/Paxon"
 
 # SDK- und Xcode-Angaben zur Bauzeit (für LC_BUILD_VERSION und Info.plist)
-MINOS=11.0
+MINOS=12.0
 SDKVER=$(xcrun --sdk macosx --show-sdk-version 2>/dev/null)
 SDKBUILD=$(xcrun --sdk macosx --show-sdk-build-version 2>/dev/null)
 PLATVER=$(xcrun --sdk macosx --show-sdk-platform-version 2>/dev/null)
@@ -55,8 +56,9 @@ OSBUILD=$(sw_vers -buildVersion)
 [ -n "$PLATVER" ] || PLATVER=$SDKVER
 # DTXcode wie Xcode: 16.2 -> 1620, 16.2.1 -> 1621
 DTXCODE=$(echo "$XCVER" | awk -F. '{printf "%02d%d%d", $1, $2, $3}')
-# Falls der Linker die SDK-Version nicht gesetzt hat: nachträglich eintragen
-if ! /usr/bin/vtool -show-build "$APP/Contents/MacOS/Paxon" | grep -Eq "^ *sdk $SDKVER\$"; then
+# Falls der Linker Mindest- oder SDK-Version nicht gesetzt hat: nachträglich eintragen
+BV=$(/usr/bin/vtool -show-build "$APP/Contents/MacOS/Paxon")
+if ! echo "$BV" | grep -Eq "^ *sdk $SDKVER\$" || ! echo "$BV" | grep -Eq "^ *minos $MINOS\$"; then
   /usr/bin/vtool -set-build-version macos "$MINOS" "$SDKVER" -replace \
     -output "$APP/Contents/MacOS/Paxon.tmp" "$APP/Contents/MacOS/Paxon" || exit 1
   mv "$APP/Contents/MacOS/Paxon.tmp" "$APP/Contents/MacOS/Paxon"

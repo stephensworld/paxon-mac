@@ -4,10 +4,11 @@
 LAZARUSDIR="${LAZARUSDIR:-$HOME/Library/Caches/paxon-toolchain/lazarus}"
 cd "$(dirname "$0")" || exit 1
 mkdir -p build/lib
-# Mindestversion 11.0; als SDK-Version trägt der Linker die des installierten
-# Xcode ein (LC_BUILD_VERSION), wie es App Store Connect verlangt. Gelinkt wird
-# weiter gegen das SDK, das FPC wählt (ld_classic liest neuere .tbd nicht).
-MINOS=11.0
+# Mindestversion 12.0 (App Store Connect verlangt sie für reine arm64-Programme);
+# als SDK-Version trägt der Linker die des installierten Xcode ein
+# (LC_BUILD_VERSION), wie es App Store Connect verlangt. Gelinkt wird weiter
+# gegen das SDK, das FPC wählt (ld_classic liest neuere .tbd nicht).
+MINOS=12.0
 SDKVER=$(xcrun --sdk macosx --show-sdk-version 2>/dev/null)
 if [ -n "$SDKVER" ]; then
   set -- "--opt=-k-platform_version -kmacos -k$MINOS -k$SDKVER" "$@"
