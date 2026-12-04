@@ -7,8 +7,35 @@ VERSION=3.1.3012
 # PAXON_SIGN_IDENTITY: Zertifikat für die Signatur (Vorgabe "-": ad hoc)
 # PAXON_SANDBOX=1:     mit App-Sandbox signieren (Paxon.entitlements)
 # PAXON_BUNDLE_ID:     Bündelkennung
+# PAXON_BUILD:         Buildnummer (CFBundleVersion, Vorgabe: VERSION)
+# PAXON_PROFILE:       Bereitstellungsprofil (.provisionprofile), wird als
+#                      Contents/embedded.provisionprofile eingebettet (nur mit PAXON_SANDBOX=1)
+# PAXON_TEAM_ID:       Team-ID für die Entitlements bei PAXON_PROFILE
+#                      (Vorgabe: aus dem Profil gelesen)
 SIGN_IDENTITY="${PAXON_SIGN_IDENTITY:--}"
-BUNDLE_ID="${PAXON_BUNDLE_ID:-app.paxon.mac.unofficial}"
+BUNDLE_ID="${PAXON_BUNDLE_ID:-de.stwo.paxon}"
+BUILD="${PAXON_BUILD:-$VERSION}"
+case "$BUILD" in
+  ''|*[!0-9.]*) echo "PAXON_BUILD muss eine Zahl sein (z. B. 3012 oder 3.1.3012)" >&2; exit 1;;
+esac
+ENTITLEMENTS=Paxon.entitlements
+if [ -n "$PAXON_PROFILE" ]; then
+  [ -n "$PAXON_SANDBOX" ] || { echo "PAXON_PROFILE nur zusammen mit PAXON_SANDBOX=1" >&2; exit 1; }
+  [ -f "$PAXON_PROFILE" ] || { echo "Profil nicht gefunden: $PAXON_PROFILE" >&2; exit 1; }
+  TEAM_ID="$PAXON_TEAM_ID"
+  if [ -z "$TEAM_ID" ]; then
+    mkdir -p build
+    /usr/bin/security cms -D -i "$PAXON_PROFILE" > build/profile.plist 2>/dev/null &&
+      TEAM_ID=$(/usr/libexec/PlistBuddy -c 'Print :TeamIdentifier:0' build/profile.plist 2>/dev/null)
+  fi
+  [ -n "$TEAM_ID" ] || { echo "PAXON_TEAM_ID fehlt (und ist nicht aus dem Profil lesbar)" >&2; exit 1; }
+  # Entitlements für den Store: eingecheckte Datei plus Kennungen, nur unter build/
+  mkdir -p build
+  ENTITLEMENTS=build/Paxon-store.entitlements
+  cp Paxon.entitlements "$ENTITLEMENTS"
+  /usr/libexec/PlistBuddy -c "Add :com.apple.application-identifier string $TEAM_ID.$BUNDLE_ID" \
+    -c "Add :com.apple.developer.team-identifier string $TEAM_ID" "$ENTITLEMENTS" >/dev/null || exit 1
+fi
 APP=build/Paxon.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
@@ -43,7 +70,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleSignature</key><string>????</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
-  <key>CFBundleVersion</key><string>$VERSION</string>
+  <key>CFBundleVersion</key><string>$BUILD</string>
   <key>CFBundleIconFile</key><string>Paxon</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
   <key>ITSAppUsesNonExemptEncryption</key><false/>
@@ -54,8 +81,9 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict>
 </plist>
 PLIST
+[ -n "$PAXON_PROFILE" ] && cp "$PAXON_PROFILE" "$APP/Contents/embedded.provisionprofile"
 if [ -n "$PAXON_SANDBOX" ]; then
-  /usr/bin/codesign --force --options runtime --timestamp=none --entitlements Paxon.entitlements --sign "$SIGN_IDENTITY" "$APP" || exit 1
+  /usr/bin/codesign --force --options runtime --timestamp=none --entitlements "$ENTITLEMENTS" --sign "$SIGN_IDENTITY" "$APP" || exit 1
 elif [ "$SIGN_IDENTITY" = "-" ]; then
   /usr/bin/codesign --force --sign - "$APP" >/dev/null 2>&1
 else

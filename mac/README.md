@@ -20,13 +20,27 @@ Das Ergebnis liegt in `mac/build/Paxon.app`.
 - `PAXON_SIGN_IDENTITY="Apple Development: …"` (oder `Developer ID Application: …`,
   `Apple Distribution: …`): Signatur mit diesem Zertifikat und Hardened Runtime.
 - `PAXON_SANDBOX=1`: zusätzlich App-Sandbox mit `mac/Paxon.entitlements`
-  (serielle Schnittstelle, vom Benutzer gewählte Dateien, Downloads, Drucken).
-  Die Einstellungen liegen dann im Container der App.
-- `PAXON_BUNDLE_ID=…`: eigene Bündelkennung.
+  (serielle Schnittstelle, Netzwerk als Client und Server für AXUDP, vom
+  Benutzer gewählte Dateien, Drucken). Die Einstellungen liegen dann im
+  Container der App.
+- `PAXON_BUNDLE_ID=…`: eigene Bündelkennung (Vorgabe `de.stwo.paxon`).
+- `PAXON_BUILD=<Zahl>`: Buildnummer (`CFBundleVersion`, Vorgabe die Version).
+- `PAXON_PROFILE=<Datei.provisionprofile>` (nur mit `PAXON_SANDBOX=1`): wird als
+  `Contents/embedded.provisionprofile` eingebettet; die Entitlements erhalten
+  dann zusätzlich Application- und Team-Kennung (`PAXON_TEAM_ID`, sonst aus dem
+  Profil) in `mac/build/Paxon-store.entitlements`.
 
-In der Sandbox geprüft: Start, Einstellungen, Klänge, Drucken als PDF. Nicht
-geprüft: serielle Schnittstelle (der Simulator ist ein Pseudoterminal, das die
-Sandbox nicht einstellen lässt) und die Dateidialoge.
+`mac/make-pkg.sh` baut daraus das Paket für Mac App Store/TestFlight
+(`mac/build/Paxon.pkg`). Nötig sind `PAXON_SIGN_IDENTITY` („Apple Distribution:
+…“), `PAXON_INSTALLER_IDENTITY` (Installer-Zertifikat) und `PAXON_PROFILE`; das
+Skript lädt nichts hoch, sondern gibt die passende `xcrun altool`-Zeile aus.
+
+In der Sandbox geprüft: Start, Einstellungen, Klänge, Drucken als PDF, AXUDP
+(Verbindung und Dateiübertragung bytegenau, Sender bzw. Empfänger in der
+Sandbox). Zwei Instanzen in der Sandbox laufen nicht gleichzeitig, weil sie
+sich den Container und damit die Instanzsperre teilen. Nicht geprüft:
+serielle Schnittstelle (der Simulator ist ein Pseudoterminal, das die Sandbox
+nicht einstellen lässt) und die Dateidialoge.
 
 Das Symbol ist `mac/icon/Paxon.svg` (Neuzeichnung), gerendert nach
 `mac/icon/Paxon-1024.png` mit `rsvg-convert -w 1024`.
