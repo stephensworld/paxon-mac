@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Symbol der macOS-Portierung: Neuzeichnung des Paxon-Symbols (Figur mit Farbring). MIT-Lizenz, siehe LICENSE.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdfdfd"/><stop offset="1" stop-color="#d9dde3"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffd23a"/><stop offset="0.45" stop-color="#ffa81e"/><stop offset="1" stop-color="#e56a00"/>
+    </linearGradient>
+    <radialGradient id="head" cx="0.38" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#b9bec6"/><stop offset="1" stop-color="#5e646e"/>
+    </radialGradient>
+    <clipPath id="back"><rect x="0" y="0" width="1024" height="520"/></clipPath>
+    <clipPath id="front"><rect x="0" y="520" width="1024" height="504"/></clipPath>
+    <g id="ring" fill="none" stroke-width="74" stroke-linecap="butt" transform="rotate(-14 512 540)">
+      <ellipse cx="512" cy="540" rx="318" ry="140" stroke="#e8121b" pathLength="700" stroke-dasharray="100 600" stroke-dashoffset="-350"/>
+      <ellipse cx="512" cy="540" rx="318" ry="140" stroke="#ff8a00" pathLength="700" stroke-dasharray="100 600" stroke-dashoffset="-450"/>
+      <ellipse cx="512" cy="540" rx="318" ry="140" stroke="#ffe600" pathLength="700" stroke-dasharray="100 600" stroke-dashoffset="-550"/>
+      <ellipse cx="512" cy="540" rx="318" ry="140" stroke="#1fb829" pathLength="700" stroke-dasharray="100 600" stroke-dashoffset="-650"/>
+      <ellipse cx="512" cy="540" rx="318" ry="140" stroke="#1464e6" pathLength="700" stroke-dasharray="100 600" stroke-dashoffset="-50"/>
+      <ellipse cx="512" cy="540" rx="318" ry="140" stroke="#5a1fd0" pathLength="700" stroke-dasharray="100 600" stroke-dashoffset="-150"/>
+      <ellipse cx="512" cy="540" rx="318" ry="140" stroke="#f02ad8" pathLength="700" stroke-dasharray="100 600" stroke-dashoffset="-250"/>
+    </g>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <rect x="100.5" y="100.5" width="823" height="823" rx="185" fill="none" stroke="#000" stroke-opacity="0.12"/>
+  <use href="#ring" clip-path="url(#back)"/>
+  <path d="M392 392 q0 -44 44 -44 h152 q44 0 44 44 v330 q0 44 -44 44 h-152 q-44 0 -44 -44 z" fill="url(#body)" stroke="#a84a00" stroke-width="8"/>
+  <circle cx="512" cy="262" r="104" fill="url(#head)" stroke="#474c55" stroke-width="8"/>
+  <use href="#ring" clip-path="url(#front)"/>
+</svg>

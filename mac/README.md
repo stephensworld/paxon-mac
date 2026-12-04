@@ -13,6 +13,24 @@ Benötigt werden Free Pascal 3.2.2 und ein Lazarus-Quellbaum mit gebautem
 
 Das Ergebnis liegt in `mac/build/Paxon.app`.
 
+## Signieren und Sandbox
+
+`mac/make-app.sh` signiert ohne weitere Angaben ad hoc. Mit Umgebungsvariablen:
+
+- `PAXON_SIGN_IDENTITY="Apple Development: …"` (oder `Developer ID Application: …`,
+  `Apple Distribution: …`): Signatur mit diesem Zertifikat und Hardened Runtime.
+- `PAXON_SANDBOX=1`: zusätzlich App-Sandbox mit `mac/Paxon.entitlements`
+  (serielle Schnittstelle, vom Benutzer gewählte Dateien, Downloads, Drucken).
+  Die Einstellungen liegen dann im Container der App.
+- `PAXON_BUNDLE_ID=…`: eigene Bündelkennung.
+
+In der Sandbox geprüft: Start, Einstellungen, Klänge, Drucken als PDF. Nicht
+geprüft: serielle Schnittstelle (der Simulator ist ein Pseudoterminal, das die
+Sandbox nicht einstellen lässt) und die Dateidialoge.
+
+Das Symbol ist `mac/icon/Paxon.svg` (Neuzeichnung), gerendert nach
+`mac/icon/Paxon-1024.png` mit `rsvg-convert -w 1024`.
+
 ## Stand
 
 - Hauptfenster, Einstellungen, Stationsdatenbank, Sende-Assistent, Verbinden,
