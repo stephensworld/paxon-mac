@@ -292,7 +292,7 @@ var
   I: Integer;
 begin
   for C := #0 to #255 do ConvertTable[C] := C;
-  S := 'ÄÖÜäöüß´';
+  S := 'Ã„Ã–ÃœÃ¤Ã¶Ã¼ÃŸÂ´';
   SetLength (T, Length (S));
   CharToOem (PAnsiChar(S), PAnsiChar(T));
   for I := 1 to Length (S) do begin

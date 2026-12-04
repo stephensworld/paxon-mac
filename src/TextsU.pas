@@ -156,7 +156,7 @@ end;
 procedure   TTexts.LoadGlobal (TextKind: TTextKind; var Text: String);
 resourcestring
   SDefaultConnectText = #13'Hallo %n...'#13;
-  SDefaultQuitText = '<Paxon>: Tschüss...'#13;
+  SDefaultQuitText = '<Paxon>: TschÃ¼ss...'#13;
 
 var
   S: String;

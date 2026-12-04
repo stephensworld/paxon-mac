@@ -168,9 +168,9 @@ const
 
 
 resourcestring
-  SAllPortsBusy = 'Alle Kan‰le sind belegt.';
+  SAllPortsBusy = 'Alle Kan√§le sind belegt.';
   SIsInHostmodeSendInit = 'Ist im Hostmode... Sende Init.';
-  SOpeningPort = '÷ffnen der Schnittstelle';
+  SOpeningPort = '√ñffnen der Schnittstelle';
   SFrameReject = 'Frame Reject (%s)';
 
 
@@ -486,7 +486,7 @@ begin
             while Length (S) > 0 do begin
               N := Pos (#0, S);
               if (N = 0) then break;
-              // Hostmode-Befehle haben hˆchstens 256 Zeichen (CommandStr pr¸ft das per Assert)
+              // Hostmode-Befehle haben h√∂chstens 256 Zeichen (CommandStr pr√ºft das per Assert)
               FParam.TncInit.Add (Copy (Copy (S, 1, N - 1), 1, 256));
               S := Copy (S, N + 1, MaxInt);
             end;
@@ -819,7 +819,7 @@ begin
 
   end else begin
 
-    Debout (self, MethodName, 'TNCChannel nicht g¸ltig.');
+    Debout (self, MethodName, 'TNCChannel nicht g√ºltig.');
 
   end;
 
@@ -980,7 +980,7 @@ begin
 
             // PTC-II, PTC-IIpro
 
-            DebOut (self, MethodName, 'Ger‰tetyp: PTC-II oder PTC-IIpro');
+            DebOut (self, MethodName, 'Ger√§tetyp: PTC-II oder PTC-IIpro');
 
             for N := 0 to 4 do begin
 
@@ -1014,7 +1014,7 @@ begin
 
             // PTC-IIe
 
-            DebOut (self, MethodName, 'Ger‰tetyp: PTC-IIe');
+            DebOut (self, MethodName, 'Ger√§tetyp: PTC-IIe');
 
             FDeviceName := 'PTC-IIe';
             NewRadioChannel[0] := TRadioChannel.Create (self);
@@ -1084,8 +1084,8 @@ begin
 
       end;
 
-      // Die Funkkan‰le lokal aufbauen und erst fertig unter der Sperre
-      // ¸bernehmen: RadioChannels kopiert sie im Hauptthread.
+      // Die Funkkan√§le lokal aufbauen und erst fertig unter der Sperre
+      // √ºbernehmen: RadioChannels kopiert sie im Hauptthread.
       CriticalSection.Enter;
       try
         for N := Low (FRadioChannel) to High (FRadioChannel) do FRadioChannel[N] := NewRadioChannel[N];
@@ -1125,10 +1125,10 @@ begin
 
         DebOut (self, MethodName, 'Bereit.');
 
-        DebOut (self, MethodName, 'Frage Kan‰le ab und setze Rufzeichen...');
+        DebOut (self, MethodName, 'Frage Kan√§le ab und setze Rufzeichen...');
         OwnCallsignsChanged;
         FTncChannelCount := SetOwnCallsigns (true);
-        DebOut (self, MethodName, 'TNC hat %d Kan‰le.', [FTncChannelCount]);
+        DebOut (self, MethodName, 'TNC hat %d Kan√§le.', [FTncChannelCount]);
 
         TNCChannelList := '';
         if (not FExtendedHostmode) then begin
@@ -1532,16 +1532,16 @@ begin
 
                   7: begin // AX25 data
 
-                    // Nur vollst‰ndig gelesene Daten weitergeben; nach einem Lesefehler
-                    // enth‰lt S einen Rumpf oder nicht initialisierten Speicher.
+                    // Nur vollst√§ndig gelesene Daten weitergeben; nach einem Lesefehler
+                    // enth√§lt S einen Rumpf oder nicht initialisierten Speicher.
                     if (CommandOk) then begin
 
                       PacketConnection := FConnectionList[TNCChannel];
                       FullCheckChannel := false;
                       if (not assigned (PacketConnection)) or (PacketConnection.ConnectionStatus < vs_connected) then begin
                         DebOut (self, MethodName, 'WARNUNG: AX25-Daten ohne vs_connected');
-                        // Eine Verbindung nur ¸bernehmen, wenn der TNC eine Gegenstation
-                        // meldet. Sonst (z. B. nach dl_kill) entst¸nde eine Verbindung mit
+                        // Eine Verbindung nur √ºbernehmen, wenn der TNC eine Gegenstation
+                        // meldet. Sonst (z. B. nach dl_kill) entst√ºnde eine Verbindung mit
                         // leerem Rufzeichen, die nie wieder abgebaut wird.
                         if (GetCommandC (TNCChannel, TNCChannelConnectedTo)) and (TNCChannelConnectedTo <> '') and
                            (not KillPending (TNCChannel)) then begin
@@ -1775,7 +1775,7 @@ begin
                 // released as soon as the job is done, unless the job is queued again.
                 Forwarded := false;
 
-                // Vorzeichenbehafteter Abstand statt ">": ¸bersteht den ‹berlauf von GetTickCount
+                // Vorzeichenbehafteter Abstand statt ">": √ºbersteht den √úberlauf von GetTickCount
                 if (Integer (GetTickCount - Cardinal (Msg.wParam)) > 0) or (PRecConnect (Msg.lParam)^.IsExpired) then begin
 
                   Debout (self, MethodName, 'msg_connect empfangen (abgelaufen)');
@@ -2164,7 +2164,7 @@ begin
 
       end;
 
-      DebOut (self, MethodName, 'Schnittstelle schlieﬂen...');
+      DebOut (self, MethodName, 'Schnittstelle schlie√üen...');
 
       CommClose;
 
@@ -2175,9 +2175,9 @@ begin
     on E: Exception do begin
       DiscardMessages;
       // Abbruch nach einer Ausnahme: nicht mehr "bereit" melden, die Verbindungen
-      // trennen und die Schnittstelle schlieﬂen. Sonst bleiben die Verbindungen in
-      // ihren Kan‰len stehen und die Schnittstelle bis zum Programmende belegt;
-      // ein Neustart des Ger‰ts scheiterte dann am eigenen, offenen Handle.
+      // trennen und die Schnittstelle schlie√üen. Sonst bleiben die Verbindungen in
+      // ihren Kan√§len stehen und die Schnittstelle bis zum Programmende belegt;
+      // ein Neustart des Ger√§ts scheiterte dann am eigenen, offenen Handle.
       SetStatus (gs_error, 'Abbruch nach Fehler');
       for N := Low (FConnectionList) to High (FConnectionList) do begin
         ConnectionsCriticalSection.Enter;
@@ -2791,7 +2791,7 @@ begin
 
           wrTimeout: begin
             // If the device thread has already adopted the job, the event will arrive shortly.
-            // Vorzeichenbehafteter Abstand statt ">": ¸bersteht den ‹berlauf von GetTickCount
+            // Vorzeichenbehafteter Abstand statt ">": √ºbersteht den √úberlauf von GetTickCount
             if (Integer (GetTickCount - ExpiryDate) > 0) and (RecConnectGiveUp (RecConnect)) then begin
               DebOut (self, MethodName, 'Event: Timeout');
               Result := vf_deviceTimeout;
@@ -2810,7 +2810,7 @@ begin
               // adoption it only needs a short time anyway, so the hard deadline suffices in other cases too.
               // The message's reference is released by DiscardMessages or DeInit,
               // our own reference by the finally.
-              DebOut (self, MethodName, 'Event: Ger‰te-Thread antwortet nicht');
+              DebOut (self, MethodName, 'Event: Ger√§te-Thread antwortet nicht');
               Result := vf_deviceerror;
               ConnectionsList.Lock;
               try
@@ -2866,7 +2866,7 @@ var
 begin
   assert (Low (FRadioChannel) = 0);
   result := 0;
-  // Unter der Sperre kopieren: Der Ger‰tethread setzt FRadioChannel bei der Initialisierung neu.
+  // Unter der Sperre kopieren: Der Ger√§tethread setzt FRadioChannel bei der Initialisierung neu.
   CriticalSection.Enter;
   try
     for N := Low (FRadioChannel) to High (FRadioChannel) do begin
@@ -3193,7 +3193,7 @@ begin
   CloseHandle (H);
 
   if (not IsTerminated) then begin
-    DebOut (self, MethodName, 'Ger‰te-Thread l‰uft noch - offene Auftr‰ge bleiben liegen.');
+    DebOut (self, MethodName, 'Ger√§te-Thread l√§uft noch - offene Auftr√§ge bleiben liegen.');
     exit;
   end;
 
@@ -3213,7 +3213,7 @@ begin
     end;
     FinishJobs (ConnectRequests, UIFrames);
   end else begin
-    DebOut (self, MethodName, 'Sperre vom abgebrochenen Ger‰te-Thread belegt - offene Auftr‰ge bleiben liegen.');
+    DebOut (self, MethodName, 'Sperre vom abgebrochenen Ger√§te-Thread belegt - offene Auftr√§ge bleiben liegen.');
     MessagesCriticalSection := TCriticalSection.Create;
     FMessagesClosed := true;
     FOpenConnects := TList.Create;

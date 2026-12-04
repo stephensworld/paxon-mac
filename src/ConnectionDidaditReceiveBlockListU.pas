@@ -120,7 +120,7 @@ begin
   ToPos := Offset + Length - 1;
   if (Offset < 0) or (Length <= 0) or (Offset > MaxInt - Length) then begin
     // Values come from the remote station: do not accept an invalid range.
-    DebOut (self, MethodName, 'Ungültiger Abschnitt: Offset %d, Länge %d', [Offset, Length]);
+    DebOut (self, MethodName, 'UngÃ¼ltiger Abschnitt: Offset %d, LÃ¤nge %d', [Offset, Length]);
   end else if (not assigned (FBegin)) then begin
     New (FBegin);
     FBegin.FromPos := Offset;
@@ -218,7 +218,7 @@ begin
       ToPos := E.FromPos - 1;
       Len := ToPos - FromPos + 1;
       if (Len > 0) then begin
-        DebOut (self, MethodName, 'Lücke bei %d, Länge %d', [FromPos, Len]);
+        DebOut (self, MethodName, 'LÃ¼cke bei %d, LÃ¤nge %d', [FromPos, Len]);
         Requests[result].Offset := FromPos;
         Requests[result].Length := Len;
         Inc (result);
@@ -231,7 +231,7 @@ begin
       ToPos := Size - 1;
       Len := ToPos - FromPos + 1;
       if (Len > 0) then begin
-        DebOut (self, MethodName, 'Lücke bei %d, Länge %d', [FromPos, Len]);
+        DebOut (self, MethodName, 'LÃ¼cke bei %d, LÃ¤nge %d', [FromPos, Len]);
         Requests[result].Offset := FromPos;
         Requests[result].Length := Len;
         Inc (result);
@@ -299,7 +299,7 @@ begin
 
     // DeleteFile instead of Erase: an error must not raise in Terminated.
     if (FileExists (FileName)) and (not DeleteFile (FileName)) then begin
-      DebOut (self, MethodName, 'Löschen fehlgeschlagen: ' + FileName);
+      DebOut (self, MethodName, 'LÃ¶schen fehlgeschlagen: ' + FileName);
     end;
 
   end;
@@ -347,7 +347,7 @@ begin
       end;
 
       if (StrToIntDef (IniFile.ReadString (FileSection, 'SIZE', ''), -1) <> Size) then begin
-        DebOut (self, MethodName, 'Indexdatei ohne passende Größe.');
+        DebOut (self, MethodName, 'Indexdatei ohne passende GrÃ¶ÃŸe.');
         exit;
       end;
 

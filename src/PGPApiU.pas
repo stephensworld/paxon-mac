@@ -1598,7 +1598,7 @@ begin
               DebOut (DebPrefix + 'Version = ' + IntToHex (V, 8));
               S := PGPMissingFunctions (H);
               if (V < $02000000) then begin
-                FailReason := DLLNames[I] + ': Version ' + IntToHex (V, 8) + ' wird nicht unterstützt';
+                FailReason := DLLNames[I] + ': Version ' + IntToHex (V, 8) + ' wird nicht unterstÃ¼tzt';
                 DebOut (DebPrefix + FailReason);
               end else if (Length (S) > 0) then begin
                 FailReason := DLLNames[I] + ': Funktionen fehlen: ' + S;
@@ -1638,7 +1638,7 @@ begin
 
   end else begin
 
-    DebOut (DebPrefix + 'Größte gefundene Version: ' + IntToHex (kPGPsdkAPIVersion, 8) + ' in ' + DLLName);
+    DebOut (DebPrefix + 'GrÃ¶ÃŸte gefundene Version: ' + IntToHex (kPGPsdkAPIVersion, 8) + ' in ' + DLLName);
 
   end;
 

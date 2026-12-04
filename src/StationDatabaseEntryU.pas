@@ -244,7 +244,7 @@ end;
 procedure   TStationDatabaseEntry.Save (ReleaseStorage: Boolean);
 // Schreibt noch offene Werte und committet die Datenbank. Mit ReleaseStorage wird
 // der Storage danach freigegeben (STGM_SHARE_EXCLUSIVE), damit ein neues Open
-// derselben Station ihn wieder öffnen kann.
+// derselben Station ihn wieder Ã¶ffnen kann.
 var
   Saved: Boolean;
 begin
@@ -271,7 +271,7 @@ end;
 
 function    TStationDatabaseEntry.CommitDatabase: Boolean;
 // Commit auf dem Root der Datenbank (siehe TStationDatabase.Commit); der eigene
-// Storage ist im Direktmodus geöffnet und braucht kein Commit.
+// Storage ist im Direktmodus geÃ¶ffnet und braucht kein Commit.
 begin
   if (assigned (StationDatabase)) then begin
     result := StationDatabase.Commit;
@@ -443,8 +443,8 @@ begin
 
       R := Stream.Read (@B, 1, @L);
       if (R <> S_OK) or (L <> 1) then B := 0;
-      // Ältere Versionen speicherten die Grenzwerte st_first/st_last als Typ;
-      // alles außerhalb der echten Typen gilt als "automatisch".
+      // Ã„ltere Versionen speicherten die Grenzwerte st_first/st_last als Typ;
+      // alles auÃŸerhalb der echten Typen gilt als "automatisch".
       if (Integer (B) > Ord (st_unknown)) and (Integer (B) < Ord (st_last)) then begin
         FEntryType := TStationType(B);
       end;
@@ -512,8 +512,8 @@ end;
 
 
 procedure   TStationDatabaseEntry.SetStationType (const Value: TStationType);
-// Vorher laden: Der Stream T enthält auch IncomingConnect, das sonst mit dem
-// Vorgabewert überschrieben würde. Geschrieben wird sofort.
+// Vorher laden: Der Stream T enthÃ¤lt auch IncomingConnect, das sonst mit dem
+// Vorgabewert Ã¼berschrieben wÃ¼rde. Geschrieben wird sofort.
 begin
   FCriticalSection.Enter;
   try
@@ -709,12 +709,12 @@ end;
 
 
 function    TStationDatabaseEntry._release: Integer;
-// Bei Zähler 0 wird noch unter der Cache-Sperre gespeichert und der Storage
+// Bei ZÃ¤hler 0 wird noch unter der Cache-Sperre gespeichert und der Storage
 // (STGM_SHARE_EXCLUSIVE) freigegeben, erst dann ausgetragen: Ein paralleles Open
-// derselben Station wartet auf die Sperre und kann den Storage danach öffnen.
-// Save nimmt nur die eigene Sperre (Reihenfolge Cache vor Entry wie überall).
-// Herunterzählen und Austragen aus dem Cache geschehen unter der Cache-Sperre.
-// Sonst könnte Open oder Add eines anderen Threads zwischen dem Zähler 0 und
+// derselben Station wartet auf die Sperre und kann den Storage danach Ã¶ffnen.
+// Save nimmt nur die eigene Sperre (Reihenfolge Cache vor Entry wie Ã¼berall).
+// HerunterzÃ¤hlen und Austragen aus dem Cache geschehen unter der Cache-Sperre.
+// Sonst kÃ¶nnte Open oder Add eines anderen Threads zwischen dem ZÃ¤hler 0 und
 // RemoveFromCache das sterbende Objekt im Cache finden und weiterverwenden.
 const
   MethodName = '_release';

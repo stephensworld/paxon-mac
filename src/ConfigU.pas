@@ -578,11 +578,11 @@ begin
 end;
 
 
-// Alle Registry-Zugriffe laufen über diese Grundfunktionen und teilen sich ein
+// Alle Registry-Zugriffe laufen Ã¼ber diese Grundfunktionen und teilen sich ein
 // TRegistry-Objekt (RootKey, CurrentKey). Sie sperren deshalb selbst: Lesen
 // Verbindungs- und Hauptthread gleichzeitig, schloss sonst der eine den
-// Schlüssel des anderen, und es kam der Standardwert statt der Einstellung
-// zurück. Die Sperre ist wiedereintrittsfähig (Getter, die schon sperren).
+// SchlÃ¼ssel des anderen, und es kam der Standardwert statt der Einstellung
+// zurÃ¼ck. Die Sperre ist wiedereintrittsfÃ¤hig (Getter, die schon sperren).
 
 function    TConfig.ValueExists (Root: DWord; const Key: string; const ValueName: string): boolean;
 begin

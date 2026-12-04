@@ -299,10 +299,10 @@ procedure   TMainWindow.FormCreate (Sender: TObject);
 resourcestring
   SInitFonts = 'Initialisiere Schriften...';
   SInitStations = 'Initialisiere Datenbank...';
-  SInitChannels = 'Initialisiere Kan‰le...';
-  SInitDevices = 'Initialisiere Ger‰te...';
+  SInitChannels = 'Initialisiere Kan√§le...';
+  SInitDevices = 'Initialisiere Ger√§te...';
   SReady = 'Bereit.';
-  SErrorDatabase = 'Fehler beim ÷ffnen der Datenbank. (%s)';
+  SErrorDatabase = 'Fehler beim √ñffnen der Datenbank. (%s)';
 
 var
   N, I, K: Integer;
@@ -1342,8 +1342,8 @@ end;
 
 procedure   TMainWindow.DevicesReady (B: Boolean);
 resourcestring
-  SHintReady = 'Alle Ger‰te sind bereit|';
-  SHintNotReady = 'Ein Ger‰t ist nicht bereit|';
+  SHintReady = 'Alle Ger√§te sind bereit|';
+  SHintNotReady = 'Ein Ger√§t ist nicht bereit|';
 begin
   if (B <> FDevicesReady) then begin
     if B then begin
@@ -1421,7 +1421,7 @@ end;
 
 procedure   TMainWindow.ActionRepairStationDatabaseExecute (Sender: TObject);
 resourcestring
-  SDatabaseRepair = 'Die Datenbank wird beim n‰chsten Start von Paxon repariert und optimiert.';
+  SDatabaseRepair = 'Die Datenbank wird beim n√§chsten Start von Paxon repariert und optimiert.';
 begin
   with TDlgMessage.create (self) do begin
     if (Run (ApplicationName, SDatabaseRepair, [mbOk, mbCancel]) = mrOk) then begin
@@ -1505,7 +1505,7 @@ end;
 
 procedure   TMainWindow.ActionClearConsoleExecute(Sender: TObject);
 resourcestring
-  SClearConsole = 'Ausgabefenster lˆschen?';
+  SClearConsole = 'Ausgabefenster l√∂schen?';
   SClearConsoleTitle = 'Paxon';
 
 begin

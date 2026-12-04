@@ -86,11 +86,11 @@ const
 
 
 resourcestring
-  SErrorCannotSaveDatabase = 'Die Stationsdatenbank "%s" kann nicht geöffnet und nicht gesichert werden.';
-  SDatabaseSaved = 'Die Stationsdatenbank "%s" kann nicht gelesen werden und ist vermutlich beschädigt.'#13#13 +
-                   'Die Datei wurde unverändert als "%s" gesichert. Es wird eine neue, leere Stationsdatenbank angelegt.';
-  SErrorCannotOpenDatabase = 'Die Stationsdatenbank "%s" kann zurzeit nicht geöffnet werden (Fehler %.8x), ' +
-                             'z. B. weil ein anderes Programm sie gesperrt hat. Die Datei wurde nicht verändert.';
+  SErrorCannotSaveDatabase = 'Die Stationsdatenbank "%s" kann nicht geÃ¶ffnet und nicht gesichert werden.';
+  SDatabaseSaved = 'Die Stationsdatenbank "%s" kann nicht gelesen werden und ist vermutlich beschÃ¤digt.'#13#13 +
+                   'Die Datei wurde unverÃ¤ndert als "%s" gesichert. Es wird eine neue, leere Stationsdatenbank angelegt.';
+  SErrorCannotOpenDatabase = 'Die Stationsdatenbank "%s" kann zurzeit nicht geÃ¶ffnet werden (Fehler %.8x), ' +
+                             'z. B. weil ein anderes Programm sie gesperrt hat. Die Datei wurde nicht verÃ¤ndert.';
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -255,7 +255,7 @@ end;
 
 
 function    TStationDatabase.Commit: Boolean;
-// Der Root ist im Direktmodus geöffnet: Jede Änderung geht sofort in die Datei,
+// Der Root ist im Direktmodus geÃ¶ffnet: Jede Ã„nderung geht sofort in die Datei,
 // Teil-Storages brauchen kein Commit. Commit auf dem Root schreibt die internen
 // Puffer (FAT, Verzeichnis) auf die Platte und meldet, anders als Release, Fehler.
 // Keine Cache-Sperre: Wird aus Entries unter deren Sperre aufgerufen.
@@ -464,7 +464,7 @@ end;
 
 
 procedure   TStationDatabase.LockCache;
-// Dieselbe Sperre wie Open, Add und RemoveFromCache (wiedereintrittsfähig).
+// Dieselbe Sperre wie Open, Add und RemoveFromCache (wiedereintrittsfÃ¤hig).
 begin
   FCriticalSection.Enter;
 end;
@@ -541,10 +541,10 @@ const
   MethodName = 'DoCheck';
 
 resourcestring
-  SErrorDiskFull = 'Auf der Festplatte ist nicht genügend freier Speicherplatz vorhanden';
+  SErrorDiskFull = 'Auf der Festplatte ist nicht genÃ¼gend freier Speicherplatz vorhanden';
   SErrorCannotCreateNewFile = 'Kann neue Datei nicht anlegen.';
-  SCheckIncomplete = 'Die Stationsdatenbank konnte nicht vollständig geprüft werden.'#13#13 +
-                     'Die bisherige Datei "%s" wird unverändert weiter verwendet.';
+  SCheckIncomplete = 'Die Stationsdatenbank konnte nicht vollstÃ¤ndig geprÃ¼ft werden.'#13#13 +
+                     'Die bisherige Datei "%s" wird unverÃ¤ndert weiter verwendet.';
   SCheckRepairFile = #13#13'Alle lesbaren Stationen wurden in "%s" kopiert. Um sie zu verwenden, Paxon beenden ' +
                      'und die bisherige Datei durch diese ersetzen.';
 
@@ -674,7 +674,7 @@ begin
                   Calls.Add (String (Stats[I].pwcsName));
                   Malloc.Free (Stats[I].pwcsName);
                 end;
-                // Ein Fehler (statt S_FALSE am Ende) bricht die Aufzählung ab: Dann
+                // Ein Fehler (statt S_FALSE am Ende) bricht die AufzÃ¤hlung ab: Dann
                 // fehlen Stationen, und die Kopie darf das Original nicht ersetzen.
                 if (HR <> S_OK) and (HR <> S_FALSE) then begin
                   Completed := false;

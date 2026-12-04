@@ -91,8 +91,8 @@ const
   MethodName = 'Receive';
 
 resourcestring
-  SNoAutoAddPublicKey = 'Das automatische Hinzufügen von öffentlichen Schlüsseln zum Schlüsselbund ist ausgeschaltet.';
-  SPGPMessageTooBig = 'PGP-signierte Nachricht zu groß.';
+  SNoAutoAddPublicKey = 'Das automatische HinzufÃ¼gen von Ã¶ffentlichen SchlÃ¼sseln zum SchlÃ¼sselbund ist ausgeschaltet.';
+  SPGPMessageTooBig = 'PGP-signierte Nachricht zu groÃŸ.';
 
 var
   L: Integer;

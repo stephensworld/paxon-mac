@@ -297,7 +297,7 @@ begin
           break;
         end;
       end else begin
-        DebOut (self, MethodName, 'Ger‰t = nil');
+        DebOut (self, MethodName, 'Ger√§t = nil');
       end;
 
     end;

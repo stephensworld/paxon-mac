@@ -207,12 +207,12 @@ begin
     try
       ConnectionModule.EventLoop;
     except
-      // Eine Ausnahme im ‹bertragungsmodul (z. B. Datentr‰ger voll) ist schon
-      // gemeldet, und das Modul hat aufger‰umt (EventLoop). Sie beendet nur die
-      // ‹bertragung, nicht den Verbindungs-Thread: Die Verbindung l‰uft mit
+      // Eine Ausnahme im √úbertragungsmodul (z. B. Datentr√§ger voll) ist schon
+      // gemeldet, und das Modul hat aufger√§umt (EventLoop). Sie beendet nur die
+      // √úbertragung, nicht den Verbindungs-Thread: Die Verbindung l√§uft mit
       // diesem Modul weiter.
       on E: Exception do begin
-        DebOut (self, MethodName, '‹bertragung nach Ausnahme beendet: ' + E.Message);
+        DebOut (self, MethodName, '√úbertragung nach Ausnahme beendet: ' + E.Message);
       end;
     end;
   finally
@@ -335,7 +335,7 @@ begin
           end;
 
           else begin
-            DebOut (self, MethodName, 'Error: Unbekannter R¸ckgabewert.');
+            DebOut (self, MethodName, 'Error: Unbekannter R√ºckgabewert.');
             break;
           end;
 
@@ -347,7 +347,7 @@ begin
 
       on E: Exception do begin
         ShowUnhandledException (E, ClassName, MethodName);
-        // Aufr‰umen wie bei einem Abbruch: Dateien schlieﬂen, FileSender
+        // Aufr√§umen wie bei einem Abbruch: Dateien schlie√üen, FileSender
         // freigeben. Nicht erneut, wenn die Ausnahme aus Terminated selbst kam.
         if (not FTerminatedCalled) then begin
           FTerminatedCalled := true;

@@ -503,8 +503,8 @@ begin
 
     if (FlexnetError <> '') then begin
       FlexnetError := 'Nicht in DLL: ' + Copy (FlexnetError, 1, Length (FlexnetError) - 3);
-      // Eine unvollst‰ndige DLL nicht geladen lassen: FlexnetDeInit l‰uft nur nach
-      // Erfolg, und der n‰chste Versuch ¸berschriebe das Handle.
+      // Eine unvollst√§ndige DLL nicht geladen lassen: FlexnetDeInit l√§uft nur nach
+      // Erfolg, und der n√§chste Versuch √ºberschriebe das Handle.
       FreeLibrary (FlexnetDLL);
       FlexnetDLL := 0;
     end;

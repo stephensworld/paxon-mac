@@ -534,9 +534,9 @@ end;
 
 procedure   TRemoteCommands.call (TextLine: String);
 resourcestring
-  SInvalidRemoteCommand = 'Ungültiger Fernsteuerbefehl.';
+  SInvalidRemoteCommand = 'UngÃ¼ltiger Fernsteuerbefehl.';
   SRemoteCommandDenied = 'Fernsteuerbefehl gesperrt.';
-  SRemoteCommandError = 'Fehler bei der Ausführung des Fernsteuerbefehls.';
+  SRemoteCommandError = 'Fehler bei der AusfÃ¼hrung des Fernsteuerbefehls.';
 
 const
   MethodName = 'Call';
@@ -654,7 +654,7 @@ end;
 
 class function TRemoteCommandEcho.Help (Long: Boolean): String;
 resourcestring
-  SRemoteCommandEchoHelp = 'Sendet Text zurück';
+  SRemoteCommandEchoHelp = 'Sendet Text zurÃ¼ck';
 begin
   result := SRemoteCommandEchoHelp;
 end;
@@ -665,7 +665,7 @@ end;
 
 procedure   TRemoteCommandHelp.Call (Params: String);
 resourcestring
-  SHelpEnabled = 'Verfügbare Fernsteuerbefehle:';
+  SHelpEnabled = 'VerfÃ¼gbare Fernsteuerbefehle:';
   SHelpDisabled = 'Gesperrte Fernsteuerbefehle:';
 
 var
@@ -883,7 +883,7 @@ end;
 
 class function TRemoteCommandInfo.Help (Long: Boolean): String;
 resourcestring
-  SRemoteCommandInfoHelp = 'Zeigt Informationen über diese Station';
+  SRemoteCommandInfoHelp = 'Zeigt Informationen Ã¼ber diese Station';
 begin
   result := SRemoteCommandInfoHelp;
 end;
@@ -959,7 +959,7 @@ end;
 
 class function TRemoteCommandName.Help (Long: Boolean): String;
 resourcestring
-  SRemoteCommandNameHelp = 'Trägt den Namen in die Datenbank ein';
+  SRemoteCommandNameHelp = 'TrÃ¤gt den Namen in die Datenbank ein';
 begin
   result := SRemoteCommandNameHelp;
 end;
@@ -1054,7 +1054,7 @@ end;
 
 class function TRemoteCommandRTT.Help (Long: Boolean): String;
 resourcestring
-  SRemoteCommandRTTHelp = 'Misst die Laufzeit (hin und zurück)';
+  SRemoteCommandRTTHelp = 'Misst die Laufzeit (hin und zurÃ¼ck)';
 begin
   result := SRemoteCommandRTTHelp;
 end;
@@ -1158,7 +1158,7 @@ const
 
 resourcestring
   SRemoteCommandCDCurrentDirectory = 'Aktueller Ordner: %s';
-  SRemoteCommandCDInvalidParameter = 'Ungültiger Parameter';
+  SRemoteCommandCDInvalidParameter = 'UngÃ¼ltiger Parameter';
 
 var
   I: Integer;
@@ -1292,7 +1292,7 @@ begin
   S := RemoteCommands.WorkingDir + PathDelim + Params;
 
   // Ein Ordnername wird nicht zu "alle Dateien darin" erweitert: read sendet
-  // nur ausdrücklich genannte Dateien oder Platzhalter (sonst bis zu 1000 Dateien).
+  // nur ausdrÃ¼cklich genannte Dateien oder Platzhalter (sonst bis zu 1000 Dateien).
   // Only checked inside the remote folder: otherwise the answer would tell whether a folder
   // outside exists. FindRemoteFiles rejects those with the same message.
   T := ExpandFileName (RemoteFolder + S);
@@ -1390,7 +1390,7 @@ end;
 
 class function TRemoteCommandRead.Help (Long: Boolean): String;
 resourcestring
-  SRemoteCommandReadHelp = 'Lädt eine Datei herunter';
+  SRemoteCommandReadHelp = 'LÃ¤dt eine Datei herunter';
 begin
   result := SRemoteCommandReadHelp;
 end;
@@ -1406,7 +1406,7 @@ const
 resourcestring
   SRemoteCommandDeleteNoParam = 'Parameter erforderlich';
   SRemoteCommandDeleteNotFound = 'Datei(en) nicht gefunden';
-  SRemoteCommandDeleteFileDeleted = '%s: gelöscht';
+  SRemoteCommandDeleteFileDeleted = '%s: gelÃ¶scht';
   SRemoteCommandDeleteFileAccessDenied = '%s: Zugriff verweigert';
 
 var
@@ -1429,8 +1429,8 @@ begin
 
     B := false;
 
-    // Ein Ordnername wird nicht zu "alle Dateien darin" erweitert: delete löscht
-    // nur ausdrücklich genannte Dateien oder Platzhalter. Vorher löschte
+    // Ein Ordnername wird nicht zu "alle Dateien darin" erweitert: delete lÃ¶scht
+    // nur ausdrÃ¼cklich genannte Dateien oder Platzhalter. Vorher lÃ¶schte
     // "//del ." oder "//del Ordner" alle Dateien des Ordners.
     if (DirectoryExists (ExpandFileName (RemoteFolder + S))) then begin
       SendTextData (RemotePrompt + SRemoteCommandDeleteNotFound + #13);
@@ -1470,7 +1470,7 @@ end;
 
 class function TRemoteCommandDelete.Help (Long: Boolean): String;
 resourcestring
-  SRemoteCommandDeleteHelp = 'Löscht eine Datei';
+  SRemoteCommandDeleteHelp = 'LÃ¶scht eine Datei';
 begin
   result := SRemoteCommandDeleteHelp;
 end;
@@ -1501,14 +1501,14 @@ begin
     else S := 'unbekannt';
   end;
 
-  SendTextData (RemotePrompt + 'Übertragungsprotokoll: ' + S + #13);
+  SendTextData (RemotePrompt + 'Ãœbertragungsprotokoll: ' + S + #13);
 
 end;
 
 
 class function TRemoteCommandBinmode.Help (Long: Boolean): String;
 resourcestring
-  SRemoteCommandBinmodeHelp = 'Wählt ein Binärübertragungsprotokoll aus';
+  SRemoteCommandBinmodeHelp = 'WÃ¤hlt ein BinÃ¤rÃ¼bertragungsprotokoll aus';
 begin
   result := SRemoteCommandBinmodeHelp;
 end;

@@ -37,9 +37,9 @@ type
 
 
 resourcestring
-  ten_greeting      = 'Begrüßung';
+  ten_greeting      = 'BegrÃ¼ÃŸung';
   ten_end             = 'Abschied (//Q)';
-  ten_info             = 'Info über die Station (//I)';
+  ten_info             = 'Info Ã¼ber die Station (//I)';
   ten_news            = 'Neuigkeiten (//NE)';
   ten_n                = 'Textbaustein %d (Strg+%d)';
 

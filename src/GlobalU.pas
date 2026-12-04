@@ -415,7 +415,7 @@ begin
   result := false;
   DebOut (DebPrefix + 'begin...');
   DebOut (DebPrefix + 'Quelle: ' + ExistingFileName);
-  DebOut (DebPrefix + 'Ziel (ursprünglich): ' + NewFileName);
+  DebOut (DebPrefix + 'Ziel (ursprÃ¼nglich): ' + NewFileName);
   if (Length (ExistingFileName) >= 0) and (Length (NewFileName) >= 0) then begin
     while true do begin
       if RenameUnique then begin
@@ -426,7 +426,7 @@ begin
       B := MoveFile (PChar(ExistingFileName), PChar(S));
       if (B) then begin
         NewFileName := S;
-        DebOut (DebPrefix + 'Ziel (endgültig): ' + NewFileName);
+        DebOut (DebPrefix + 'Ziel (endgÃ¼ltig): ' + NewFileName);
         result := true;
         break;
       end else begin

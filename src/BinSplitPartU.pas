@@ -297,7 +297,7 @@ begin
 
     // The values come from the remote station: part number, part count and sizes must match,
     // otherwise data is written outside the part array or divided by 0.
-    DebOut (self, MethodName, 'FEHLER: Ungültige Werte im Header.');
+    DebOut (self, MethodName, 'FEHLER: UngÃ¼ltige Werte im Header.');
     HasError := true;
 
   end else begin
@@ -375,7 +375,7 @@ begin
   try
     D := Cardinal (StrToInt ('$' + S));
   except
-    DebOut (self, MethodName, Format ('CRC in der Datei ungültig (%s)', [S]));
+    DebOut (self, MethodName, Format ('CRC in der Datei ungÃ¼ltig (%s)', [S]));
     Exit;
   end;
   if (C = D) then begin
@@ -430,7 +430,7 @@ begin
   try
     D := Cardinal (StrToInt ('$' + S));
   except
-    DebOut (self, MethodName, Format ('CRC in der Datei ungültig (%s)', [S]));
+    DebOut (self, MethodName, Format ('CRC in der Datei ungÃ¼ltig (%s)', [S]));
     Exit;
   end;
   if C = D then begin

@@ -677,8 +677,8 @@ const
   RandomStringLength = 67;
 
 resourcestring
-  STooManyValues = 'Passwort-Prompt enth‰lt zu viele Positionen.';
-  SInvalidChars = 'Passwort-Prompt enth‰lt ung¸ltige Zeichen.';
+  STooManyValues = 'Passwort-Prompt enth√§lt zu viele Positionen.';
+  SInvalidChars = 'Passwort-Prompt enth√§lt ung√ºltige Zeichen.';
   STooShort = 'Gespeichertes Passwort zu kurz.';
 
 var
@@ -813,7 +813,7 @@ const
   MethodName = 'PasswordDieBox';
   RandomStringLength = 67;
 resourcestring
-  SNotLength1620 = 'Das in der Datenbank gespeicherte Passwort hat nicht die erforderliche L‰nge von 1620 Zeichen.';
+  SNotLength1620 = 'Das in der Datenbank gespeicherte Passwort hat nicht die erforderliche L√§nge von 1620 Zeichen.';
 var
   RegExpr: TRegex;
   I, J, K: Integer;
@@ -894,7 +894,7 @@ begin
 
           if (Length (Pwd) = 1620) then begin
 
-            DebOut (self, MethodName, 'Pwd-L‰nge: %d', [Length (Pwd)]);
+            DebOut (self, MethodName, 'Pwd-L√§nge: %d', [Length (Pwd)]);
 
             Mul[0] :=  3;
             Mul[1] :=  5;

@@ -79,11 +79,11 @@ begin
 
   Stream := FileSender.Stream;
 
-  // AutoBIN k¸ndigt die L‰nge als Integer an. Grˆﬂere Dateien w¸rden mit
-  // abgeschnittener (ab 2 GiB negativer) L‰nge angek¸ndigt; sie m¸ssen geteilt
+  // AutoBIN k√ºndigt die L√§nge als Integer an. Gr√∂√üere Dateien w√ºrden mit
+  // abgeschnittener (ab 2 GiB negativer) L√§nge angek√ºndigt; sie m√ºssen geteilt
   // gesendet werden. Abbruch, bevor etwas gesendet ist.
   if (Stream.Size > MaxInt) then begin
-    DebOut (self, MethodName, 'Datei zu groﬂ f¸r AutoBIN: %d', [Stream.Size]);
+    DebOut (self, MethodName, 'Datei zu gro√ü f√ºr AutoBIN: %d', [Stream.Size]);
     AbortTransfer;
     exit;
   end;

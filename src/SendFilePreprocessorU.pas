@@ -125,8 +125,8 @@ end;
 procedure   TSendFilePreprocessor.BeforeDestruction;
 begin
   FPacketConnection := nil;
-  // Der Stream gehˆrt dem Pr‰prozessor, bis er an einen FileSender ¸bergeben
-  // ist. Wurde er nicht ¸bergeben (z. B. Verbindung ohne Sendewarteschlange),
+  // Der Stream geh√∂rt dem Pr√§prozessor, bis er an einen FileSender √ºbergeben
+  // ist. Wurde er nicht √ºbergeben (z. B. Verbindung ohne Sendewarteschlange),
   // bliebe die Datei sonst bis zum Programmende gesperrt.
   FreeAndNil (FStream);
   inherited;
@@ -200,7 +200,7 @@ begin
     Size64 := Int64 (SR.FindData.nFileSizeHigh) * $100000000 + SR.FindData.nFileSizeLow;
     // Zeitstempel, die DOS-Datumswerte nicht darstellen (vor 1980), werfen
     // EConvertError; das darf FindClose und das Freigeben von FStream nicht
-    // ¸berspringen.
+    // √ºberspringen.
     try
       DT := FileDateToDateTime(SR.Time);
     except
@@ -215,15 +215,15 @@ begin
   // The BinSplit header and the receiver handle the size as Integer only.
   // FStream is freed in BeforeDestruction.
   if (Size64 > MaxInt) then begin
-    DebOut (self, MethodName, 'Datei zu groﬂ, nicht gesendet: %d', [Size64]);
+    DebOut (self, MethodName, 'Datei zu gro√ü, nicht gesendet: %d', [Size64]);
     exit;
   end;
   FileByteSize := Size64;
 
   PartsCount := (FileByteSize - 1) div PartSizeBytes + 1;
 
-  // Die Teileauswahl im Dialog gilt nur f¸r die Teilezahl, mit der sie
-  // getroffen wurde. Passt sie nicht mehr (Teilgrˆﬂe ge‰ndert, Datei
+  // Die Teileauswahl im Dialog gilt nur f√ºr die Teilezahl, mit der sie
+  // getroffen wurde. Passt sie nicht mehr (Teilgr√∂√üe ge√§ndert, Datei
   // gewachsen), alle Teile senden, statt hinter der Auswahl zu lesen.
   if (not FAllParts) and (Length (FSelectedParts) <> PartsCount) then begin
     DebOut (self, MethodName, 'Teileauswahl passt nicht zur Teilezahl, sende alle Teile.');
@@ -290,7 +290,7 @@ begin
                 SetLength (TempFileName, StrLen(PChar(TempFileName)));
                 TempFileName := AnsiLowerCaseFileName (TempFileName);
 
-                DebOut (self, MethodName, '÷ffne Datei... ' + TempFileName);
+                DebOut (self, MethodName, '√ñffne Datei... ' + TempFileName);
 
                 FS := TFileStreamUlf.create;
                 FS.IsTemporary := true;
@@ -390,7 +390,7 @@ begin
             // A part file not handed over to a FileSender is not sent: delete it.
             if (assigned (FS)) then begin
               if (FS.DeleteIfTemporary) then begin
-                DebOut (self, MethodName, 'Gelˆscht: ' + FS.FileName);
+                DebOut (self, MethodName, 'Gel√∂scht: ' + FS.FileName);
               end;
               FS.free;
             end;
@@ -482,7 +482,7 @@ begin
           Result := Result + '%';
         end;
         else begin
-          // Kein Platzhalter: "%" und das folgende Zeichen unver‰ndert lassen
+          // Kein Platzhalter: "%" und das folgende Zeichen unver√§ndert lassen
           // (vorher fielen beide weg, aus "50% auf" wurde "50auf").
           Result := Result + '%';
           if (N <= L) and (Text[N] <> #10) then Result := Result + Text[N];
@@ -551,8 +551,8 @@ const
   MethodName = 'PGPSign';
 
 resourcestring
-  SPGPNotAvailable = 'PGP ist nicht verf¸gbar.';
-  SNoPGPKey = 'Es ist kein PGP-Schl¸ssel ausgew‰hlt.';
+  SPGPNotAvailable = 'PGP ist nicht verf√ºgbar.';
+  SNoPGPKey = 'Es ist kein PGP-Schl√ºssel ausgew√§hlt.';
   SNoResult = 'PGP hat keine signierte Nachricht geliefert.';
   SPGPSignError = 'Die Nachricht konnte nicht mit PGP signiert werden und wurde nicht gesendet:'#13'%s';
 

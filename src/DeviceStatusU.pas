@@ -105,8 +105,8 @@ end;
 procedure   TDevicesStatus.FormClose (Sender: TObject; var Action: TCloseAction);
 begin
   // Mit [X] geschlossen wurde das Fenster vorher nur versteckt, FormHide setzte
-  // aber DevicesStatus auf nil: Jedes Öffnen legte eine neue Instanz an, und
-  // die Position wurde erst beim Programmende (aus der ältesten) gespeichert.
+  // aber DevicesStatus auf nil: Jedes Ã–ffnen legte eine neue Instanz an, und
+  // die Position wurde erst beim Programmende (aus der Ã¤ltesten) gespeichert.
   Action := caFree;
 end;
 

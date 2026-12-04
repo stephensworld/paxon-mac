@@ -255,7 +255,7 @@ begin
       end;
 
       if (Length (ReceiveBuffer) > MaxReceiveBuffer) then begin
-        DebOut (self, MethodName, 'Puffer ohne FEND übergelaufen (%d Bytes): verworfen.', [Length (ReceiveBuffer)]);
+        DebOut (self, MethodName, 'Puffer ohne FEND Ã¼bergelaufen (%d Bytes): verworfen.', [Length (ReceiveBuffer)]);
         ReceiveBuffer := '';
       end;
 
@@ -282,8 +282,8 @@ const
   end;
 
 resourcestring
-  SInvalidHeader = 'Ungültiger Header.';
-  SCannotOpenFile = 'Datei kann nicht geöffnet werden.';
+  SInvalidHeader = 'UngÃ¼ltiger Header.';
+  SCannotOpenFile = 'Datei kann nicht geÃ¶ffnet werden.';
 
 var
   SL: TStringList;
@@ -326,7 +326,7 @@ begin
       end;
 
       if (not MD5Ok) then begin
-        DebOut (self, MethodName, 'INFO ohne gültige MD5.');
+        DebOut (self, MethodName, 'INFO ohne gÃ¼ltige MD5.');
         SendError (202);
         exit;
       end;
@@ -334,7 +334,7 @@ begin
       MD5 := StringToMD5 (S);
 
       if (FileLen < 0) then begin
-        DebOut (self, MethodName, 'INFO ohne gültige Größe.');
+        DebOut (self, MethodName, 'INFO ohne gÃ¼ltige GrÃ¶ÃŸe.');
         SendError (203);
         exit;
       end;
@@ -376,11 +376,11 @@ begin
       if (FileExists (S)) then begin
         Offset := BlockList.ReadIndexFile (T);
         if (Offset < 0) then begin
-          DebOut (self, MethodName, 'Teildatei gehört nicht zu dieser Übertragung: neu beginnen.');
+          DebOut (self, MethodName, 'Teildatei gehÃ¶rt nicht zu dieser Ãœbertragung: neu beginnen.');
           // If deleting fails (e.g. file in use), CreateIncompleteFile fails as well
           // and the transfer is aborted with error 300.
           if (not DeleteFile (S)) then begin
-            DebOut (self, MethodName, 'Löschen fehlgeschlagen: ' + S);
+            DebOut (self, MethodName, 'LÃ¶schen fehlgeschlagen: ' + S);
           end;
         end;
       end;
@@ -405,7 +405,7 @@ begin
 
       DebOut (self, MethodName, 'Zieldatei: %s ', [FileSender.TargetFilename]);
       DebOut (self, MethodName, 'Quelldatei: %s', [FileSender.SourceFilename]);
-      DebOut (self, MethodName, 'Dateigröße: %d', [FileLen]);
+      DebOut (self, MethodName, 'DateigrÃ¶ÃŸe: %d', [FileLen]);
 
       if (FileLen < 0) then begin
 
@@ -513,13 +513,13 @@ begin
   if (Len > 0) then begin
 
     if (L < Len + sizeof (Len) + sizeof (Off)) then begin
-      DebOut (self, MethodName, 'DATA kürzer als angegeben (%d statt %d Bytes): verworfen.',
+      DebOut (self, MethodName, 'DATA kÃ¼rzer als angegeben (%d statt %d Bytes): verworfen.',
               [L - sizeof (Len) - sizeof (Off), Len]);
       exit;
     end;
 
     if (Off < 0) or (Off > BlockList.Size - Len) then begin
-      DebOut (self, MethodName, 'DATA außerhalb der Datei (Offset %d, Länge %d, Größe %d).', [Off, Len, BlockList.Size]);
+      DebOut (self, MethodName, 'DATA auÃŸerhalb der Datei (Offset %d, LÃ¤nge %d, GrÃ¶ÃŸe %d).', [Off, Len, BlockList.Size]);
       SendError (104);
       exit;
     end;
@@ -571,7 +571,7 @@ begin
 
     DebOut (self, MethodName, 'Sende %d Request(s).', [N]);
     for I := 0 to N - 1 do begin
-      DebOut (self, MethodName, 'Sende REQ Offset %d, Länge %d', [Requests[I].Offset, Requests[I].Length]);
+      DebOut (self, MethodName, 'Sende REQ Offset %d, LÃ¤nge %d', [Requests[I].Offset, Requests[I].Length]);
     end;
 
     SetLength (S, sizeof (TRequest) * N);
@@ -719,7 +719,7 @@ begin
       try
         (FileSender.Stream as TFileStreamUlf).Delete;
       except
-        on E: Exception do DebOut (self, MethodName, 'Löschen fehlgeschlagen: ' + E.Message);
+        on E: Exception do DebOut (self, MethodName, 'LÃ¶schen fehlgeschlagen: ' + E.Message);
       end;
     end;
   end;

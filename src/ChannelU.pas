@@ -325,7 +325,7 @@ end;
 
 constructor  TChannel.Create (aChannelNo: Integer; aQuantity: Integer);
 resourcestring
-  SBufferError = 'Fehler beim Öffnen der Textpuffer. Bitte starten Sie Windows neu.';
+  SBufferError = 'Fehler beim Ã–ffnen der Textpuffer. Bitte starten Sie Windows neu.';
   SBufferErrorCaption = 'Fehler';
 
 var
@@ -900,9 +900,9 @@ end;
 
 procedure    TChannel.DoSendText (Sender: TObject; Text: String);
 resourcestring
-  SNoUIPort = 'Kein Kanal für UI-Pakete ausgewählt.';
-  SNoUIDestination = 'Kein Ziel für UI-Pakete ausgewählt.';
-  SNoUIMycall = 'Kein eigenes Rufzeichen für UI-Pakete ausgewählt.';
+  SNoUIPort = 'Kein Kanal fÃ¼r UI-Pakete ausgewÃ¤hlt.';
+  SNoUIDestination = 'Kein Ziel fÃ¼r UI-Pakete ausgewÃ¤hlt.';
+  SNoUIMycall = 'Kein eigenes Rufzeichen fÃ¼r UI-Pakete ausgewÃ¤hlt.';
 
 var
   RadioChannels: Array of IRadioChannel;
@@ -1786,8 +1786,8 @@ const
 resourcestring
   SSaveDialogFilter = 'Text Dateien (*.txt)|*.txt|Alle Dateien (*.*)|*.*';
   SSaveDialogTitle = 'Speichern';
-  SOverwriteOrAppend = 'Soll die bereits existierende Datei "%s" überschrieben werden oder möchten Sie den Text an diese anhängen?';
-  SFileError = 'Datei kann nicht zum Schreiben geöffnet werden.';
+  SOverwriteOrAppend = 'Soll die bereits existierende Datei "%s" Ã¼berschrieben werden oder mÃ¶chten Sie den Text an diese anhÃ¤ngen?';
+  SFileError = 'Datei kann nicht zum Schreiben geÃ¶ffnet werden.';
   SChannel = 'Kanal%2.2d';
 
 type

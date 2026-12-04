@@ -169,13 +169,13 @@ begin
   ReadableChars[#$0D] := 0;
   for C := #$20 to #$7E do ReadableChars[C] := 0;
   ReadableChars[#$80] := 0;
-  ReadableChars['ä'] := 0;
-  ReadableChars['ö'] := 0;
-  ReadableChars['ü'] := 0;
-  ReadableChars['Ä'] := 0;
-  ReadableChars['Ö'] := 0;
-  ReadableChars['Ü'] := 0;
-  ReadableChars['ß'] := 0;
+  ReadableChars['Ã¤'] := 0;
+  ReadableChars['Ã¶'] := 0;
+  ReadableChars['Ã¼'] := 0;
+  ReadableChars['Ã„'] := 0;
+  ReadableChars['Ã–'] := 0;
+  ReadableChars['Ãœ'] := 0;
+  ReadableChars['ÃŸ'] := 0;
   ReadableChars[#$81] := 0;
   ReadableChars[#$84] := 0;
   ReadableChars[#$8E] := 0;
@@ -188,7 +188,7 @@ begin
   ReadableChars[#$7F] := 3;
   ReadableChars[#$FE] := 3;
   ReadableChars[#$FF] := 3;
-  ReadableChars['À'] := 4;
+  ReadableChars['Ã€'] := 4;
 
   FChannel[1].ActivateChannel (true);
 

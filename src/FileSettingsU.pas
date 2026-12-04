@@ -75,8 +75,8 @@ end;
 
 procedure TFileSettings.BrowseFolderBtnClick(Sender: TObject);
 resourcestring
-  SFolderForDownloadedFiles = 'Ordner für empfangene Dateien:';
-  SFolderForRemoteFiles = 'Ordner für per Fernsteuerung lesbare Dateien:';
+  SFolderForDownloadedFiles = 'Ordner fÃ¼r empfangene Dateien:';
+  SFolderForRemoteFiles = 'Ordner fÃ¼r per Fernsteuerung lesbare Dateien:';
 
 var
   E: TEdit;

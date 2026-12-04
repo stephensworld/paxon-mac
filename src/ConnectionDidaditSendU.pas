@@ -119,10 +119,10 @@ begin
 
   CanCancel := true;
 
-  // Die Länge wird als Integer geführt; größere Dateien müssen geteilt gesendet
+  // Die LÃ¤nge wird als Integer gefÃ¼hrt; grÃ¶ÃŸere Dateien mÃ¼ssen geteilt gesendet
   // werden. Abbruch, bevor etwas gesendet ist.
   if (Stream.Size > MaxInt) then begin
-    DebOut (self, MethodName, 'Datei zu groß für DIDADIT: %d', [Stream.Size]);
+    DebOut (self, MethodName, 'Datei zu groÃŸ fÃ¼r DIDADIT: %d', [Stream.Size]);
     AbortTransfer;
     exit;
   end;
@@ -376,7 +376,7 @@ begin
     end;
 
     if (Length (ReceiveBuffer) > MaxReceiveBuffer) then begin
-      DebOut (self, MethodName, 'Puffer ohne FEND übergelaufen (%d Bytes): verworfen.', [Length (ReceiveBuffer)]);
+      DebOut (self, MethodName, 'Puffer ohne FEND Ã¼bergelaufen (%d Bytes): verworfen.', [Length (ReceiveBuffer)]);
       ReceiveBuffer := '';
     end;
 
@@ -423,7 +423,7 @@ begin
 
       Move (DataText[I * sizeof (Req^) + 1], Req^, sizeof (Req^));
 
-      DebOut (self, MethodName, 'Empfange REQ: Offset %d, Länge %d.', [Req^.Offset, Req^.Length]);
+      DebOut (self, MethodName, 'Empfange REQ: Offset %d, LÃ¤nge %d.', [Req^.Offset, Req^.Length]);
       if (Req.Offset < 0) or (Req.Length < 1) or (Int64 (Req.Offset) + Req.Length > Stream.Size) then begin
         SendError (101, [Req.Offset, Req.Length]);
         B := true;

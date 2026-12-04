@@ -564,7 +564,7 @@ begin
     end;
 
     else begin
-      raise PaxonException.create (self, MethodName, 'DiscLevel ungültig.');
+      raise PaxonException.create (self, MethodName, 'DiscLevel ungÃ¼ltig.');
     end;
 
   end;

@@ -447,7 +447,7 @@ end;
 procedure   TSoundsForm.SoundWaveBrowseButtonClick (Sender: TObject);
 resourcestring
   SOpenDialogFilter = 'Klang-Dateien (*.wav)|*.wav|Alle Dateien (*)|*.*';
-  SOpenDialogTitle = 'Klang ausw‰hlen...';
+  SOpenDialogTitle = 'Klang ausw√§hlen...';
 var
   OpenDialog: TOpenDialog;
 begin
@@ -586,7 +586,7 @@ begin
 
             E.SignalWavFile := S;
             // Im Stationsmodus gilt nur ein angehakter Klang; ein geladenes
-            // Schema soll die Station tats‰chlich einstellen. (Global ohne Wirkung.)
+            // Schema soll die Station tats√§chlich einstellen. (Global ohne Wirkung.)
             E.SignalChecked := true;
 
           end else begin

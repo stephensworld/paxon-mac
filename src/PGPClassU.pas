@@ -181,7 +181,7 @@ begin
       PGPCheckResult (PGPOrderKeyset (DefaultKeyset, kPGPAnyOrdering, KeyList), 'PGPOrderKeyset');
 
       // Fehler zwischen dem Anlegen und dem Freigeben von KeyList und Iter
-      // dürfen keine Ausnahme werfen, sonst blieben beide belegt.
+      // dÃ¼rfen keine Ausnahme werfen, sonst blieben beide belegt.
       E := PGPNewKeyIter (Keylist, Iter);
       if (E <> kPGPError_NoError) then begin
         PGPFreeKeyList (KeyList);
@@ -195,7 +195,7 @@ begin
 
         if (E <> kPGPError_NoError) or (not assigned (Key)) then break;
 
-        // Einen Schlüssel, dessen Eigenschaften nicht lesbar sind, überspringen
+        // Einen SchlÃ¼ssel, dessen Eigenschaften nicht lesbar sind, Ã¼berspringen
         if (PGPGetKeyBoolean (Key, kPGPKeyPropIsSecret, B) <> kPGPError_NoError) then continue;
 
         M := 0;
@@ -318,15 +318,15 @@ const
   MethodName = 'SignatureEvent';
 
 resourcestring
-  SSignatureNotChecked = 'Die Unterschrift wurde nicht überprüft.';
+  SSignatureNotChecked = 'Die Unterschrift wurde nicht Ã¼berprÃ¼ft.';
   SUnknownKey = 'Unbekannt (ID=%s)';
-  SValidityUnknown = 'Die Echtheit des Unterzeichnerschlüssels ist unbekannt.';
-  SSignatureVerified = 'Die Unterschrift ist gültig.';
-  SSignatureNotVerified = 'Die Unterschrift ist ungültig, die Nachricht wurde verändert.';
+  SValidityUnknown = 'Die Echtheit des UnterzeichnerschlÃ¼ssels ist unbekannt.';
+  SSignatureVerified = 'Die Unterschrift ist gÃ¼ltig.';
+  SSignatureNotVerified = 'Die Unterschrift ist ungÃ¼ltig, die Nachricht wurde verÃ¤ndert.';
   SCreationTime = '"Unterzeichnet am" dd.mm.yyyy "um" hh:nn:ss "utc."';
-  SKeyRevoked = 'Der Schlüssel wurde zurückgezogen.';
-  SKeyDisabled = 'Der Schlüssel wurde deaktiviert.';
-  SKeyExpired = 'Der Schlüssel ist abgelaufen.';
+  SKeyRevoked = 'Der SchlÃ¼ssel wurde zurÃ¼ckgezogen.';
+  SKeyDisabled = 'Der SchlÃ¼ssel wurde deaktiviert.';
+  SKeyExpired = 'Der SchlÃ¼ssel ist abgelaufen.';
   SSigner = 'Unterzeichner:';
 
 type
@@ -472,8 +472,8 @@ begin
 
   end;
 
-  // Nicht geprüft (Schlüssel unbekannt) ist nicht "falsch": Der Text meldet
-  // dann "nicht überprüft", der Klang darf nicht "ungültig" melden.
+  // Nicht geprÃ¼ft (SchlÃ¼ssel unbekannt) ist nicht "falsch": Der Text meldet
+  // dann "nicht Ã¼berprÃ¼ft", der Klang darf nicht "ungÃ¼ltig" melden.
   if (SignatureData.Checked <> PGPTrue) then begin
     Sounds.PlayEvent (se_pgp_unknown, nil);
   end else if (SignatureData.Verified = PGPTrue) then begin
@@ -590,11 +590,11 @@ end;
 
 procedure   TPGP.DoCheckSignature (Data: PChar; Len: Integer);
 resourcestring
-  SShareError = 'Die Schlüssel können nicht zum Schlüsselbund hinzugefügt werden,'#13
+  SShareError = 'Die SchlÃ¼ssel kÃ¶nnen nicht zum SchlÃ¼sselbund hinzugefÃ¼gt werden,'#13
               + 'da eine andere Anwendung (z.B. PGPKeys) auf diesen zugreift.';
-  SKeysAdded = 'Folgende Schlüssel wurden dem Schlüsselring hinzugefügt:';
-  SKeysNotAdded = 'Die Nachricht enthält öffentliche Schlüssel. Sie wurden nicht'#13
-                + 'zum Schlüsselbund hinzugefügt, da das automatische Hinzufügen'#13
+  SKeysAdded = 'Folgende SchlÃ¼ssel wurden dem SchlÃ¼sselring hinzugefÃ¼gt:';
+  SKeysNotAdded = 'Die Nachricht enthÃ¤lt Ã¶ffentliche SchlÃ¼ssel. Sie wurden nicht'#13
+                + 'zum SchlÃ¼sselbund hinzugefÃ¼gt, da das automatische HinzufÃ¼gen'#13
                 + 'ausgeschaltet ist.';
 
 const
@@ -650,7 +650,7 @@ begin
 
         if (N > 0) and (not Config.PGPCollectPublicKeys) then begin
 
-          // "Schlüssel sammeln" (collect keys) is switched off: do not add embedded keys (also from
+          // "SchlÃ¼ssel sammeln" (collect keys) is switched off: do not add embedded keys (also from
           // signed messages) to the keyring.
           FCheckResult := FCheckResult + SKeysNotAdded;
 

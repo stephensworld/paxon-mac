@@ -153,9 +153,9 @@ begin
     SetLength (S, FSendFile.Stream.read (S[1], 5));
   end;
 
-  // Eine Datei, die nur wie ein BinSplit-Teil beginnt, aber keinen gültigen
+  // Eine Datei, die nur wie ein BinSplit-Teil beginnt, aber keinen gÃ¼ltigen
   // Header hat, wird wie jede andere Datei gespeichert. Vorher blieb sie
-  // unbemerkt im Ordner für unvollständige Dateien liegen.
+  // unbemerkt im Ordner fÃ¼r unvollstÃ¤ndige Dateien liegen.
   B := (not DontCombine) and (S = '>BS<'#10);
 
   if (B) then begin
@@ -198,25 +198,25 @@ end;
 
 
 function    TReceiveFilePostprocessor.BinSplitCombine: Boolean;
-// false: kein gültiger BinSplit-Header oder CRC-Fehler im Teil; die Datei ist dann nicht angefasst.
+// false: kein gÃ¼ltiger BinSplit-Header oder CRC-Fehler im Teil; die Datei ist dann nicht angefasst.
 const
   MethodName = 'BinSplitCombine';
 
 resourcestring
   SPartReceived = 'Teil %d von %s empfangen.';
-  SAllPartsAvailable = 'Alle Teile verfügbar. Kombiniere...';
+  SAllPartsAvailable = 'Alle Teile verfÃ¼gbar. Kombiniere...';
   SPartsMissing = 'Folgende Teile fehlen noch:';
   SDec = 'dez:';
   SHex = 'hex:';
   SCRCError = 'CRC-Fehler:'#13'%s, Teil %d von %d';
   SWrongDataInHeader = 'FEHLER: Falsche Daten im Header.';
-  SHeaderInvalidOrTooShort = 'FEHLER: Header ungültig oder zu kurz.';
+  SHeaderInvalidOrTooShort = 'FEHLER: Header ungÃ¼ltig oder zu kurz.';
   SErrorInAccumulatedCRC = 'Fehler im akkumulierten CRC von Teil %d.';
   SReceivedFileNotSavedFolderCouldNotCreateFolder = 'Empfangene Datei NICHT gespeichert.'#13'Empfangs-Ordner konnte nicht angelegt werden:'#13'%s'#13;
-  SCannotOpenDestinationFile = 'Kann Zieldatei nicht öffnen:'#13'%s'#13;
+  SCannotOpenDestinationFile = 'Kann Zieldatei nicht Ã¶ffnen:'#13'%s'#13;
   SErrorWritingDestinationFile = 'Fehler beim Schreiben der Zieldatei:'#13'%s'#13;
-  SCannotDeleteFile = 'Kann Datei nicht löschen: '#13'%s'#13'%s'#13#13;
-  SCannotDeletePart = 'Kann Teil nicht löschen: '#13'%s'#13#13;
+  SCannotDeleteFile = 'Kann Datei nicht lÃ¶schen: '#13'%s'#13'%s'#13#13;
+  SCannotDeletePart = 'Kann Teil nicht lÃ¶schen: '#13'%s'#13#13;
   SReceivedFileSaved = 'Empfangene Datei gespeichert:'#13'%s'#13;
 
 var
@@ -267,7 +267,7 @@ begin
           I := FindFirst (S + '*', faReadOnly or faHidden or faSysFile or faArchive, SR);
           while (I = 0) do begin
             if (CompareText (SR.Name, T) <> 0) then begin
-              DebOut (self, MethodName, 'Öffnen: ' + SR.Name + '...');
+              DebOut (self, MethodName, 'Ã–ffnen: ' + SR.Name + '...');
               try
                 AnotherPart := TBinSplitPart.CreateFromFile (S + SR.Name);
               except
@@ -290,7 +290,7 @@ begin
                             Parts [AnotherPart.PartNumber - 1] := AnotherPart;
                             AnotherPart := nil;
                           end else begin
-                            DebOut (self, MethodName, 'CRC-Fehler: übergangen.');
+                            DebOut (self, MethodName, 'CRC-Fehler: Ã¼bergangen.');
                           end;
                         end;
                       end else begin
@@ -331,7 +331,7 @@ begin
 
             HasError := false;
 
-            DebOut (self, MethodName, 'Überprüfe akkumulierten CRC...');
+            DebOut (self, MethodName, 'ÃœberprÃ¼fe akkumulierten CRC...');
             AccumulatedCRC32 := $FFFFFFFF;
             for I := Low(Parts) to High (Parts) do begin
               A := Parts[I].CheckAccumulatedCRC (AccumulatedCRC32);

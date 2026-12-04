@@ -186,7 +186,7 @@ begin
       KillTimer (0, TimerID1);
       TimerID1 := 0;
     end;
-    // Verlässt der Zeiger die Kanalknöpfe, beim nächsten Überfahren desselben
+    // VerlÃ¤sst der Zeiger die KanalknÃ¶pfe, beim nÃ¤chsten Ãœberfahren desselben
     // Knopfs wieder umschalten.
     ChannelButton := nil;
 

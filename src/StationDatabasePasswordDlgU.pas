@@ -122,7 +122,7 @@ end;
 
 procedure   TStationDatabasePasswordDlg.SetAddNewEntry (const Value: Boolean);
 resourcestring
-  SAddPassword = 'Passwort hinzufügen...';
+  SAddPassword = 'Passwort hinzufÃ¼gen...';
   SEditPassword = 'Passwort bearbeiten...';
 begin
   if Value then begin

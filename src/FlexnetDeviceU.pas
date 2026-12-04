@@ -206,7 +206,7 @@ begin
           L.Free;
         end;
       end else if (Status = gs_inactive) then begin
-        HeadingLabel.Caption := 'Inaktiv: Schlieﬂen Sie dieses Fenster mit OK und klicken Sie dann auf ''¸bernehmen'', um FlexNet zu aktivieren.';
+        HeadingLabel.Caption := 'Inaktiv: Schlie√üen Sie dieses Fenster mit OK und klicken Sie dann auf ''√ºbernehmen'', um FlexNet zu aktivieren.';
       end else begin
         HeadingLabel.Caption := StatusText;
       end;
@@ -353,10 +353,10 @@ end;
 
 
 procedure   TFlexnetDevice.DropRestored;
-// Restore h‰ngt die gespeicherten Verbindungen schon vor dem Laden der DLL an
-// ihre Kan‰le. Scheitert das Laden oder ax_init, pr¸ft CheckRestored sie nie;
-// ohne diesen Abbau blieben sie als "verbunden" stehen, lieﬂen sich nicht
-// trennen und belegten die Kan‰le. Ruft keine DLL-Funktionen auf.
+// Restore h√§ngt die gespeicherten Verbindungen schon vor dem Laden der DLL an
+// ihre Kan√§le. Scheitert das Laden oder ax_init, pr√ºft CheckRestored sie nie;
+// ohne diesen Abbau blieben sie als "verbunden" stehen, lie√üen sich nicht
+// trennen und belegten die Kan√§le. Ruft keine DLL-Funktionen auf.
 const
   MethodName = 'DropRestored';
 var
@@ -434,12 +434,12 @@ begin
         if (CompareStr (SrcCall, PacketConnection.MyCall) = 0) and
            (CompareStr (S, PacketConnection.RealPath) = 0) then begin
 
-          DebOut (self, MethodName, 'FlexNet-QSO stimmt mit gespeicherten QSO-Daten ¸berein.');
+          DebOut (self, MethodName, 'FlexNet-QSO stimmt mit gespeicherten QSO-Daten √ºberein.');
           B := true;
 
         end else begin
 
-          DebOut (self, MethodName, 'FlexNet-QSO stimmt NICHT mit gespeicherten QSO-Daten ¸berein.');
+          DebOut (self, MethodName, 'FlexNet-QSO stimmt NICHT mit gespeicherten QSO-Daten √ºberein.');
 
         end;
 
@@ -701,7 +701,7 @@ begin
 
                   // Eigene Rufzeichen unter der Sperre nur kopieren. Das Annehmen einer
                   // Verbindung wartet per SendMessage auf den Hauptthread; hielte der
-                  // Ger‰tethread dabei MyCalls, verklemmten sich beide, sobald der
+                  // Ger√§tethread dabei MyCalls, verklemmten sich beide, sobald der
                   // Hauptthread selbst auf MyCalls wartet.
                   OwnCalls := TStringList.Create;
 

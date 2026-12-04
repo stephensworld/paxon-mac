@@ -194,12 +194,12 @@ begin
       FSU := FStream as TFileStreamUlf;
       try
         if (FSU.DeleteIfTemporary) then begin
-          DebOut (self, MethodName, 'Gelöscht: ' + FSU.FileName);
+          DebOut (self, MethodName, 'GelÃ¶scht: ' + FSU.FileName);
         end else begin
           DebOut (self, MethodName, 'Behalte: ' + FSU.FileName);
         end;
       except
-        DebOut (self, MethodName, 'Fehler beim Löschen: ' + FSU.FileName);
+        DebOut (self, MethodName, 'Fehler beim LÃ¶schen: ' + FSU.FileName);
       end;
     end;
     FStream.free;

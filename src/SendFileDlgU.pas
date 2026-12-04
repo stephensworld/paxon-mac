@@ -241,7 +241,7 @@ uses
 
 ResourceString
   SSendTitle = 'Senden - %s';
-  SNeedPGP = 'Um Nachrichten signieren zu kˆnnen, benˆtigen Sie PGP 6.5.8 (Freeware).';
+  SNeedPGP = 'Um Nachrichten signieren zu k√∂nnen, ben√∂tigen Sie PGP 6.5.8 (Freeware).';
 
 
 procedure   TSendFileDlg.FormCreate (Sender: TObject);
@@ -996,8 +996,8 @@ end;
 procedure   TSendFileDlg.ProtocolRadiobuttonClick(Sender: TObject);
 resourcestring
   SDescText = 'Senden Sie Text (*.txt) und 7Plus-Dateien (*.7pl, *.p01, ...) mit diesem Protokoll.';
-  SDescAutoBin = 'Benutzen Sie das AutoBin-Protokoll, um Bild-, Programm- und andere bin‰re Dateien zu ¸bertragen. Wenn Ihre Gegenstation jedoch das neuere Didadit-Protokoll unterst¸tzt, verwenden Sie dieses.';
-  SDescDidadit = 'Benutzen Sie Didadit, um Bild-, Programm- und andere bin‰re Dateien zu ¸bertragen.';
+  SDescAutoBin = 'Benutzen Sie das AutoBin-Protokoll, um Bild-, Programm- und andere bin√§re Dateien zu √ºbertragen. Wenn Ihre Gegenstation jedoch das neuere Didadit-Protokoll unterst√ºtzt, verwenden Sie dieses.';
+  SDescDidadit = 'Benutzen Sie Didadit, um Bild-, Programm- und andere bin√§re Dateien zu √ºbertragen.';
 
 begin
 
@@ -1031,7 +1031,7 @@ begin
     end;
 
     prot_binary: begin
-      ProtocolLabelInfoHeading.Caption := 'Bin‰r';
+      ProtocolLabelInfoHeading.Caption := 'Bin√§r';
       ProtocolLabelInfo.Caption := '';
     end;
 
@@ -1050,7 +1050,7 @@ end;
 procedure   TSendFileDlg.ButtonAddClick (Sender: TObject);
 resourcestring
   SOpenDialogFilter = 'Alle Dateien (*)|*.*';
-  SOpenDialogTitle = 'Datei(en) hinzuf¸gen...';
+  SOpenDialogTitle = 'Datei(en) hinzuf√ºgen...';
 var
   N: Integer;
   S: string;
@@ -1159,7 +1159,7 @@ procedure   TSendFileDlg.ButtonDoneClick (Sender: TObject);
 resourcestring
   SInvalidPassword = 'Falsches Passwort.';
   SInvalidPasswordTitle = 'PGP';
-  SFileOpenError = 'Datei konnte nicht geˆffnet werden. Noch einmal versuchen?';
+  SFileOpenError = 'Datei konnte nicht ge√∂ffnet werden. Noch einmal versuchen?';
   SFileOpenErrorTitle = 'Fehler';
 
 const
@@ -1253,7 +1253,7 @@ begin
 
           // Sizes beyond MaxInt cannot be announced (AutoBIN, DIDADIT, BinSplit header).
           if (GetFileSize64 (S) > MaxInt) then begin
-            DebOut (self, MethodName, 'Datei zu groﬂ, nicht gesendet: ' + S);
+            DebOut (self, MethodName, 'Datei zu gro√ü, nicht gesendet: ' + S);
             continue;
           end;
 
@@ -1547,7 +1547,7 @@ function    TSendFileDlg.PartsAsString (const Parts: array of Boolean; Hex: Bool
 resourcestring
   SOnlyPart = 'nur Teil %s.';
   SOnlyParts = 'nur Teile %s.';
-  SNoParts = 'keine Teile ausgew‰hlt';
+  SNoParts = 'keine Teile ausgew√§hlt';
 
 var
   B: Boolean;
@@ -1713,7 +1713,7 @@ begin
 
       (*
       M := TMenuItem.create (self);
-      M.Caption := 'Aktuellen Text hinzuf¸gen...';
+      M.Caption := 'Aktuellen Text hinzuf√ºgen...';
       M.OnClick := EditTemplatesClick;
       TemplatesBeforePopup.Items.Add (M);
       *)

@@ -369,16 +369,16 @@ end;
 procedure   TDlgConnectCommand.BtnOkClick (Sender: TObject);
 resourcestring
   SMessageboxCaption = 'Verbinden';
-  SNoChannelSelected = 'Kein Kanal ausgew‰hlt.';
-  SDeviceTimeout = 'Das Ger‰t antwortet nicht.';
-  SNoDevice = 'Kein Ger‰t vorhanden.';
+  SNoChannelSelected = 'Kein Kanal ausgew√§hlt.';
+  SDeviceTimeout = 'Das Ger√§t antwortet nicht.';
+  SNoDevice = 'Kein Ger√§t vorhanden.';
   SChannelAlreadyConnected = 'Der Kanal ist bereits verbunden.';
-  SNoSSID = 'Keine freie SSID verf¸gbar.';
-  SDeviceError = 'Ger‰tefehler.';
+  SNoSSID = 'Keine freie SSID verf√ºgbar.';
+  SDeviceError = 'Ger√§tefehler.';
   SUnknownError = 'Unbekannter Fehler.';
   SUnhandledError = 'Unbehandelter Fehler.';
-  SNoFreeChannel = 'Alle Kan‰le sind belegt.';
-  SNotSimultaneous = 'Gew‰hlte Betriebsarten sind nicht gleichzeitig mˆglich.';
+  SNoFreeChannel = 'Alle Kan√§le sind belegt.';
+  SNotSimultaneous = 'Gew√§hlte Betriebsarten sind nicht gleichzeitig m√∂glich.';
 
 const
   MethodName = 'BtnOkClick';
@@ -403,7 +403,7 @@ begin
 
     inherited;
 
-    // Eine ung¸ltige SSID (nicht 0..15) wird nicht still entfernt: Das erg‰be
+    // Eine ung√ºltige SSID (nicht 0..15) wird nicht still entfernt: Das erg√§be
     // ein anderes Rufzeichen. Ohne Rufzeichen wird nicht verbunden, der Dialog
     // bleibt offen.
     MyCall := UpperCase (Trim (MycallCombo.Text));

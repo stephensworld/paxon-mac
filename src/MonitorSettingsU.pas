@@ -171,7 +171,7 @@ begin
       if (CheckBoxInformationContent.Checked) then begin
         if (CheckBoxInformationBinary.Checked) then begin
           TextColor :=  1; WriteString ('['+Port+'DB0ZDF-8 > DG1FAZ v DB0FT* I51^]'#13);
-          TextColor :=  5; WriteString ('ÇÃf'#3'¨ŽXP'#1'‰£f½‘52zžc)­©ïlÜ¸qÓÆŸî)»x\úöâER#¥¥ýÃf'#3'¨ŽXP'#13);
+          TextColor :=  5; WriteString (#199#195'f'#3#168#142'XP'#1#137#163'f'#143''#189#145'52z'#158'c)'#173#169#239'l'#220#184'q'#211#198#141#159#238')'#187'x\'#250#246#226'ER#'#165#165#253#195'f'#3#168#142'XP'#13);
         end else begin
           TextColor :=  1; WriteString ('['+Port+'DB0ZDF-8 > DG1FAZ v DB0FT* I51^ BIN230]'#13);
         end;

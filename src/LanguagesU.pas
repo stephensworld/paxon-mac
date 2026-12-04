@@ -64,8 +64,8 @@ const
   LanguageNames: array[1..4] of TLanguagesEntry =
     ((LanguageCode: 'DE'; Name: 'Deutsch'),
      (LanguageCode: 'EN'; Name: 'English'),
-     (LanguageCode: 'FR'; Name: 'Français'),
-     (LanguageCode: 'ES'; Name: 'Español'));
+     (LanguageCode: 'FR'; Name: 'FranÃ§ais'),
+     (LanguageCode: 'ES'; Name: 'EspaÃ±ol'));
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -248,7 +248,7 @@ begin
     Registry.OpenKey (RootRegKey, true);
     Language := Registry.ReadString (ValueName);
     // Erster Start nach einem Update von 2.x: Die Sprache steht noch unter dem
-    // alten Namen. TConfig übernimmt ihn erst später (ImportGermanRegistryNames),
+    // alten Namen. TConfig Ã¼bernimmt ihn erst spÃ¤ter (ImportGermanRegistryNames),
     // die Sprach-DLL wird aber schon hier geladen.
     if (Language = '') and (Registry.ValueExists ('Sprache')) then begin
       Language := Registry.ReadString ('Sprache');

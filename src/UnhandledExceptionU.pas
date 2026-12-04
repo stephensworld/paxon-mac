@@ -67,7 +67,7 @@ uses
 type
   // Zeigt Meldungen aus Nebenthreads im Hauptthread an (die VCL ist nicht
   // threadsicher). PostMessage statt SendMessage: Der meldende Thread wartet
-  // nicht auf den Dialog und kann weiter aufr‰umen.
+  // nicht auf den Dialog und kann weiter aufr√§umen.
   TExceptionNotifier = class
   private
     FWindow: HWND;
@@ -86,7 +86,7 @@ var
 
 threadvar
   // Die zuletzt gemeldete Ausnahme dieses Threads. Eine weitergeworfene
-  // Ausnahme durchl‰uft oft mehrere Handler; gemeldet wird sie nur einmal.
+  // Ausnahme durchl√§uft oft mehrere Handler; gemeldet wird sie nur einmal.
   LastReported: Pointer;
   // The address alone is not enough: a later exception object can get the same
   // address. A re-raise passes the handlers within moments, so class and time count too.

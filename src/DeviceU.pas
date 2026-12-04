@@ -173,7 +173,7 @@ const
   MethodName = 'Init';
 begin
   DebOut (self, MethodName, '...' + Copy (FRegKey, Length (FRegKey) - 14, MaxInt) + '''');
-  // Ein noch laufender Ger‰tethread (Status gs_init, oder gs_error w‰hrend des
+  // Ein noch laufender Ger√§tethread (Status gs_init, oder gs_error w√§hrend des
   // Abbaus nach einer Ausnahme) muss erst enden: Zwei Threads teilten sich sonst
   // DLL, Schnittstelle und Verbindungsliste.
   if (assigned (FThread)) then begin
@@ -224,25 +224,25 @@ begin
       end;
       Forms.Application.ProcessMessages;
       if (GetCurrentThreadID = MainThreadID) then CheckSynchronize;
-    // Verstrichene Zeit statt Zeitpunkt vergleichen: GetTickCount l‰uft alle
-    // 49,7 Tage ¸ber.
+    // Verstrichene Zeit statt Zeitpunkt vergleichen: GetTickCount l√§uft alle
+    // 49,7 Tage √ºber.
     until (GetTickCount - DWord (L) > 8000);
 
     if (B) then begin
-      DebOut (self, MethodName, 'Ger‰te-Thread normal beendet.');
+      DebOut (self, MethodName, 'Ger√§te-Thread normal beendet.');
     end else begin
-      DebOut (self, MethodName, 'Ger‰te-Thread wird abgebrochen...');
+      DebOut (self, MethodName, 'Ger√§te-Thread wird abgebrochen...');
       FThread := nil;
       try
         TerminateThread (H, 1);
       except
       end;
-      DebOut (self, MethodName, 'Ger‰te-Thread wurde abgebrochen.');
+      DebOut (self, MethodName, 'Ger√§te-Thread wurde abgebrochen.');
     end;
 
   end else begin
 
-    DebOut (self, MethodName, 'Kein Ger‰te-Thread vorhanden.');
+    DebOut (self, MethodName, 'Kein Ger√§te-Thread vorhanden.');
 
   end;
 
@@ -272,7 +272,7 @@ procedure   TDevice.SetStatus (aStatus: TDeviceStatus; aStatusText: string);
 const
   MethodName = 'SetStatus';
 begin
-  // FStatusText liest der Hauptthread (Einstellungen, Ger‰testatus); er wird
+  // FStatusText liest der Hauptthread (Einstellungen, Ger√§testatus); er wird
   // deshalb erst in SetStatusSync, also im Hauptthread, gesetzt.
   FPendingStatusText := DeviceStatusText(aStatus);
   if (aStatusText <> '') then FPendingStatusText := FPendingStatusText + ' - ' + aStatusText;

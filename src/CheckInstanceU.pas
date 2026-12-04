@@ -95,7 +95,7 @@ end;
 
 
 var
-  // Hält die Instanz-Sperre bis zum Programmende.
+  // HÃ¤lt die Instanz-Sperre bis zum Programmende.
   InstanceMutex: THandle = 0;
 
 
@@ -104,9 +104,9 @@ var
   H: THandle;
   AlreadyRunning: Boolean;
 begin
-  // Ein benannter Mutex macht die Prüfung atomar. FindWindow allein ließ zwei
+  // Ein benannter Mutex macht die PrÃ¼fung atomar. FindWindow allein lieÃŸ zwei
   // kurz nacheinander gestartete Instanzen beide hochlaufen; die zweite
-  // scheiterte dann an der exklusiv geöffneten Stationsdatenbank.
+  // scheiterte dann an der exklusiv geÃ¶ffneten Stationsdatenbank.
   InstanceMutex := CreateMutex (nil, false, 'Local\PaxonInstance');
   AlreadyRunning := (InstanceMutex <> 0) and (GetLastError = ERROR_ALREADY_EXISTS);
   if (not AlreadyRunning) then begin

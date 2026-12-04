@@ -207,7 +207,7 @@ begin
 
   PageControl.ActivePage := PageControl.Pages[0];
 
-  // st_first und st_last sind nur Grenzwerte und keine wählbaren Typen.
+  // st_first und st_last sind nur Grenzwerte und keine wÃ¤hlbaren Typen.
   for T := st_unknown to Pred (st_last) do begin
     StationTypeCombobox.Items.Add (StationTypeText(T));
   end;
@@ -330,7 +330,7 @@ const
   MethodName = 'AddNewEntryClick';
 resourcestring
   NewButtonCaption = 'Neu...';
-  SInvalidCallsign = 'Ungültiges Rufzeichen';
+  SInvalidCallsign = 'UngÃ¼ltiges Rufzeichen';
   SStationExists = 'Die Station ist bereits in der Datenbank vorhanden.';
   SCannotAddStation = 'Die Station kann nicht angelegt werden.';
 
@@ -470,7 +470,7 @@ end;
 
 procedure   TStationDatabaseDlg.CallsignListViewSelectItem (Sender: TObject; Item: TListItem; Selected: Boolean);
 resourcestring
-  SPropertiesOf = 'Einstellungen für %s:';
+  SPropertiesOf = 'Einstellungen fÃ¼r %s:';
 
 const
   MethodName = 'CallsignListViewSelectItem';
@@ -801,8 +801,8 @@ end;
 
 procedure   TStationDatabaseDlg.FormClose (Sender: TObject; var Action: TCloseAction);
 begin
-  // Änderungen an der gewählten Station speichern, auch beim Schließen mit
-  // [X] oder Alt+F4 und nicht nur über "Schließen".
+  // Ã„nderungen an der gewÃ¤hlten Station speichern, auch beim SchlieÃŸen mit
+  // [X] oder Alt+F4 und nicht nur Ã¼ber "SchlieÃŸen".
   CallsignListViewSelectItem (CallsignListView, nil, false);
   Action := caFree;
   StationDatabaseDlg := nil;

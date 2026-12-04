@@ -146,7 +146,7 @@ end;
 
 procedure   TGeneralSettings.ApplyPage;
 resourcestring
-  SRowsChanged = 'Bei Änderung der Zeilenzahl werden die Inhalte der Empfangsfenster gelöscht. Fortsetzen?';
+  SRowsChanged = 'Bei Ã„nderung der Zeilenzahl werden die Inhalte der Empfangsfenster gelÃ¶scht. Fortsetzen?';
 
 var
   N: Integer;
@@ -238,7 +238,7 @@ var
   F: TCallsignSettingsForm;
 begin
   // Das Formular nach Gebrauch freigeben; vorher blieb bei jedem Bearbeiten
-  // eine versteckte Instanz bis zum Schließen der Einstellungen stehen.
+  // eine versteckte Instanz bis zum SchlieÃŸen der Einstellungen stehen.
   F := TCallsignSettingsForm.Create (Parent);
   try
     LI := CallsignListView.Selected;

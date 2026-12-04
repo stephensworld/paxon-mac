@@ -129,9 +129,9 @@ var
 begin
   if (assigned (DeviceList)) then DeviceList.Unsubscribe (Subscriber);
   DeletedDevices.Free;
-  // Nach "Übernehmen" ist die Liste leer (die Geräte gehören dann der
-  // Geräteliste). Nach "Abbrechen" stehen hier neu angelegte, nie übernommene
-  // Geräte, die sonst niemand freigibt.
+  // Nach "Ãœbernehmen" ist die Liste leer (die GerÃ¤te gehÃ¶ren dann der
+  // GerÃ¤teliste). Nach "Abbrechen" stehen hier neu angelegte, nie Ã¼bernommene
+  // GerÃ¤te, die sonst niemand freigibt.
   for N := 0 to AddedDevices.Count - 1 do begin
     TDevice (AddedDevices[N]).Free;
   end;
@@ -191,7 +191,7 @@ const
   MethodName = 'AddBtnClick';
 
 resourcestring
-  STooManyDevices = 'Es können höchstens %d Geräte eingerichtet werden.';
+  STooManyDevices = 'Es kÃ¶nnen hÃ¶chstens %d GerÃ¤te eingerichtet werden.';
 
 var
   Dialog: TAddDeviceForm;
@@ -265,7 +265,7 @@ end;
 procedure   TDeviceSettings.RemoveBtnClick (Sender: TObject);
 resourcestring
   SRemoveDeviceCaption = 'Entfernen';
-  SRemoveDevice = 'Gerät wirklich entfernen?';
+  SRemoveDevice = 'GerÃ¤t wirklich entfernen?';
 var
   LI: TListItem;
   N: Integer;
@@ -391,7 +391,7 @@ begin
 
   if (DeletedDevices.Count > 0) then begin
     DeletedDevices.Pack;
-    DebOut (self, MethodName, 'Gelöschte Geraete deinitialisieren...');
+    DebOut (self, MethodName, 'GelÃ¶schte Geraete deinitialisieren...');
     for N := 0 to DeletedDevices.Count - 1 do begin
       with TDevice(DeletedDevices.Items[N]) do begin
         DeInit;

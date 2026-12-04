@@ -67,8 +67,8 @@ uses
 
 procedure   TConnectionAutobinReceive.Init;
 resourcestring
-  SInvalidHeader = 'Ungültiger Header.';
-  SCannotOpenFile = 'Datei kann nicht geöffnet werden.';
+  SInvalidHeader = 'UngÃ¼ltiger Header.';
+  SCannotOpenFile = 'Datei kann nicht geÃ¶ffnet werden.';
 
 const
   MethodName = 'Init';
@@ -105,7 +105,7 @@ begin
   end;
   FileLen := StrToIntDef (S, -1);
 
-  DebOut (self, MethodName, 'Länge: ' + IntToStr(FileLen));
+  DebOut (self, MethodName, 'LÃ¤nge: ' + IntToStr(FileLen));
 
   CRC := false;
   OtherCRC := 0;
@@ -240,8 +240,8 @@ begin
   if (PacketConnection.ReceiveQueue.isEmpty) then exit;
 
   // Steuerpakete (Abbruch, Text des Senders) am ganzen Paket erkennen. Erst
-  // danach wird auf die Restlänge gekürzt; sonst landete ein Textpaket am
-  // Dateiende zerteilt in der Datei, und ein #ABORT# würde übersehen.
+  // danach wird auf die RestlÃ¤nge gekÃ¼rzt; sonst landete ein Textpaket am
+  // Dateiende zerteilt in der Datei, und ein #ABORT# wÃ¼rde Ã¼bersehen.
   S := PacketConnection.ReceiveQueue.current;
   L := Length (S);
   B := (L >= 1) and (S[L] = #13) and ((S = '#ABORT#'#13) or (copy (S, 1, 4) = 'SP\-'));
@@ -261,8 +261,8 @@ begin
 
     if (L >= 1) then begin
       CalcCRC16OfStringLen (S, L, MyCRC);
-      // Schreibfehler (z. B. Datenträger voll) brechen ab. Der CRC läuft über die
-      // empfangenen Bytes und würde eine unvollständige Datei sonst als gut melden.
+      // Schreibfehler (z. B. DatentrÃ¤ger voll) brechen ab. Der CRC lÃ¤uft Ã¼ber die
+      // empfangenen Bytes und wÃ¼rde eine unvollstÃ¤ndige Datei sonst als gut melden.
       if (FileSender.Stream.write (S[1], L) <> L) then begin
         Abort := true;
       end else begin
@@ -292,7 +292,7 @@ end;
 procedure   TConnectionAutobinReceive.Terminated (Why: TWhyTerminated);
 resourcestring
   SAutobinOk = 'Autobin-Empfang ok.';
-  SAutobinOkWithoutCRC = 'Autobin-Empfang ok. (ohne CRC-Prüfung.)';
+  SAutobinOkWithoutCRC = 'Autobin-Empfang ok. (ohne CRC-PrÃ¼fung.)';
   SAutobinCanceled = 'Autobin-Empfang abgebrochen.';
   SAutobinCRCErr = 'Autobin-Empfang CRC-Fehler.';
 
@@ -370,7 +370,7 @@ begin
     (FileSender.Stream as TFileStreamUlf).Close;
     if (Why <> e_finish) or (Abort) then begin
       // Recycle wirft, wenn der Papierkorb die Datei nicht nimmt (z. B. gesperrt).
-      // Das darf das Aufräumen unten nicht überspringen.
+      // Das darf das AufrÃ¤umen unten nicht Ã¼berspringen.
       try
         (FileSender.Stream as TFileStreamUlf).Recycle;
       except

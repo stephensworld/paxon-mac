@@ -288,9 +288,9 @@ end;
 
 function    TBoxList.CommandLine (Cmd: TObject): Integer;
 // Bildschirmzeile des Befehls oder -1. -1 auch, wenn die Zeile dort nicht mehr
-// die markierte ist: Nach "Ausgabefenster löschen" beginnt die Zeilennummer
-// (AbsNo) wieder bei 0, und eine neue Zeile könnte dieselbe Nummer tragen.
-// Die Markierung (R/E) hat nur die ursprüngliche Zeile.
+// die markierte ist: Nach "Ausgabefenster lÃ¶schen" beginnt die Zeilennummer
+// (AbsNo) wieder bei 0, und eine neue Zeile kÃ¶nnte dieselbe Nummer tragen.
+// Die Markierung (R/E) hat nur die ursprÃ¼ngliche Zeile.
 var
   C: TBoxCommand;
   T: TLineType;
