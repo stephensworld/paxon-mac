@@ -111,6 +111,29 @@ type
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
+function    DefaultWavFile (Event: TSoundEvent): String;
+// The sounds the Windows setup (Setup/Paxon.nsi) enters on installation; the macOS
+// port has no setup, so they apply as long as the event has never been set.
+begin
+  case Event of
+    se_connected_out:    result := 'Paxon Connected (outgoing).wav';
+    se_connected_in:     result := 'Paxon Connected (incoming).wav';
+    se_disconnected,
+    se_linkfailure:      result := 'Paxon Disconnected.wav';
+    se_ring:             result := 'Paxon Ring.wav';
+    se_rx_active:        result := 'Paxon Line Received (active).wav';
+    se_rx_inactive:      result := 'Paxon Line Received (inactive).wav';
+    se_transfer_success: result := 'Paxon File Transfer Complete.wav';
+    se_pgp_valid:        result := 'Paxon PGP Signature Valid.wav';
+    se_channelswitch:    result := 'Paxon Channel Switch.wav';
+    else                 result := '';
+  end;
+end;
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
 procedure   TSounds.AfterConstruction;
 var
   E: TSoundEvent;
@@ -348,7 +371,12 @@ begin
             else
               GlobalSounds[Event].Signal := Low (TSignalType);
 
-            if (Reg.ValueExists ('SignalWavFile')) then begin
+            if (not Reg.ValueExists ('Signal')) and (DefaultWavFile (Event) <> '') then begin
+              // Never set: the default sound, which the Windows setup writes on installation
+              GlobalSounds[Event].Signal := st_wave;
+              GlobalSounds[Event].SignalWavFile := ProgramResourcePath + 'Sound' + PathDelim + 'Default' + PathDelim +
+                                                   DefaultWavFile (Event);
+            end else if (Reg.ValueExists ('SignalWavFile')) then begin
               try
                 GlobalSounds[Event].SignalWavFile := Reg.ReadString ('SignalWavFile');
               except
@@ -508,6 +536,7 @@ var
   I, N: Cardinal;
   SoundEventEntry: PSoundEventEntry;
   Pl: TPlaying;
+  B: Boolean;
 
 begin
 
@@ -535,7 +564,12 @@ begin
 
               if (SoundEventEntry.Signal = st_wave) and (SoundEventEntry.SignalWavFile <> '') then begin
                 if (FileExists (SoundEventEntry.SignalWavFile)) then begin
-                  PlaySound (PChar(SoundEventEntry.SignalWavFile), 0, SND_SYNC or SND_FILENAME or SND_NODEFAULT);
+                  B := PlaySound (PChar(SoundEventEntry.SignalWavFile), 0, SND_SYNC or SND_FILENAME or SND_NODEFAULT);
+                  DebOut (self, MethodName, 'Event %d: %s played = %s',
+                          [SoundEvents(SoundEventEntry.Event).ID, SoundEventEntry.SignalWavFile, BoolToStr (B, true)]);
+                end else begin
+                  DebOut (self, MethodName, 'Event %d: %s not found',
+                          [SoundEvents(SoundEventEntry.Event).ID, SoundEventEntry.SignalWavFile]);
                 end;
               end else if (SoundEventEntry.Signal = st_pcspk) then begin
                 case SoundEventEntry.Event of

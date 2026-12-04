@@ -224,6 +224,8 @@ begin
       st_next: begin
         // a station that is not this program gets time for its greeting
         if (Elapsed < 3000) or ((Remote) and (Elapsed < 8000)) then exit;
+        // only now: a ring is dropped while the connect sounds still play
+        if (FileNo = -1) and (ProtNo = 0) and (not Remote) then ConnA.SendTextData ('//RING' + #13, true);
         Inc (FileNo);
         if (FileNo >= Files.Count) then begin
           FileNo := 0;
