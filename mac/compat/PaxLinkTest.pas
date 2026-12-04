@@ -12,6 +12,9 @@
 //  protocol (the received files go to <folder>/received/<protocol>/), disconnects
 //  and ends the program. The course is written to <folder>/linktest.log.
 //
+//  PAXON_LINKTEST_CALL=<call> (and PAXON_LINKTEST_MYCALL): the other station is not
+//  this program; all files are sent to it and where they arrive is its business.
+//
 
 unit PaxLinkTest;
 
@@ -42,6 +45,7 @@ type
     Files: TStringList;
     FileNo, ProtNo: Integer;
     OldReception: String;
+    Remote: Boolean;          // the other station is another program (PAXON_LINKTEST_CALL)
     ChanA: IChannel;
     ConnA, ConnB: IConnection;
     procedure   Log (const S: String);
@@ -117,8 +121,10 @@ var
 begin
   // the second file of every protocol goes the other way
   if (Odd (FileNo)) then Sender := ConnB else Sender := ConnA;
-  Folders.Reception := Dir + 'received' + PathDelim + ProtNames[ProtNo] + PathDelim;
-  ForceDirectories (Folders.Reception);
+  if (not Remote) then begin
+    Folders.Reception := Dir + 'received' + PathDelim + ProtNames[ProtNo] + PathDelim;
+    ForceDirectories (Folders.Reception);
+  end;
   Log (Format ('send %s with %s on channel of %s', [ExtractFileName (Files[FileNo]), ProtNames[ProtNo], Sender.MyCall]));
   P := TSendFilePreprocessor.Create;
   try
@@ -178,8 +184,11 @@ begin
           Fail ('no radio channel');
           exit;
         end;
-        Call := 'DL0ABC-7';
-        MyCall := 'DL0TST';
+        Call := GetEnvironmentVariable ('PAXON_LINKTEST_CALL');
+        Remote := (Call <> '');
+        if (not Remote) then Call := 'DL0ABC-7';
+        MyCall := GetEnvironmentVariable ('PAXON_LINKTEST_MYCALL');
+        if (MyCall = '') then MyCall := 'DL0TST';
         ChanA := ChannelList[0];
         E := R[0].EstablishConnection (Call, MyCall, ChanA);
         Log (Format ('connect: result %d, call %s, mycall %s', [Ord (E), Call, MyCall]));
@@ -193,23 +202,28 @@ begin
 
       st_link: begin
         if (not assigned (ConnA)) then ConnA := ChanA.PacketConnection;
-        if (assigned (ConnA)) and (ConnA.ConnectionStatus = vs_connected) then ConnB := FindOther;
+        if (assigned (ConnA)) and (ConnA.ConnectionStatus = vs_connected) then begin
+          if (Remote) then ConnB := ConnA else ConnB := FindOther;
+        end;
         if (assigned (ConnB)) then begin
           Log (Format ('linked: %s > %s and incoming %s > %s', [ConnA.MyCall, ConnA.Call, ConnB.Call, ConnB.MyCall]));
           FileNo := -1;
           ProtNo := 0;
           // remote commands, answered by the other side
-          ConnA.SendTextData ('//VERSION' + #13, true);
-          ConnA.SendTextData ('//ECHO Hallo Echo' + #13, true);
-          ConnA.SendTextData ('//HELP' + #13, true);
+          if (not Remote) then begin
+            ConnA.SendTextData ('//VERSION' + #13, true);
+            ConnA.SendTextData ('//ECHO Hallo Echo' + #13, true);
+            ConnA.SendTextData ('//HELP' + #13, true);
+          end;
           Enter (st_next);
-        end else if (Elapsed > 20000) then begin
+        end else if (Elapsed > 60000) then begin
           Fail ('no link');
         end;
       end;
 
       st_next: begin
-        if (Elapsed < 3000) then exit;
+        // a station that is not this program gets time for its greeting
+        if (Elapsed < 3000) or ((Remote) and (Elapsed < 8000)) then exit;
         Inc (FileNo);
         if (FileNo >= Files.Count) then begin
           FileNo := 0;
@@ -243,7 +257,7 @@ begin
         if ((ConnA.ConnectionStatus = vs_disconnected) and (ConnB.ConnectionStatus = vs_disconnected)) then begin
           Log ('disconnected');
           Enter (st_quit);
-        end else if (Elapsed > 15000) then begin
+        end else if (Elapsed > 120000) then begin
           Fail ('disconnect');
         end;
       end;
@@ -256,7 +270,7 @@ begin
         Log ('quit');
         Enter (st_done);
         Timer.Enabled := false;
-        if (OldReception <> '') then Folders.Reception := '';
+        if (OldReception <> '') and (not Remote) then Folders.Reception := '';
         Application.MainForm.Close;
       end;
 

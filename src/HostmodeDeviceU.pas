@@ -121,6 +121,8 @@ type
 
     function    ParameterClass: THostmodeDeviceParameterClass; virtual; abstract;
     function    SetTimeouts (aResync: Boolean): Boolean; virtual; abstract;
+    // A device that is not a TNC on a port names itself ('' = as the TNC answers)
+    function    FixedDeviceName: String; virtual;
     procedure   UpdateParamText; virtual; abstract;
 
     function    ThreadMessage (aMsg: Cardinal; aWParam: WPARAM; aLParam: LPARAM): Boolean;
@@ -825,6 +827,12 @@ begin
 end;
 
 
+function    THostmodeDevice.FixedDeviceName: String;
+begin
+  Result := '';
+end;
+
+
 function    THostmodeDevice.PTCPortName: String;
 var
   U: String;
@@ -955,6 +963,7 @@ begin
 
       end;
 
+      if (FixedDeviceName <> '') then FDeviceName := FixedDeviceName;
       if (not Terminated) then begin
 
         B := false;

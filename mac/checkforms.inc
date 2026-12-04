@@ -9,6 +9,7 @@
   CheckForm (TFileSettings);
   CheckForm (TGeneralSettings);
   CheckForm (THostmodeSerialDeviceSettingsForm);
+  CheckForm (THostmodeAxudpDeviceSettingsForm);
   CheckForm (TDlgInfo);
   CheckForm (TMainWindow);
   CheckForm (TDlgMessage);

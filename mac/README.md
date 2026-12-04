@@ -42,6 +42,13 @@ Das Symbol ist `mac/icon/Paxon.svg` (Neuzeichnung), gerendert nach
   dem TNC-Simulator geprüft (Verbindungsauf- und -abbau, Fernsteuerbefehle,
   AutoBin und Didadit in beide Richtungen bytegenau, Textversand), aber noch
   nicht mit Hardware oder gegen andere Programme.
+- AXUDP als Gerät (Einstellungen → Geräte → Hinzufügen → AXUDP): Adresse und
+  Port der Gegenstelle sowie der eigene Port. Das AX.25-Protokoll (Schicht 2,
+  Modulo 8) läuft dabei im Programm (`src/Ax25TncU.pas`) und hängt als
+  „TNC in Software“ hinter der Hostmode-Logik. Im Feld Initialisierung gehen
+  u. a. `O <MaxFrame>`, `F <Frack in s>`, `N <Wiederholungen>`. Geprüft zwischen
+  zwei Paxon-Instanzen über ein Relais, auch mit 15 % Paketverlust; noch nicht
+  gegen einen fremden Knoten.
 - Nicht enthalten: FlexNet, TFWin, PGP, Sprach-DLLs, Übernahme alter
   Windows-Einstellungen.
 - Einstellungen liegen in `~/.config/Paxon Terminal/reg.xml`.
@@ -63,3 +70,6 @@ Das Symbol ist `mac/icon/Paxon.svg` (Neuzeichnung), gerendert nach
   aus `<Ordner>/send` mit AutoBin, Didadit und als Text, trennt und beendet das
   Programm; Verlauf in `<Ordner>/linktest.log`, Empfangenes in
   `<Ordner>/received`.
+- `PAXON_LINKTEST_CALL=<Rufzeichen>` (und `PAXON_LINKTEST_MYCALL`): der
+  Verbindungstest ruft eine andere Station statt der Schleife des Simulators.
+- `PAXON_ACTION=DeviceDialog`: öffnet die Eigenschaften des ersten Geräts.

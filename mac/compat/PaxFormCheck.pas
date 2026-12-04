@@ -28,7 +28,7 @@ procedure   InstallSnapshot;
 implementation
 
 uses
-  ExtCtrls, Graphics, Controls, Menus, LCLProc, LCLIntf, CocoaAll, PaxWin, PaxCtrls, PaxSound, InterfacesU, ChannelsU;
+  ExtCtrls, Graphics, Controls, Menus, LCLProc, LCLIntf, CocoaAll, PaxWin, PaxCtrls, PaxSound, InterfacesU, ChannelsU, DevicesU, DeviceU;
 
 type
   TSnapshot = class
@@ -48,6 +48,11 @@ procedure   TSnapshot.RunAction (Data: PtrInt);
 var
   C: TComponent;
 begin
+  // PAXON_ACTION=DeviceDialog: the properties of the first device
+  if (GetEnvironmentVariable ('PAXON_ACTION') = 'DeviceDialog') then begin
+    if (assigned (DeviceList)) and (DeviceList.Quantity > 0) then DeviceList.DeviceItem[0].SettingsDialog (Application.MainForm);
+    exit;
+  end;
   C := Application.MainForm.FindComponent (GetEnvironmentVariable ('PAXON_ACTION'));
   if (C is TBasicAction) then TBasicAction (C).Execute else WriteLn (StdErr, 'ACTION not found');
 end;
