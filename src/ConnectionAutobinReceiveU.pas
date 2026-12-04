@@ -75,6 +75,7 @@ const
 
 var
   L, N, I: Integer;
+  D: TDateTime;
   S: string;
   Header: string;
   FileName: string;
@@ -193,7 +194,8 @@ begin
 
     try
       (FileSender.Stream as TFileStreamUlf).Open;
-      if (FileDate <> -1) then FileSetDate((FileSender.Stream as TFileStreamUlf).Handle, FileDate);
+      // the date can only be set when the file is complete: writing changes it
+      if (FileDate <> -1) and (DosDateToDateTime (LongWord (FileDate), D)) then (FileSender.Stream as TFileStreamUlf).DateOnClose := D;
     except
       Abort := true;
     end;

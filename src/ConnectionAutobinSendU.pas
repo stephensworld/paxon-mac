@@ -122,6 +122,7 @@ begin
 
   if (H <> 0) then begin
     I := FileGetDate (H);
+    if (I > 0) then I := Integer (DateTimeToDosDate (FileDateToDateTime (I))) else I := 0;
   end else begin
     I := 0;
   end;

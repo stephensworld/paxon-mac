@@ -284,6 +284,13 @@ end;
 procedure   TTBXStatusBar.Layout;
 // Panels from left to right in their sizes; the panel with the highest stretch
 // priority gets what is left of the width.
+
+  // the sizes are meant for Tahoma 8; the system font of macOS needs more room
+  function    PanelWidth (P: TTBXStatusPanel): Integer;
+  begin
+    if (P.Control <> nil) then Result := P.Size else Result := (P.Size * 14) div 10;
+  end;
+
 var
   I, X, Fixed, Stretch, W: Integer;
   P: TTBXStatusPanel;
@@ -295,12 +302,12 @@ begin
     if (P.StretchPriority > 0) and ((Stretch < 0) or (P.StretchPriority > FPanels[Stretch].StretchPriority)) then Stretch := I;
   end;
   for I := 0 to FPanels.Count - 1 do begin
-    if (I <> Stretch) then Inc (Fixed, FPanels[I].Size);
+    if (I <> Stretch) then Inc (Fixed, PanelWidth (FPanels[I]));
   end;
   X := 0;
   for I := 0 to FPanels.Count - 1 do begin
     P := FPanels[I];
-    W := P.Size;
+    W := PanelWidth (P);
     if (I = Stretch) then begin
       W := ClientWidth - Fixed;
       if (W < 40) then W := 40;

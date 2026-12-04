@@ -180,6 +180,7 @@ type
     RemoteCommandArray: array of TRemoteCommandsEntry;
     Reg: TRegistry;
 
+    procedure   ReopenReg;
     procedure   RegisterBuiltinCommands; virtual;
 
     procedure   LoadGlobal (const aCommand: String; var State: Boolean); virtual;
@@ -234,14 +235,29 @@ begin
 
   CriticalSection := TCriticalSection.create;
 
-  Reg := TRegistry.Create (KEY_READ or KEY_WRITE);
-  Reg.RootKey := HKEY_CURRENT_USER;
-  Reg.OpenKey (RootRegKey + '\Remotes', true);
+  Reg := nil;
+  ReopenReg;
 
   SetLength (RemoteCommandArray, 0);
 
   RegisterBuiltinCommands;
 
+end;
+
+
+// The registry of the macOS port is a file shared by all registry objects of the
+// program: a key held open for long loses its place in it as soon as another object
+// changes the file. So the key is opened anew before every access. The names of the
+// values are written in capitals everywhere: unlike on Windows, case matters here.
+procedure   TRemoteCommandManager.ReopenReg;
+begin
+  if (assigned (Reg)) then begin
+    Reg.CloseKey;
+    Reg.Free;
+  end;
+  Reg := TRegistry.Create (KEY_READ or KEY_WRITE);
+  Reg.RootKey := HKEY_CURRENT_USER;
+  Reg.OpenKey (RootRegKey + '\Remotes', true);
 end;
 
 
@@ -265,9 +281,10 @@ var
 begin
   CriticalSection.Enter;
   try
-    if (not Reg.ValueExists (Name)) then begin
+    ReopenReg;
+    if (not Reg.ValueExists (UpperCase (Name))) then begin
       if (DefaultState) then I := 1 else I := 0;
-      Reg.WriteInteger (Name, I);
+      Reg.WriteInteger (UpperCase (Name), I);
     end;
     I := Length (RemoteCommandArray);
     SetLength (RemoteCommandArray, I + 1);
@@ -427,6 +444,7 @@ begin
   try
     State := false;
     try
+      ReopenReg;
       State := (Reg.ReadInteger (UpperCase (aCommand)) <> 0);
     except
     end;
@@ -443,6 +461,7 @@ begin
   CriticalSection.Enter;
   try
     if (State) then I := 1 else I := 0;
+    ReopenReg;
     Reg.WriteInteger (UpperCase (aCommand), I);
   finally
     CriticalSection.Leave;

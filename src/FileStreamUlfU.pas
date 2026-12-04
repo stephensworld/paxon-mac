@@ -33,6 +33,7 @@ type
     FMode: Word;
     FFileStream: TFileStream;
     FIsTemporary: Boolean;
+    FDateOnClose: TDateTime;
     procedure   SetFilename (const aFilename: string);
     function    GetFilename: string;
     function    GetMode: Word;
@@ -54,6 +55,8 @@ type
     procedure   SetSize (NewSize: Longint); override;
     property    IsTemporary: Boolean read FIsTemporary write FIsTemporary;
     property    Handle: THandle read GetHandle;
+    // the date the file gets when it is closed (0: the time of writing remains)
+    property    DateOnClose: TDateTime read FDateOnClose write FDateOnClose;
   end;
 
 
@@ -132,6 +135,7 @@ begin
   if (assigned (FFileStream)) then begin
     FFileStream.free;
     FFileStream := nil;
+    if (FDateOnClose <> 0) and (FFilename <> '') then FileSetDate (FFilename, DateTimeToFileDate (FDateOnClose));
   end;
 end;
 

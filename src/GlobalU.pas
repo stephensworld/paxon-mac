@@ -160,6 +160,11 @@ function    CreateIncompleteFile (MD5: String): String; overload;
 // bundle its Resources folder, otherwise the folder of the program
 function    ProgramResourcePath: String;
 
+// The date of a file as the AutoBin header carries it: date and time of MS-DOS
+// (what FileGetDate returns on Windows). On macOS the file dates are Unix times.
+function    DateTimeToDosDate (D: TDateTime): LongWord;
+function    DosDateToDateTime (V: LongWord; out D: TDateTime): Boolean;
+
 
 implementation
 
@@ -270,6 +275,31 @@ begin
   end else begin
     result := Call;
   end;
+end;
+
+
+function    DateTimeToDosDate (D: TDateTime): LongWord;
+var
+  Y, M, T, H, N, S, MS: Word;
+begin
+  DecodeDate (D, Y, M, T);
+  DecodeTime (D, H, N, S, MS);
+  if (Y < 1980) then begin
+    Result := (1 shl 21) or (1 shl 16);   // 1980-01-01
+  end else begin
+    Result := (LongWord (Y - 1980) shl 25) or (LongWord (M) shl 21) or (LongWord (T) shl 16) or
+              (LongWord (H) shl 11) or (LongWord (N) shl 5) or (S div 2);
+  end;
+end;
+
+
+function    DosDateToDateTime (V: LongWord; out D: TDateTime): Boolean;
+var
+  Date, Time: TDateTime;
+begin
+  Result := TryEncodeDate (1980 + (V shr 25), (V shr 21) and 15, (V shr 16) and 31, Date) and
+            TryEncodeTime ((V shr 11) and 31, (V shr 5) and 63, ((V and 31) * 2) mod 60, 0, Time);
+  if (Result) then D := Date + Time else D := 0;
 end;
 
 

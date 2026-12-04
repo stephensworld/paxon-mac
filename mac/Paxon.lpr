@@ -104,7 +104,8 @@ uses
   PageControlUlf,
   PanelUlfU,
   RicheditPaxonU,
-  PaxFormCheck;
+  PaxFormCheck,
+  PaxLinkTest;
 
 
 
@@ -144,6 +145,7 @@ begin
   end;
 
   InstallSnapshot;
+  InstallLinkTest;
 
   try
     Forms.Application.Run;

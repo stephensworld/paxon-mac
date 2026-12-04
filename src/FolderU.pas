@@ -40,8 +40,8 @@ type
   TFolder = class
   private
 
-    Registry: TRegistry;
-
+    function    ReadValue (const Name: String): String;
+    procedure   WriteValue (const Name, Value: String);
     function    GetReception: String;
     procedure   SetReception (aPath: String);
     function    DataText: String;
@@ -112,28 +112,63 @@ end;
 constructor TFolder.Create;
 begin
   inherited;
-  Registry := TRegistry.create (KEY_READ or KEY_WRITE);
-  Registry.RootKey := HKEY_CURRENT_USER;
-  Registry.OpenKey (RootRegKey + '\Folders', true);
 end;
 
 
 destructor  TFolder.Destroy;
 begin
-  Registry.CloseKey;
-  Registry.free;
   inherited;
+end;
+
+
+// The key is opened for every access and not kept open: the registry of the macOS
+// port is a file shared by all registry objects of the program, and a key held
+// open for long loses its place in it as soon as another object changes the file.
+function    TFolder.ReadValue (const Name: String): String;
+var
+  Registry: TRegistry;
+begin
+  Result := '';
+  Registry := TRegistry.Create (KEY_READ or KEY_WRITE);
+  try
+    Registry.RootKey := HKEY_CURRENT_USER;
+    if (Registry.OpenKey (RootRegKey + '\Folders', true)) then begin
+      try
+        if (Registry.ValueExists (Name)) then Result := Registry.ReadString (Name);
+      except
+        Result := '';
+      end;
+      Registry.CloseKey;
+    end;
+  finally
+    Registry.Free;
+  end;
+end;
+
+
+procedure   TFolder.WriteValue (const Name, Value: String);
+var
+  Registry: TRegistry;
+begin
+  Registry := TRegistry.Create (KEY_READ or KEY_WRITE);
+  try
+    Registry.RootKey := HKEY_CURRENT_USER;
+    if (Registry.OpenKey (RootRegKey + '\Folders', true)) then begin
+      try
+        Registry.WriteString (Name, Value);
+      finally
+        Registry.CloseKey;
+      end;
+    end;
+  finally
+    Registry.Free;
+  end;
 end;
 
 
 function    TFolder.GetReception: String;
 begin
-  assert (assigned (Registry));
-  try
-    result := Registry.ReadString ('Receive');
-  except
-    result := '';
-  end;
+  result := ReadValue ('Receive');
   if (result = '') then result := DataText;
   result := IncludeTrailingPathDelimiter (result);
 end;
@@ -141,18 +176,13 @@ end;
 
 procedure   TFolder.SetRemote (aPath: String);
 begin
-  Registry.WriteString ('Remote', aPath);
+  WriteValue ('Remote', aPath);
 end;
 
 
 function    TFolder.GetRemote: String;
 begin
-  assert (assigned (Registry));
-  try
-    result := Registry.ReadString ('Remote');
-  except
-    result := '';
-  end;
+  result := ReadValue ('Remote');
   if (result = '') then result := DataText + 'Paxon';
   result := IncludeTrailingPathDelimiter (result);
 end;
@@ -160,7 +190,7 @@ end;
 
 procedure   TFolder.SetReception (aPath: String);
 begin
-  Registry.WriteString ('Receive', aPath);
+  WriteValue ('Receive', aPath);
 end;
 
 
