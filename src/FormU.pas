@@ -62,6 +62,8 @@ var
 begin
   if (IsRoot) then begin
     C.SetBounds (C.Left, C.Top, MulDiv (C.Width, MacScale, 100), MulDiv (C.Height, MacScale, 100));
+  end else if (C is TTabSheet) then begin
+    // placed by its page control
   end else begin
     P := Point (0, 0);
     C.SetBounds (MulDiv (C.Left, MacScale, 100) + P.X, MulDiv (C.Top, MacScale, 100) + P.Y, MulDiv (C.Width, MacScale, 100),
@@ -78,6 +80,7 @@ begin
       end;
     end;
   end;
+  if (C is TPageControl) then TPageControl (C).Relayout;
   if (C is TWinControl) then begin
     W := TWinControl (C);
     for I := 0 to W.ControlCount - 1 do ScaleControl (W.Controls[I], false);
@@ -149,10 +152,11 @@ begin
         Constraints.MinWidth := Width;
         Constraints.MinHeight := Height;
       end;
-      for I := 0 to High (List) do List[I].Control.Anchors := List[I].Anchors;
     finally
       EnableAlign;
     end;
+    // only now every parent has its final size
+    for I := 0 to High (List) do List[I].Control.Anchors := List[I].Anchors;
     DebOut (self, 'Scale', Format ('client %dx%d size %dx%d', [ClientWidth, ClientHeight, Width, Height]));
     for I := 0 to ControlCount - 1 do with Controls[I] do
       DebOut (self, 'Scale', Format ('  %s %d,%d %dx%d', [Name, Left, Top, Width, Height]));

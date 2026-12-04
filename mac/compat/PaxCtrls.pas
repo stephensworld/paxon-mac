@@ -101,6 +101,7 @@ type
     procedure   DoExit; override;
     procedure   Notification (aComponent: TComponent; Operation: TOperation); override;
   public
+    procedure   Relayout;
     constructor Create (aOwner: TComponent); override;
     procedure   SheetsChanged;
     // user action: asks OnChanging, then switches and calls OnChange
@@ -315,6 +316,12 @@ begin
   end;
   LayoutTabs;
   Invalidate;
+end;
+
+
+procedure   TPageControl.Relayout;
+begin
+  ShowActive;
 end;
 
 
