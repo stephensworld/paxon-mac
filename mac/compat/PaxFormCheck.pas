@@ -27,7 +27,7 @@ procedure   InstallSnapshot;
 implementation
 
 uses
-  ExtCtrls, Graphics, Controls, PaxCtrls;
+  ExtCtrls, Graphics, Controls, Menus, LCLProc, PaxCtrls;
 
 type
   TSnapshot = class
@@ -67,6 +67,19 @@ begin
 end;
 
 
+// PAXON_MENU=1: lists the native menu of the main form
+procedure   DumpMenu (M: TMenuItem; const Indent: String);
+var
+  I: Integer;
+begin
+  for I := 0 to M.Count - 1 do begin
+    WriteLn (StdErr, 'MENU ', Indent, M.Items[I].Caption, ' [', ShortCutToText (M.Items[I].ShortCut), ']',
+             BoolToStr (M.Items[I].Enabled, '', ' (aus)'), BoolToStr (M.Items[I].Visible, '', ' (unsichtbar)'));
+    DumpMenu (M.Items[I], Indent + '    ');
+  end;
+end;
+
+
 procedure   TSnapshot.Tick (Sender: TObject);
 var
   I: Integer;
@@ -76,6 +89,9 @@ var
 begin
   Inc (Ticks);
   if (Ticks = 1) and (GetEnvironmentVariable ('PAXON_ACTION') <> '') then Application.QueueAsyncCall (RunAction, 0);
+  if (Ticks = 2) and (GetEnvironmentVariable ('PAXON_MENU') <> '') then begin
+    if (Application.MainForm.Menu = nil) then WriteLn (StdErr, 'MENU none') else DumpMenu (Application.MainForm.Menu.Items, '');
+  end;
   if (Ticks = 3) and (GetEnvironmentVariable ('PAXON_TAB') <> '') then begin
     for I := 0 to Screen.FormCount - 1 do begin
       F := Screen.Forms[I];
