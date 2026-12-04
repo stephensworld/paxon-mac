@@ -12,13 +12,14 @@
 
 unit FlexnetDeviceSettingsU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Forms,
-  Dialogs, ComCtrls, StdCtrls, ExtCtrls, Controls, FormU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Forms, Dialogs, ComCtrls, StdCtrls, ExtCtrls, Controls, FormU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -44,7 +45,7 @@ type
 implementation
 
 
-{$R *.DFM}
+{$R *.dfm}
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

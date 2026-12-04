@@ -19,3 +19,4 @@ __recovery/
 # Local folders that are not part of the project
 \# *
 /Tools/Language/
+mac/build/

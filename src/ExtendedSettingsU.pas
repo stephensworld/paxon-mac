@@ -12,13 +12,14 @@
 
 unit ExtendedSettingsU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, ComCtrls, SettingsU, ExtCtrls, MLCBRB;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ComCtrls, SettingsU, ExtCtrls, MLCBRB;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -59,7 +60,7 @@ uses
   CallsignSettingsU, MyCallsU, MyCallU, ConfigU, GlobalU, MainU;
 
 
-{$R *.DFM}
+{$R *.dfm}
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

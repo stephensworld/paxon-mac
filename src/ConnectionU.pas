@@ -12,14 +12,14 @@
 
 unit ConnectionU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, Messages, SyncObjs, Forms,
-  RemoteCommandsU, InterfacesU, QueueU, DeviceU, SendFileU,
-  ConnectionAbstractU, PublisherU, GlobalU, TextsConstsU, StatusU;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, LMessages, Messages, SyncObjs, Forms, RemoteCommandsU, InterfacesU, QueueU, DeviceU, SendFileU, ConnectionAbstractU, PublisherU, GlobalU, TextsConstsU, StatusU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -259,9 +259,7 @@ implementation
 
 
 uses
-  DebOutU, Registry, MainU, FolderU, ChannelsU, StationDatabaseU,
-  ConnectionStandardU, SendFileQueueU, ConfigU, SoundsU, SoundsConstsU,
-  TextsU, UnhandledExceptionU, ConnectionsListU, SynchronizeU;
+  DebOutU, Registry, MainU, FolderU, ChannelsU, StationDatabaseU, ConnectionStandardU, SendFileQueueU, ConfigU, SoundsU, SoundsConstsU, TextsU, UnhandledExceptionU, ConnectionsListU, SynchronizeU;
 
 
 // Waits up to TimeValue ms for thread aThread to end; true if it has ended.

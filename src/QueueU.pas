@@ -12,6 +12,8 @@
 
 unit QueueU;
 
+{$mode delphi}{$H+}
+
 
 interface
 

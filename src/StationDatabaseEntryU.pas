@@ -12,13 +12,14 @@
 
 unit StationDatabaseEntryU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, SysUtils, Classes, InterfacesU, GlobalU, SyncObjs, ActiveX, Forms,
-  SoundsConstsU, TextsConstsU;
+  PaxStorage, LCLIntf, LCLType, PaxWin, SysUtils, Classes, InterfacesU, GlobalU, SyncObjs, Forms, SoundsConstsU, TextsConstsU;
 
 
 // Stream names:

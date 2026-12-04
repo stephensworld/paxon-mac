@@ -12,14 +12,14 @@
 
 unit SoundsFormU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, Buttons, MMSystem, SoundsConstsU,
-  ExtCtrls, PanelUlfU, FormU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, Buttons, SoundsConstsU, ExtCtrls, PanelUlfU, FormU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -94,7 +94,7 @@ type
 implementation
 
 
-{$R *.DFM}
+{$R *.dfm}
 
 uses
   DebOutU, SoundsU, MainU, IniFiles, GlobalU;
@@ -103,7 +103,7 @@ uses
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-resourcestring
+const
   SLoadSaveDialogFilter = 'Paxon Soundschema (*.pxs)|*.pxs';
 
 
@@ -445,7 +445,7 @@ end;
 
 
 procedure   TSoundsForm.SoundWaveBrowseButtonClick (Sender: TObject);
-resourcestring
+const
   SOpenDialogFilter = 'Klang-Dateien (*.wav)|*.wav|Alle Dateien (*)|*.*';
   SOpenDialogTitle = 'Klang auswählen...';
 var
@@ -485,7 +485,7 @@ end;
 
 
 procedure   TSoundsForm.SchemeLoadButtonClick (Sender: TObject);
-resourcestring
+const
   SLoadDialogTitle = 'Schema laden';
 
 const
@@ -620,7 +620,7 @@ end;
 
 
 procedure   TSoundsForm.SchemeSaveButtonClick (Sender: TObject);
-resourcestring
+const
   SSaveDialogTitle = 'Schema speichern';
 
 const

@@ -12,14 +12,14 @@
 
 unit MyCallsU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, Messages, Controls, Dialogs,
-  Forms, StdCtrls, ExtCtrls, ComCtrls, SyncObjs,
-  InterfacesU, PublisherU, MyCallU;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, LMessages, Messages, Controls, Dialogs, Forms, StdCtrls, ExtCtrls, ComCtrls, SyncObjs, InterfacesU, PublisherU, MyCallU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -70,7 +70,7 @@ var
   MyCalls: TMyCallsInt;
 
 
-resourcestring
+const
 
   SIncomingConnectDefault = 'Standard-Einstellung';
   SIncomingConnectAccept  = 'annehmen';
@@ -85,8 +85,7 @@ implementation
 
 
 uses
-  Registry,
-  DebOutU, GlobalU;
+  Registry, DebOutU, GlobalU;
 
 
 const

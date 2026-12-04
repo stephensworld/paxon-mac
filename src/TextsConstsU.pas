@@ -12,6 +12,8 @@
 
 unit TextsConstsU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
@@ -36,7 +38,7 @@ type
               te_0);
 
 
-resourcestring
+const
   ten_greeting      = 'Begrüßung';
   ten_end             = 'Abschied (//Q)';
   ten_info             = 'Info über die Station (//I)';

@@ -12,14 +12,14 @@
 
 unit SoundSettingsU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, SettingsU, ExtCtrls, ComCtrls, SoundsFormU, Buttons,
-  PanelUlfU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, SettingsU, ExtCtrls, ComCtrls, SoundsFormU, Buttons, PanelUlfU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -61,7 +61,7 @@ type
 
 implementation
 
-{$R *.DFM}
+{$R *.dfm}
 
 uses
   MainU, GlobalU, SoundsU, Registry, DebOutU;

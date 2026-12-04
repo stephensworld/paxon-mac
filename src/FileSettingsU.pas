@@ -12,14 +12,14 @@
 
 unit FileSettingsU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, FileCtrl,
-  SettingsU, ExtCtrls, PanelUlfU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, FileCtrl, SettingsU, ExtCtrls, PanelUlfU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -58,7 +58,7 @@ uses
   FolderU;
 
 
-{$R *.DFM}
+{$R *.dfm}
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -74,7 +74,7 @@ end;
 
 
 procedure TFileSettings.BrowseFolderBtnClick(Sender: TObject);
-resourcestring
+const
   SFolderForDownloadedFiles = 'Ordner für empfangene Dateien:';
   SFolderForRemoteFiles = 'Ordner für per Fernsteuerung lesbare Dateien:';
 

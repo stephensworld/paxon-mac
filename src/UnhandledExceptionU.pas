@@ -12,13 +12,14 @@
 
 unit UnhandledExceptionU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Dialogs, Forms,
-  StdCtrls, ExtCtrls, Buttons, FormU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Dialogs, Forms, StdCtrls, ExtCtrls, Buttons, FormU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -58,7 +59,7 @@ uses
   ClipBrd, DebOutU;
 
 
-{$R *.DFM}
+{$R *.dfm}
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -114,13 +115,13 @@ end;
 constructor TExceptionNotifier.Create;
 begin
   inherited;
-  FWindow := Classes.AllocateHWnd (WndProc);
+  FWindow := AllocateHWnd (WndProc);
 end;
 
 
 destructor  TExceptionNotifier.Destroy;
 begin
-  Classes.DeallocateHWnd (FWindow);
+  DeallocateHWnd (FWindow);
   inherited;
 end;
 
@@ -131,7 +132,7 @@ var
 begin
   New (P);
   P^ := aText;
-  if (not PostMessage (FWindow, wm_showexception, 0, LongInt (P))) then begin
+  if (not PostMessage (FWindow, wm_showexception, 0, LPARAM (P))) then begin
     Dispose (P);
   end;
 end;

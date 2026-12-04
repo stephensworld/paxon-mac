@@ -12,16 +12,14 @@
 
 unit SendFileDlgU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Forms,
-  Graphics, Controls, StdCtrls, ExtCtrls, ComCtrls, CommCtrl, Dialogs, Buttons,
-  Menus, FormU,
-  GlobalU, InterfacesU, PGPClassU, PageControlUlf, MemoUlfU,
-  PublisherU, SendFileTemplatesU, RicheditPaxonU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Forms, Graphics, Controls, StdCtrls, ExtCtrls, ComCtrls, Dialogs, Buttons, Menus, FormU, GlobalU, InterfacesU, PGPClassU, PageControlUlf, MemoUlfU, PublisherU, SendFileTemplatesU, RicheditPaxonU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -229,17 +227,15 @@ implementation
 
 
 uses
-  DebOutU, JPEG, SendFileU, MessageBoxU, SendFilePreprocessorU, ConfigU,
-  MainU, SendFilePartsSelectionDlgU, SendFileTemplatesDlgU, FolderU, SynchronizeU,
-  Registry;
+  DebOutU, SendFileU, MessageBoxU, SendFilePreprocessorU, ConfigU, MainU, SendFilePartsSelectionDlgU, SendFileTemplatesDlgU, FolderU, SynchronizeU, Registry;
 
 
-{$R *.DFM}
+{$R *.dfm}
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-ResourceString
+const
   SSendTitle = 'Senden - %s';
   SNeedPGP = 'Um Nachrichten signieren zu können, benötigen Sie PGP 6.5.8 (Freeware).';
 
@@ -339,7 +335,7 @@ end;
 
 
 procedure   TSendFileDlg.FormCloseQuery (Sender: TObject; var CanClose: Boolean);
-resourcestring
+const
   SReallyCancelTextInput = 'Texteingabe wirklich abbrechen?';
 begin
   if (AskClose) then begin
@@ -994,7 +990,7 @@ end;
 
 
 procedure   TSendFileDlg.ProtocolRadiobuttonClick(Sender: TObject);
-resourcestring
+const
   SDescText = 'Senden Sie Text (*.txt) und 7Plus-Dateien (*.7pl, *.p01, ...) mit diesem Protokoll.';
   SDescAutoBin = 'Benutzen Sie das AutoBin-Protokoll, um Bild-, Programm- und andere binäre Dateien zu übertragen. Wenn Ihre Gegenstation jedoch das neuere Didadit-Protokoll unterstützt, verwenden Sie dieses.';
   SDescDidadit = 'Benutzen Sie Didadit, um Bild-, Programm- und andere binäre Dateien zu übertragen.';
@@ -1048,7 +1044,7 @@ end;
 
 
 procedure   TSendFileDlg.ButtonAddClick (Sender: TObject);
-resourcestring
+const
   SOpenDialogFilter = 'Alle Dateien (*)|*.*';
   SOpenDialogTitle = 'Datei(en) hinzufügen...';
 var
@@ -1156,7 +1152,7 @@ end;
 
 
 procedure   TSendFileDlg.ButtonDoneClick (Sender: TObject);
-resourcestring
+const
   SInvalidPassword = 'Falsches Passwort.';
   SInvalidPasswordTitle = 'PGP';
   SFileOpenError = 'Datei konnte nicht geöffnet werden. Noch einmal versuchen?';
@@ -1391,7 +1387,7 @@ end;
 
 
 procedure   TSendFileDlg.ChannelChanged;
-resourcestring
+const
   SNotConnected = 'nicht verbunden';
 var
   V: IConnection;
@@ -1544,7 +1540,7 @@ function    TSendFileDlg.PartsAsString (const Parts: array of Boolean; Hex: Bool
     end;
   end;
 
-resourcestring
+const
   SOnlyPart = 'nur Teil %s.';
   SOnlyParts = 'nur Teile %s.';
   SNoParts = 'keine Teile ausgewählt';
@@ -1625,7 +1621,7 @@ end;
 
 
 procedure   TSendFileDlg.TemplatesPopup (Sender: TObject);
-resourcestring
+const
   SEditTemplates = 'Vorlagen bearbeiten...';
   SStandardTextBeforeTemplate0 = 's rubrik@dl #10 Titel'#13#10;
   SStandardTextBeforeTemplate1 = 's rubrik@dl #10 %n (%p/%q)'#13#10;

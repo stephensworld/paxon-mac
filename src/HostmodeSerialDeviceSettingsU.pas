@@ -12,14 +12,14 @@
 
 unit HostmodeSerialDeviceSettingsU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls,
-  Forms, Dialogs, FormU,
-  StdCtrls, ComCtrls, ExtCtrls, Buttons;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, FormU, StdCtrls, ComCtrls, ExtCtrls, Buttons;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -48,7 +48,7 @@ type
 
 implementation
 
-{$R *.DFM}
+{$R *.dfm}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

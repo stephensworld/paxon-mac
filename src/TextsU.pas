@@ -12,13 +12,14 @@
 
 unit TextsU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Classes, SysUtils, Messages, SyncObjs,
-  InterfacesU, TextsConstsU;
+  LCLIntf, LCLType, PaxWin, Classes, SysUtils, LMessages, Messages, SyncObjs, InterfacesU, TextsConstsU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -154,7 +155,7 @@ end;
 
 
 procedure   TTexts.LoadGlobal (TextKind: TTextKind; var Text: String);
-resourcestring
+const
   SDefaultConnectText = #13'Hallo %n...'#13;
   SDefaultQuitText = '<Paxon>: Tschüss...'#13;
 

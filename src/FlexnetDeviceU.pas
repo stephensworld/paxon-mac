@@ -12,14 +12,14 @@
 
 unit FlexnetDeviceU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, Controls,
-  GlobalU, InterfacesU, DeviceU, FlexnetDeviceSettingsU, ChannelU,
-  ChannelsU, QueueU, SyncObjs;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, Controls, GlobalU, InterfacesU, DeviceU, FlexnetDeviceSettingsU, ChannelU, ChannelsU, QueueU, SyncObjs;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -79,8 +79,7 @@ implementation
 
 
 uses
-  DebOutU, MainU, FlexnetApiU, RadioChannelU, ConnectionU, Registry, Forms,
-  ConfigU, SsidIteratorU, MyCallsU, MyCallU, UnhandledExceptionU, ConnectionsListU;
+  DebOutU, MainU, FlexnetApiU, RadioChannelU, ConnectionU, Registry, Forms, ConfigU, SsidIteratorU, MyCallsU, MyCallU, UnhandledExceptionU, ConnectionsListU;
 
 
 type

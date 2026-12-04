@@ -12,13 +12,14 @@
 
 unit FormU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms, Dialogs;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

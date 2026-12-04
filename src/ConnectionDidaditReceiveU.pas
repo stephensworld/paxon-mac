@@ -12,14 +12,14 @@
 
 unit ConnectionDidaditReceiveU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, Messages,
-  GlobalU, InterfacesU, FileStreamUlfU, SendFileU, MD5U, ConnectionAbstractU,
-  ConnectionDidaditU, ConnectionDidaditReceiveBlockListU;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, LMessages, Messages, GlobalU, InterfacesU, FileStreamUlfU, SendFileU, MD5U, ConnectionAbstractU, ConnectionDidaditU, ConnectionDidaditReceiveBlockListU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -281,7 +281,7 @@ const
     end;
   end;
 
-resourcestring
+const
   SInvalidHeader = 'Ungültiger Header.';
   SCannotOpenFile = 'Datei kann nicht geöffnet werden.';
 
@@ -648,7 +648,7 @@ procedure   TConnectionDidaditReceive.Terminated (Why: TWhyTerminated);
 const
   MethodName = 'Terminated';
 
-resourcestring
+const
   SDidaditReceiveOk    = 'Didadit-Empfang ok.';
   SDidaditReceiveAbort = 'Didadit-Empfang abgebrochen.';
 

@@ -12,13 +12,14 @@
 
 unit ConsoleU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, Classes, Controls, Forms, Graphics, SysUtils,
-  ClipBrd, DragTextU, extctrls, ImgList, AppEvnts;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, Classes, Controls, Forms, Graphics, SysUtils, ClipBrd, DragTextU, extctrls, ImgList;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

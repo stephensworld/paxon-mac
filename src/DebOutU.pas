@@ -12,13 +12,14 @@
 
 unit DebOutU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Classes, SysUtils, Messages, SyncObjs,
-  Forms;
+  LCLIntf, LCLType, PaxWin, Classes, SysUtils, LMessages, Messages, SyncObjs, Forms;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

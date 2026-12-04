@@ -12,14 +12,14 @@
 
 unit InfoU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  SysUtils, Windows, Messages, Classes, Graphics, Controls, StdCtrls, ExtCtrls,
-  GlobalU, InterfacesU, ComCtrls, ToolWin,
-  Forms, FormU;
+  SysUtils, LCLIntf, LCLType, PaxWin, LMessages, Messages, Classes, Graphics, Controls, StdCtrls, ExtCtrls, GlobalU, InterfacesU, ComCtrls, ToolWin, Forms, FormU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -54,11 +54,8 @@ type
 implementation
 
 
-uses
-  JPEG;
 
-
-{$R *.DFM}
+{$R *.dfm}
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

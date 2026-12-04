@@ -12,13 +12,14 @@
 
 unit ConnectionDidaditU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, Messages, GlobalU, MD5U,
-  InterfacesU, SendFileU, ConnectionAbstractU;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, LMessages, Messages, GlobalU, MD5U, InterfacesU, SendFileU, ConnectionAbstractU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

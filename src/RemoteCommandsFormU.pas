@@ -12,13 +12,14 @@
 
 unit RemoteCommandsFormU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, ComCtrls, ListView4StateCheckU, ExtCtrls, PanelUlfU, FormU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ComCtrls, ListView4StateCheckU, ExtCtrls, PanelUlfU, FormU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -50,7 +51,7 @@ type
 
 implementation
 
-{$R *.DFM}
+{$R *.dfm}
 
 uses
   RemoteCommandsU;
@@ -76,7 +77,7 @@ var
 begin
   for I := 0 to CheckListView.Items.Count - 1 do begin
     LI := CheckListView.Items[I];
-    N := LI.StateIndex;
+    N := ItemState (LI);
     if (N >= 2) then begin
       RemoteCommandManager.DeleteCall (FCall, LI.Caption);
     end else begin
@@ -133,7 +134,7 @@ begin
 
         if (State) then N := 1 else N := 0;
         if (FCall = '') then begin
-          LI.StateIndex := N;
+          SetItemState (LI, N);
         end else begin
           LI.Data := Pointer(N);
           if (RemoteCommandManager.Load (FCall, SL[I], State)) then begin
@@ -141,7 +142,7 @@ begin
           end else begin
             if (State) then N := 3 else N := 2;
           end;
-          LI.StateIndex := N;
+          SetItemState (LI, N);
         end;
 
       end;

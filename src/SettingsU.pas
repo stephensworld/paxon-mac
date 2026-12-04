@@ -12,13 +12,14 @@
 
 unit SettingsU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, ComCtrls, ExtCtrls, Buttons, FormU, PanelUlfU, GlobalU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ComCtrls, ExtCtrls, Buttons, FormU, PanelUlfU, GlobalU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -84,14 +85,11 @@ var
 implementation
 
 
-{$R *.DFM}
+{$R *.dfm}
 
 
 uses
-  DebOutU, DevicesU, MainU, ChannelsU, FolderU, ConfigU,
-  GeneralSettingsU, DisplaySettingsU, DeviceSettingsU,
-  FileSettingsU, MonitorSettingsU, ExtendedSettingsU,
-  SoundSettingsU, TextSettingsU, RemoteCommandSettingsU;
+  DebOutU, DevicesU, MainU, ChannelsU, FolderU, ConfigU, GeneralSettingsU, DisplaySettingsU, DeviceSettingsU, FileSettingsU, MonitorSettingsU, ExtendedSettingsU, SoundSettingsU, TextSettingsU, RemoteCommandSettingsU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

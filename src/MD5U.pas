@@ -16,6 +16,8 @@
 
 unit MD5U;
 
+{$mode delphi}{$H+}
+
 
 interface
 

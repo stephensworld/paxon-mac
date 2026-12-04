@@ -12,13 +12,14 @@
 
 unit StationDatabasePasswordDlgU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, ComboBoxUlfU, InterfacesU, FormU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ComboBoxUlfU, InterfacesU, FormU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -78,7 +79,7 @@ type
 implementation
 
 
-{$R *.DFM}
+{$R *.dfm}
 
 
 uses
@@ -121,7 +122,7 @@ end;
 
 
 procedure   TStationDatabasePasswordDlg.SetAddNewEntry (const Value: Boolean);
-resourcestring
+const
   SAddPassword = 'Passwort hinzufügen...';
   SEditPassword = 'Passwort bearbeiten...';
 begin

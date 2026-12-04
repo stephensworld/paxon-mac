@@ -15,12 +15,14 @@
 
 unit PGPApiU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, SysUtils;
+  LCLIntf, LCLType, PaxWin, SysUtils;
 
 
 type
@@ -1493,7 +1495,7 @@ var
 
 
 function    PGPErrorMsg (Error: PGPError): String;
-resourcestring
+const
   SUnknownError = 'Unbekannter PGP-Fehler';
 var
   I: Integer;

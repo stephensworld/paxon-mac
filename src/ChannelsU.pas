@@ -12,14 +12,14 @@
 
 unit ChannelsU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls,
-  Forms, Dialogs, StdCtrls, ComCtrls, Buttons, ExtCtrls, Menus,
-  SyncObjs, ChannelU, ConsoleU, RichEditPaxonU, InterfacesU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ComCtrls, Buttons, ExtCtrls, Menus, SyncObjs, ChannelU, ConsoleU, RichEditPaxonU, InterfacesU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -108,8 +108,7 @@ implementation
 
 
 uses
-  DebOutU, MainU, GlobalU, ConfigU, SoundsU,
-  SoundsConstsU, UnhandledExceptionU;
+  DebOutU, MainU, GlobalU, ConfigU, SoundsU, SoundsConstsU, UnhandledExceptionU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

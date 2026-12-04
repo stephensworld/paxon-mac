@@ -12,299 +12,124 @@
 
 unit ColorButtonUlfU;
 
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
+{$mode delphi}{$H+}
 
 interface
 
+
 uses
-  Windows, Messages, Classes, Controls, Forms, Graphics, StdCtrls, ExtCtrls,
-  CommCtrl;
+  LCLIntf, LCLType, Classes, Controls, Forms, Graphics, StdCtrls, ExtCtrls;
 
 
 type
-
-
-  TButtonState = (bsUp, bsDisabled, bsDown, bsExclusive);
-
-  TColorButtonUlf = class (TButton)
+  // A button that shows a colour. macOS port: drawn by the control itself,
+  // native buttons cannot be owner-drawn.
+  TColorButtonUlf = class (TCustomControl)
   private
     FColor: TColor;
-    FCanvas: TCanvas;
-    IsFocused: Boolean;
-    FMouseInControl: Boolean;
-    procedure DrawItem (const DrawItemStruct: TDrawItemStruct);
-    procedure CNMeasureItem (var Message: TWMMeasureItem); message CN_MEASUREITEM;
-    procedure CNDrawItem (var Message: TWMDrawItem); message CN_DRAWITEM;
-    procedure CMEnabledChanged (var Message: TMessage); message CM_ENABLEDCHANGED;
-    procedure CMMouseEnter (var Message: TMessage); message CM_MOUSEENTER;
-    procedure CMMouseLeave (var Message: TMessage); message CM_MOUSELEAVE;
-    procedure SetColor (Value: TColor);
+    FDown: Boolean;
+    procedure   SetColor (Value: TColor);
   protected
-    procedure CreateHandle; override;
-    procedure CreateParams (var Params: TCreateParams); override;
-    procedure SetButtonStyle (ADefault: Boolean); override;
+    procedure   Paint; override;
+    procedure   MouseDown (Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+    procedure   MouseUp (Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+    procedure   KeyDown (var Key: Word; Shift: TShiftState); override;
+    procedure   DoEnter; override;
+    procedure   DoExit; override;
   public
     constructor Create (AOwner: TComponent); override;
-    destructor Destroy; override;
-    procedure Click; override;
   published
-    property Color: TColor read FColor write SetColor;
+    property    Color: TColor read FColor write SetColor;
+    property    Caption;
+    property    Enabled;
+    property    TabOrder;
+    property    TabStop default true;
+    property    Visible;
+    property    ShowHint;
+    property    ParentShowHint;
+    property    OnClick;
   end;
 
 
-procedure Register;
-
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
 implementation
-
-uses
-  Consts, Themes, SysUtils;
-
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-procedure Register;
-begin
-  RegisterComponents ('Paxon', [TColorButtonUlf]);
-end;
-
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 constructor TColorButtonUlf.Create (AOwner: TComponent);
 begin
   inherited Create (AOwner);
-  FCanvas := TCanvas.Create;
-  ControlStyle := ControlStyle + [csReflector] - [csDoubleClicks];
-  DoubleBuffered := True;
-  FColor := clWhite;
+  ControlStyle := ControlStyle + [csClickEvents];
+  TabStop := true;
   Width := 31;
   Height := 23;
+  FColor := clWhite;
 end;
 
 
-destructor  TColorButtonUlf.Destroy;
+procedure   TColorButtonUlf.SetColor (Value: TColor);
 begin
-  inherited Destroy;
-  FCanvas.Free;
-end;
-
-
-procedure   TColorButtonUlf.CreateHandle;
-begin
-  inherited CreateHandle;
-end;
-
-
-procedure   TColorButtonUlf.CreateParams (var Params: TCreateParams);
-begin
-  inherited CreateParams (Params);
-  with Params do Style := Style or BS_OWNERDRAW;
-end;
-
-
-procedure   TColorButtonUlf.SetButtonStyle (ADefault: Boolean);
-begin
-  if ADefault <> IsFocused then begin
-    IsFocused := ADefault;
-    Refresh;
+  if (FColor <> Value) then begin
+    FColor := Value;
+    Invalidate;
   end;
 end;
 
 
-procedure   TColorButtonUlf.Click;
-begin
-  inherited Click;
-end;
-
-
-procedure   TColorButtonUlf.CNMeasureItem (var Message: TWMMeasureItem);
-begin
-  with Message.MeasureItemStruct^ do begin
-    itemWidth := Width;
-    itemHeight := Height;
-  end;
-end;
-
-
-procedure   TColorButtonUlf.CNDrawItem (var Message: TWMDrawItem);
-begin
-  DrawItem (Message.DrawItemStruct^);
-end;
-
-
-procedure   TColorButtonUlf.DrawItem (const DrawItemStruct: TDrawItemStruct);
+procedure   TColorButtonUlf.Paint;
 var
-  IsDown, IsDefault: Boolean;
   R: TRect;
-  Flags: Longint;
-  Details: TThemedElementDetails;
-  Button: TThemedButton;
-  Offset: TPoint;
-  ColorRect: TRect;
-
 begin
-
-  FCanvas.Handle := DrawItemStruct.hDC;
-
   R := ClientRect;
-
-  with DrawItemStruct do begin
-    FCanvas.Handle := hDC;
-    FCanvas.Font := Self.Font;
-    IsDown := itemState and ODS_SELECTED <> 0;
-    IsDefault := itemState and ODS_FOCUS <> 0;
-  end;
-
-  if ThemeServices.ThemesEnabled then begin
-
-    if not Enabled then begin
-      Button := tbPushButtonDisabled
-    end else begin
-      if IsDown then begin
-        Button := tbPushButtonPressed
-      end else begin
-        if FMouseInControl then begin
-          Button := tbPushButtonHot
-        end else begin
-          if IsFocused or IsDefault then begin
-            Button := tbPushButtonDefaulted
-          end else begin
-            Button := tbPushButtonNormal;
-          end;
-        end;
-      end;
-    end;
-
-    Details := ThemeServices.GetElementDetails (Button);
-
-    ThemeServices.DrawParentBackground (Handle, DrawItemStruct.hDC, @Details, True); // Parent background.
-    ThemeServices.DrawElement (DrawItemStruct.hDC, Details, DrawItemStruct.rcItem); // Button shape.
-    R := ThemeServices.ContentRect (FCanvas.Handle, Details, DrawItemStruct.rcItem);
-
-    if Button = tbPushButtonPressed then begin
-      Offset := Point (1, 0)
-    end else begin
-      Offset := Point (0, 0);
-    end;
-
-    if IsFocused and IsDefault then begin
-      FCanvas.Pen.Color := clWindowFrame;
-      FCanvas.Brush.Color := clBtnFace;
-      DrawFocusRect (FCanvas.Handle, R);
-    end;
-
-    R := ClientRect;
-    ColorRect := Rect (R.Left + 6, R.Top + 6, R.Right - 6, R.Bottom - 6);
-
-  end else begin
-
-    R := ClientRect;
-
-    Flags := DFCS_BUTTONPUSH or DFCS_ADJUSTRECT;
-    if IsDown then Flags := Flags or DFCS_PUSHED;
-    if DrawItemStruct.itemState and ODS_DISABLED <> 0 then Flags := Flags or DFCS_INACTIVE;
-
-    (*
-    { DrawFrameControl doesn't allow for drawing a button as the default button, so it must be done here. }
-    if IsFocused or IsDefault then begin
-      FCanvas.Pen.Color := clWindowFrame;
-      FCanvas.Pen.Width := 1;
-      FCanvas.Brush.Style := bsClear;
-      FCanvas.Rectangle (R.Left, R.Top, R.Right, R.Bottom);
-      InflateRect (R, -1, -1);
-    end;
-    *)
-
-    { DrawFrameControl does not draw a pressed button correctly }
-    if IsDown then begin
-      FCanvas.Pen.Color := clBtnShadow;
-      FCanvas.Pen.Width := 1;
-      FCanvas.Brush.Color := clBtnFace;
-      FCanvas.Rectangle (R.Left, R.Top, R.Right, R.Bottom);
-      InflateRect (R, -1, -1);
-    end else begin
-      DrawFrameControl (DrawItemStruct.hDC, R, DFC_BUTTON, Flags);
-    end;
-
-    if IsFocused then begin
-      R := ClientRect;
-      InflateRect (R, -1, -1);
-    end;
-
-    FCanvas.Font := Self.Font;
-
-    if IsFocused and IsDefault then begin
-      R := ClientRect;
-      if IsDown then OffsetRect (R, 1, 1);
-      R := Rect (R.Left + 2, R.Top + 2, R.Right - 3, R.Bottom - 3);
-      FCanvas.Pen.Color := clWindowFrame;
-      FCanvas.Brush.Color := clBtnFace;
-      DrawFocusRect (FCanvas.Handle, R);
-    end;
-
-    R := ClientRect;
-    ColorRect := Rect (R.Left + 5, R.Top + 5, R.Right - 6, R.Bottom - 6);
-
-    if IsDown then OffsetRect (ColorRect, 1, 1);
-
-  end;
-
-  FCanvas.Pen.Color := cl3DDkShadow;
-  FCanvas.Rectangle (ColorRect.Left - 1, ColorRect.Top - 1, ColorRect.Right + 1, ColorRect.Bottom + 1);
-
-  FCanvas.Brush.Style := bsSolid;
-  FCanvas.Brush.Color := FColor;
-  FCanvas.FillRect (ColorRect);
-
-  FCanvas.Handle := 0;
-
+  Canvas.Brush.Style := bsSolid;
+  Canvas.Brush.Color := FColor;
+  if (Focused) then Canvas.Pen.Color := clHighlight else Canvas.Pen.Color := clGrayText;
+  if (FDown) or (Focused) then Canvas.Pen.Width := 2 else Canvas.Pen.Width := 1;
+  InflateRect (R, -2, -2);
+  Canvas.RoundRect (R.Left, R.Top, R.Right, R.Bottom, 6, 6);
+  Canvas.Pen.Width := 1;
 end;
 
 
-procedure   TColorButtonUlf.CMEnabledChanged (var Message: TMessage);
+procedure   TColorButtonUlf.MouseDown (Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  inherited;
+  if (Button = mbLeft) then begin
+    if (CanFocus) then SetFocus;
+    FDown := true;
+    Invalidate;
+  end;
+end;
+
+
+procedure   TColorButtonUlf.MouseUp (Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  FDown := false;
+  Invalidate;
+  inherited;
+end;
+
+
+procedure   TColorButtonUlf.KeyDown (var Key: Word; Shift: TShiftState);
+begin
+  inherited;
+  if (Key = VK_SPACE) or (Key = VK_RETURN) then begin
+    Key := 0;
+    Click;
+  end;
+end;
+
+
+procedure   TColorButtonUlf.DoEnter;
 begin
   inherited;
   Invalidate;
 end;
 
 
-procedure   TColorButtonUlf.CMMouseEnter (var Message: TMessage);
+procedure   TColorButtonUlf.DoExit;
 begin
   inherited;
-  if ThemeServices.ThemesEnabled and not FMouseInControl and not (csDesigning in ComponentState) then begin
-    FMouseInControl := True;
-    Repaint;
-  end;
+  Invalidate;
 end;
-
-
-procedure   TColorButtonUlf.CMMouseLeave (var Message: TMessage);
-begin
-  inherited;
-  if ThemeServices.ThemesEnabled and FMouseInControl then begin
-    FMouseInControl := False;
-    Repaint;
-  end;
-end;
-
-
-procedure   TColorButtonUlf.SetColor (Value: TColor);
-begin
-  FColor := Value;
-  Repaint;
-end;
-
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 end.
-

@@ -12,14 +12,14 @@
 
 unit CommandU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Forms,
-  Controls, StdCtrls, ComCtrls, ExtCtrls, Dialogs, ImgList,
-  GlobalU, InterfacesU, ConnectCommandU, FormU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Forms, Controls, StdCtrls, ComCtrls, ExtCtrls, Dialogs, ImgList, GlobalU, InterfacesU, ConnectCommandU, FormU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -48,7 +48,7 @@ implementation
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-{$R *.DFM}
+{$R *.dfm}
 
 
 uses

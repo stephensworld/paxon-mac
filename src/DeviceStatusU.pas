@@ -12,14 +12,14 @@
 
 unit DeviceStatusU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls,
-  Forms, PublisherU, DevicesU, DeviceU, FormU, ComCtrls,
-  Dialogs, GlobalU, InterfacesU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, PublisherU, DevicesU, DeviceU, FormU, ComCtrls, Dialogs, GlobalU, InterfacesU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -60,7 +60,7 @@ var
 
 implementation
 
-{$R *.DFM}
+{$R *.dfm}
 
 uses
   Registry, MainU;

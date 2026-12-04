@@ -12,14 +12,14 @@
 
 unit MonitorSettingsU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, ExtCtrls, ComCtrls,
-  SettingsU, PanelUlfU, ConsoleU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ExtCtrls, ComCtrls, SettingsU, PanelUlfU, ConsoleU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -60,7 +60,7 @@ type
 implementation
 
 
-{$R *.DFM}
+{$R *.dfm}
 
 
 uses

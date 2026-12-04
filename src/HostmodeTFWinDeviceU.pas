@@ -12,14 +12,14 @@
 
 unit HostmodeTFWinDeviceU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Classes, SysUtils, Messages,
-  Forms, Controls, SyncObjs, DebOutU, HostmodeTFWinDeviceSettingsU,
-  GlobalU, InterfacesU, DeviceU, HostmodeDeviceU;
+  LCLIntf, LCLType, PaxWin, Classes, SysUtils, LMessages, Messages, Forms, Controls, SyncObjs, DebOutU, HostmodeTFWinDeviceSettingsU, GlobalU, InterfacesU, DeviceU, HostmodeDeviceU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -163,7 +163,7 @@ function    THostmodeTFWinDevice.CommOpen: Boolean;
 const
   MethodName = 'CommOpen';
 
-resourcestring
+const
   SDLLNotFound = 'TFWIN32.DLL nicht gefunden';
   STFOpenFailed = 'TFOpen fehlgeschlagen';
 

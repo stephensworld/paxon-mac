@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <ProjectOptions>
+    <Version Value="12"/>
+    <General>
+      <Flags><MainUnitHasCreateFormStatements Value="False"/><MainUnitHasTitleStatement Value="False"/></Flags>
+      <MainUnit Value="0"/>
+      <Title Value="Paxon"/>
+      <UseAppBundle Value="True"/>
+    </General>
+    <RequiredPackages Count="1"><Item1><PackageName Value="LCL"/></Item1></RequiredPackages>
+    <Units Count="1"><Unit0><Filename Value="Paxon.lpr"/><IsPartOfProject Value="True"/></Unit0></Units>
+  </ProjectOptions>
+  <CompilerOptions>
+    <Version Value="11"/>
+    <Target><Filename Value="build/Paxon"/></Target>
+    <SearchPaths>
+      <IncludeFiles Value="../src;../src/VCL/paxon/src"/>
+      <OtherUnitFiles Value="compat;../src;../src/VCL/paxon/src"/>
+      <UnitOutputDirectory Value="build/lib"/>
+    </SearchPaths>
+    <Parsing><SyntaxOptions><SyntaxMode Value="Delphi"/></SyntaxOptions></Parsing>
+    <Linking><Debugging><DebugInfoType Value="dsDwarf2Set"/></Debugging></Linking>
+    <Other><CustomOptions Value="-k-ld_classic -dPAXON_MAC -vm5024,5023,4055,4056,4082,5057,5058,5091,5092,5093,5094,6058,3124,3123,4079,4080,4081"/></Other>
+  </CompilerOptions>
+</CONFIG>

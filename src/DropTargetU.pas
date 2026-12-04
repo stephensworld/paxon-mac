@@ -12,13 +12,14 @@
 
 unit DropTargetU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, SyncObjs, Controls, Forms, ToolbarU,
-  ShellApi, ActiveX, GlobalU, DebOutU, ComCtrls, InterfacesU, ConsoleU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, SyncObjs, Controls, Forms, ToolbarU, GlobalU, DebOutU, ComCtrls, InterfacesU, ConsoleU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -12,12 +12,14 @@
 
 unit StationDatabaseU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, SysUtils, Classes, InterfacesU, GlobalU, SyncObjs, ActiveX, Forms;
+  PaxStorage, LCLIntf, LCLType, PaxWin, SysUtils, Classes, InterfacesU, GlobalU, SyncObjs, Forms;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -85,7 +87,7 @@ const
              // STGM_DELETEONRELEASE not supported
 
 
-resourcestring
+const
   SErrorCannotSaveDatabase = 'Die Stationsdatenbank "%s" kann nicht geöffnet und nicht gesichert werden.';
   SDatabaseSaved = 'Die Stationsdatenbank "%s" kann nicht gelesen werden und ist vermutlich beschädigt.'#13#13 +
                    'Die Datei wurde unverändert als "%s" gesichert. Es wird eine neue, leere Stationsdatenbank angelegt.';
@@ -540,7 +542,7 @@ procedure   TStationDatabase.DoCheck (FileName: String);
 const
   MethodName = 'DoCheck';
 
-resourcestring
+const
   SErrorDiskFull = 'Auf der Festplatte ist nicht genügend freier Speicherplatz vorhanden';
   SErrorCannotCreateNewFile = 'Kann neue Datei nicht anlegen.';
   SCheckIncomplete = 'Die Stationsdatenbank konnte nicht vollständig geprüft werden.'#13#13 +

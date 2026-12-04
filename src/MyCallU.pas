@@ -12,14 +12,14 @@
 
 unit MyCallU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, Messages, Controls, Dialogs,
-  Forms, StdCtrls, ExtCtrls, ComCtrls, SyncObjs,
-  InterfacesU, PublisherU;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, LMessages, Messages, Controls, Dialogs, Forms, StdCtrls, ExtCtrls, ComCtrls, SyncObjs, InterfacesU, PublisherU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

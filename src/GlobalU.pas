@@ -12,12 +12,14 @@
 
 unit GlobalU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Classes, SysUtils, Messages, SyncObjs, Forms, ShellAPI, ActiveX;
+  LCLIntf, LCLType, PaxWin, Classes, SysUtils, LMessages, Messages, SyncObjs, Forms;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -33,11 +35,13 @@ const
 
   RemotePrompt: String = '<' + ApplicationName + '>: ';
 
-  crAppstarting = 1;
+  crAppstarting = -19;   // LCL crAppStart
+
+  PaxonVersion = '3.1.3012 (macOS)';
 
   PackLen = 256;
 
-  IncompleteFiles = 'Incomplete Files\';
+  IncompleteFiles = 'Incomplete Files/';
 
   faReadOnly  = $00000001;
   faHidden    = $00000002;
@@ -129,7 +133,6 @@ type
   end;
 
 
-function    WaitForMultipleObjects (const Objects: Array of Integer; Timeout: Cardinal): Integer;
 function    Recycle (FileName: String): Boolean;
 function    UniqueFilename (Filename: String): String;
 procedure   ProcessPaintMessages;
@@ -153,74 +156,23 @@ implementation
 
 
 uses
-  Registry, ComCtrls, DebOutU, MD5U, ShlObj;
+  Registry, ComCtrls, DebOutU, MD5U;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 procedure   InitVersion;
-var
-  B, P: PChar;
-  L: integer;
-  S: String;
-
 begin
-
-  Version := '?.?.?';
-
-  VersionIsPrivate := true;
-  GetMem (B, 4096);
-  try
-
-    if GetFileVersionInfo (PChar(Forms.Application.ExeName), 0, 4096, B) then begin
-
-      VerQueryValue (B, '\', Pointer(P), Cardinal(L));
-
-      with PVSFixedFileInfo(P)^ do begin
-        Version := Format ('%d.%d.%d', [dwFileVersionMS shr 16 and $FFFF, dwFileVersionMS and $FFFF, dwFileVersionLS and $FFFF]);
-        VersionIsPrivate := (dwFileFlags and VS_FF_PRIVATEBUILD) <> 0;
-      end;
-
-      if (VerQueryValue (B, '\StringFileInfo\040704E4\SpecialBuild', Pointer(P), Cardinal(L))) then begin
-        if (assigned (P)) and (L > 0) then begin
-          if (P[L-1] = #0) then dec (L);
-          SetString (S, P, L);
-          if (L > 0) then begin
-            SetLength (S, StrLen(PChar(S)));
-            if (not (S[1] in ['-', '/'])) then Version := Version + ' ';
-            Version := Version + S;
-          end;
-        end;
-      end;
-
-    end;
-
-  finally
-    FreeMem (B);
-  end;
-
-end;
-
-
-function    WaitForMultipleObjects (const Objects: Array of Integer; Timeout: Cardinal): Integer;
-begin
-  Result := Windows.WaitForMultipleObjects (High (Objects) - Low (Objects) + 1, PWOHandleArray(@Objects), false, Timeout);
+  Version := PaxonVersion;
+  VersionIsPrivate := false;
 end;
 
 
 function    Recycle (FileName: String): Boolean;
-var
-  FileOp: TSHFileOpStruct;
 begin
-  FillChar (FileOp, SizeOf (FileOp), 0 );
-  with FileOp do begin
-    wFunc  := FO_DELETE;
-    pFrom  := PChar(FileName + #0 + #0);
-    pTo    := nil;
-    fFlags := FOF_ALLOWUNDO or FOF_NOCONFIRMATION or FOF_SILENT;
-  end;
-  Result := (ShFileOperation (FileOp) = 0);
+  // macOS: move to the user's trash
+  Result := PaxWin.MoveToTrash (FileName);
 end;
 
 
@@ -247,16 +199,8 @@ end;
 
 
 procedure   ProcessPaintMessages;
-var
-  Msg: TMsg;
 begin
-  while PeekMessage (Msg, 0, wm_Paint, wm_Paint, pm_NoRemove) do begin
-    case Integer(GetMessage(Msg, 0, wm_Paint, wm_Paint)) of
-      -1: Exit;
-      0: begin PostQuitMessage(Msg.WParam); Exit; end;
-    end;
-    DispatchMessage(Msg);
-  end;
+  // Cocoa paints from its own run loop; nothing to pump here.
 end;
 
 
@@ -267,13 +211,8 @@ end;
 
 
 function    GetLastErrorText (F: DWord): String; overload;
-var
-  S: Array[0..250] of Char;
 begin
-  if FormatMessage (FORMAT_MESSAGE_FROM_SYSTEM or FORMAT_MESSAGE_MAX_WIDTH_MASK, nil, F, 0, S, 100, nil) = 0 then begin
-    StrPCopy (S, 'Nr. ' + IntToStr (F));
-  end;
-  result := String (S);
+  result := SysErrorMessage (F);
 end;
 
 
@@ -293,13 +232,9 @@ end;
 
 
 function    SetScrollLock (aValue: Boolean): boolean;
-var
-  A: TKeyBoardState;
 begin
-  GetKeyBoardState (A);
-  Result := A[vk_scroll] <> 0;
-  if (aValue) then A[vk_scroll] := 255 else A[vk_scroll] := 0;
-  SetKeyBoardState (A);
+  // No scroll lock key state on macOS.
+  Result := false;
 end;
 
 
@@ -330,76 +265,15 @@ end;
 
 
 procedure   InitApplicationDataPath;
-resourcestring
-  SApplicationDataPathError = 'Fehler beim Erstellen des Ordners Anwendungsdaten.';
-
 const
-  AppDataKey = '\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders';
-  AppDataValue = 'AppData';
-
-var
-  Registry: TRegistry;
-  I, L: Integer;
-  S: String;
-
+  SApplicationDataPathError = 'Fehler beim Erstellen des Ordners Anwendungsdaten.';
 begin
-
-  Registry := TRegistry.create (KEY_READ or KEY_WRITE);
-
-  try
-
-    ApplicationDataPath := '';
-    Registry.RootKey := HKEY_CURRENT_USER;
-
-    if (Registry.OpenKey (AppDataKey, true)) then begin
-
-      try
-        try
-
-          try
-            ApplicationDataPath := Registry.ReadString (AppDataValue);
-          except
-            ApplicationDataPath := '';
-          end;
-
-          if (ApplicationDataPath = '') then begin
-            SetLength (ApplicationDataPath, 256);
-            SetLength (ApplicationDataPath, GetWindowsDirectory (PChar(ApplicationDataPath), 255));
-            I := GetSystemDefaultLangID;
-            if ((I and $FF) = $07) then begin
-              S := 'Anwendungsdaten';
-            end else begin
-              S := 'Application Data';
-            end;
-            ApplicationDataPath := IncludeTrailingPathDelimiter (ApplicationDataPath) + S;
-            Registry.WriteString (AppDataValue, ApplicationDataPath);
-            ApplicationDataPath := Registry.ReadString (AppDataValue);
-          end;
-
-          L := Length (ApplicationDataPath);
-          if (L > 0) then begin
-            if ApplicationDataPath[L] <> '\' then ApplicationDataPath := ApplicationDataPath + '\';
-            ApplicationDataPath := ApplicationDataPath + 'Ulf Haueisen\' + ApplicationName + '\';
-          end;
-
-        except
-        end;
-
-      finally
-        Registry.CloseKey;
-      end;
-
-      if (not (ForceDirectories (ApplicationDataPath))) then begin
-        MessageBox (GetDesktopWindow, PChar(SApplicationDataPathError), ApplicationName, MB_OK or MB_ICONSTOP);
-        Halt (4);
-      end;
-
-    end;
-
-  finally
-    Registry.free;
+  // ~/Library/Application Support/Paxon/
+  ApplicationDataPath := IncludeTrailingPathDelimiter (GetUserDir) + 'Library/Application Support/' + ApplicationName + '/';
+  if (not (ForceDirectories (ApplicationDataPath))) then begin
+    WriteLn (StdErr, SApplicationDataPathError);
+    Halt (4);
   end;
-
 end;
 
 
@@ -423,7 +297,7 @@ begin
       end else begin
         S := NewFileName;
       end;
-      B := MoveFile (PChar(ExistingFileName), PChar(S));
+      B := PaxWin.MoveFileNoReplace (ExistingFileName, S);
       if (B) then begin
         NewFileName := S;
         DebOut (DebPrefix + 'Ziel (endgültig): ' + NewFileName);
@@ -496,7 +370,6 @@ const
 
 var
   Path, S: String;
-  H: THandle;
 
 begin
 
@@ -511,9 +384,7 @@ begin
 
   DebOut (DebPrefix + S);
 
-  H := CreateFile (PChar(S), GENERIC_READ or GENERIC_WRITE, 0, nil, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, 0);
-  if (H <> INVALID_HANDLE_VALUE) then begin
-    CloseHandle (H);
+  if (PaxWin.CreateNewFile (S)) then begin
     result := S;
   end;
 
@@ -529,7 +400,6 @@ const
 var
   GUID: TGUID;
   Path, S: String;
-  H: THandle;
   N: Integer;
 
 begin
@@ -543,14 +413,12 @@ begin
 
   for N := 1 to 10 do begin
 
-    CoCreateGuid (GUID);
+    CreateGUID (GUID);
     S := Path + GetMD5 (@GUID, sizeof (GUID)) + '.pxf';
 
     DebOut (DebPrefix + S);
 
-    H := CreateFile (PChar(S), GENERIC_READ or GENERIC_WRITE, 0, nil, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, 0);
-    if (H <> INVALID_HANDLE_VALUE) then begin
-      CloseHandle (H);
+    if (PaxWin.CreateNewFile (S)) then begin
       result := S;
       break;
     end;
@@ -563,17 +431,8 @@ end;
 
 
 procedure   InitHighColor;
-var
-  DC: HDC;
-  I: Integer;
 begin
-  DC := GetDC (0);
-  try
-    I := GetDeviceCaps (DC, BITSPIXEL);
-  finally
-    ReleaseDC (0, DC);
-  end;
-  HighColor := (I >= 16);
+  HighColor := true;
 end;
 
 
@@ -602,15 +461,12 @@ end;
 
 initialization
 
-  SetErrorMode (SEM_FAILCRITICALERRORS or SEM_NOOPENFILEERRORBOX);
-  Set8087CW ($133F);
-  DecimalSeparator := '.';
+  DefaultFormatSettings.DecimalSeparator := '.';
   QuitEvent := TSimpleEvent.create;
   InitVersion;
   InitApplicationDataPath;
   InitHighColor;
-  DesktopWindow := GetDesktopWindow;
-  Screen.Cursors[crAppstarting] := LoadCursor (0, IDC_APPSTARTING);
+  DesktopWindow := 0;
 
 finalization
 

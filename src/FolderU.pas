@@ -12,14 +12,14 @@
 
 unit FolderU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, Messages,
-  Forms, Registry, StrUtils,
-  InterfacesU, GlobalU, DebOutU;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, LMessages, Messages, Forms, Registry, StrUtils, InterfacesU, GlobalU, DebOutU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

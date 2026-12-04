@@ -12,14 +12,14 @@
 
 unit BinSplitPartU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, SysUtils, Classes,
-  SyncObjs, Buttons, ActiveX,
-  GlobalU, InterfacesU, PublisherU, FileStreamUlfU;
+  LCLIntf, LCLType, PaxWin, SysUtils, Classes, SyncObjs, Buttons, GlobalU, InterfacesU, PublisherU, FileStreamUlfU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

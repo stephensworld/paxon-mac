@@ -12,14 +12,14 @@
 
 unit RadioChannelU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, Messages,
-  Forms,
-  InterfacesU, DeviceU, DevicesU;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, LMessages, Messages, Forms, InterfacesU, DeviceU, DevicesU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

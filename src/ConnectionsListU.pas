@@ -12,13 +12,14 @@
 
 unit ConnectionsListU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, Messages, SyncObjs, Registry,
-  GlobalU, InterfacesU;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, LMessages, Messages, SyncObjs, Registry, GlobalU, InterfacesU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

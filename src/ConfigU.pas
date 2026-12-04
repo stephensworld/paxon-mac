@@ -12,13 +12,14 @@
 
 unit ConfigU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, Messages, SyncObjs, Registry,
-  Forms, Graphics, InterfacesU, GlobalU;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, LMessages, Messages, SyncObjs, Registry, Forms, Graphics, InterfacesU, GlobalU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

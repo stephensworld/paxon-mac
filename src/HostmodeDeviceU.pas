@@ -12,15 +12,14 @@
 
 unit HostmodeDeviceU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Classes, SysUtils, Messages,
-  Forms, Controls, SyncObjs,
-  GlobalU, InterfacesU, DeviceU, ChannelU,
-  PublisherU, ConnectionU, QueueU, MyCallsU, MyCallU;
+  LCLIntf, LCLType, PaxWin, Classes, SysUtils, LMessages, Messages, Forms, Controls, SyncObjs, GlobalU, InterfacesU, DeviceU, ChannelU, PublisherU, ConnectionU, QueueU, MyCallsU, MyCallU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -167,7 +166,7 @@ const
   msg_pactorchangeover = WM_USER + $4047;
 
 
-resourcestring
+const
   SAllPortsBusy = 'Alle Kanäle sind belegt.';
   SIsInHostmodeSendInit = 'Ist im Hostmode... Sende Init.';
   SOpeningPort = 'Öffnen der Schnittstelle';
@@ -184,9 +183,7 @@ implementation
 
 
 uses
-  DebOutU, Registry, MainU, ChannelsU, RadioChannelU, ConfigU,
-  SsidIteratorU, UnhandledExceptionU, StrUtils, ConnectionsListU,
-  HostmodeTFWinDeviceU;
+  DebOutU, Registry, MainU, ChannelsU, RadioChannelU, ConfigU, SsidIteratorU, UnhandledExceptionU, StrUtils, ConnectionsListU, HostmodeTFWinDeviceU;
 
 
 // Compares a connection path as entered (RealPath) with the TNC's answer to 'C':
@@ -2644,7 +2641,7 @@ function    THostmodeDevice.Resync: Boolean;
 const
   MethodName = 'Resync';
 
-resourcestring
+const
   SStatusPrefix = 'Resynchronisierung: ';
   SStart = 'Start';
   SReceiving = 'Empfange';
@@ -3529,7 +3526,7 @@ end;
 
 
 procedure   THostmodeDevice.SetStatusReady;
-resourcestring
+const
   SErrorCount = '%d Fehler';
 var
   I: Integer;

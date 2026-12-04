@@ -12,14 +12,14 @@
 
 unit GeneralSettingsU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  GlobalU, InterfacesU, StdCtrls, ComCtrls, ExtCtrls,
-  SettingsU, Mask;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GlobalU, InterfacesU, StdCtrls, ComCtrls, ExtCtrls, SettingsU, Mask;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -70,7 +70,7 @@ uses
   CallsignSettingsU, MyCallsU, MyCallU, ConfigU, ChannelsU, DebOutU, MainU, MessageboxU;
 
 
-{$R *.DFM}
+{$R *.dfm}
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -145,7 +145,7 @@ end;
 
 
 procedure   TGeneralSettings.ApplyPage;
-resourcestring
+const
   SRowsChanged = 'Bei Änderung der Zeilenzahl werden die Inhalte der Empfangsfenster gelöscht. Fortsetzen?';
 
 var

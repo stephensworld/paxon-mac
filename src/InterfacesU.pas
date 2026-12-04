@@ -12,14 +12,14 @@
 
 unit InterfacesU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Classes, Syncobjs, Graphics, comctrls, Buttons, ActiveX,
-  QueueU, GlobalU, PublisherU, SoundsConstsU,
-  TextsConstsU;
+  PaxStorage, LCLIntf, LCLType, PaxWin, Classes, Syncobjs, Graphics, comctrls, Buttons, QueueU, GlobalU, PublisherU, SoundsConstsU, TextsConstsU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -550,7 +550,7 @@ type
   end;
 
 
-resourcestring
+const
   SPasswordTypeUser = 'Benutzer';
   SPasswordTypeSysop = 'Sysop';
 
@@ -579,7 +579,7 @@ implementation
 
 
 function StationTypeText(ST: TStationType): string;
-resourcestring
+const
   SStationTypeAutomatic = 'Automatisch';
   SStationTypeNode = 'Digi';
   SStationTypeMailbox = 'Mailbox';

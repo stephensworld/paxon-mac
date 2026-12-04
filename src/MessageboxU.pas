@@ -12,13 +12,14 @@
 
 unit MessageboxU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls,
-  Forms, Dialogs, ExtCtrls, StdCtrls, FormU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, ExtCtrls, StdCtrls, FormU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -44,14 +45,14 @@ uses
   Consts;
 
 
-{$R *.DFM}
+{$R *.dfm}
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 function TDlgMessage.Run (TitleText: String; Text: String; Buttons: TMsgDlgButtons): Integer;
-resourcestring
+const
   SYes = '&Ja';
   SNo = '&Nein';
   SOk = '&Ok';

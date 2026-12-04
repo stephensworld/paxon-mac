@@ -12,6 +12,8 @@
 
 unit SoundsConstsU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
@@ -70,7 +72,7 @@ implementation
 
 
 function SoundEvents(SE: TSoundEvent): TSoundEventRec;
-resourcestring
+const
   sen_connecting       = 'Verbindung: Aufbau';
   sen_connected_out    = 'Verbindung: Hergestellt (ausgehend)';
   sen_connected_in     = 'Verbindung: Hergestellt (ankommend)';

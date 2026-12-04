@@ -12,13 +12,14 @@
 
 unit ConnectionAutobinReceiveU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, Messages,
-  GlobalU, FileStreamUlfU, InterfacesU, SendFileU, ConnectionAbstractU;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, LMessages, Messages, GlobalU, FileStreamUlfU, InterfacesU, SendFileU, ConnectionAbstractU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -55,8 +56,7 @@ implementation
 
 
 uses
-  DebOutU, FolderU, ReceiveFilePostprocessorU, CrcU,
-  SoundsU, SoundsConstsU, UnhandledExceptionU;
+  DebOutU, FolderU, ReceiveFilePostprocessorU, CrcU, SoundsU, SoundsConstsU, UnhandledExceptionU;
 
 
 {$I+}
@@ -66,7 +66,7 @@ uses
 
 
 procedure   TConnectionAutobinReceive.Init;
-resourcestring
+const
   SInvalidHeader = 'Ungültiger Header.';
   SCannotOpenFile = 'Datei kann nicht geöffnet werden.';
 
@@ -290,7 +290,7 @@ end;
 
 
 procedure   TConnectionAutobinReceive.Terminated (Why: TWhyTerminated);
-resourcestring
+const
   SAutobinOk = 'Autobin-Empfang ok.';
   SAutobinOkWithoutCRC = 'Autobin-Empfang ok. (ohne CRC-Prüfung.)';
   SAutobinCanceled = 'Autobin-Empfang abgebrochen.';

@@ -12,99 +12,54 @@
 
 unit MLCBRB;
 
+{$mode delphi}{$H+}
+
 interface
 
-uses
-  Windows,
-  Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls;
 
-const BS_TOP = $400;
-      BS_MULTILINE = $2000;
+uses
+  SysUtils, Classes, Controls, StdCtrls;
+
 
 type
-  TMultiCheckBox = class(TCheckBox)
+  // Check box and radio button with a caption of several lines. macOS port:
+  // the native controls do that themselves; MultiLine only exists for the form files.
+  TMultiCheckBox = class (TCheckBox)
   private
     fMultiLine: Boolean;
-    procedure SetMultiLine(Value: Boolean);
-  protected
-    procedure CreateParams (var Params: TCreateParams); override;
   public
     constructor Create (AOwner: TComponent); override;
   published
-    property MultiLine: Boolean read fMultiLine write SetMultiLine default True;
+    property MultiLine: Boolean read fMultiLine write fMultiLine default True;
   end;
 
-  TMultiRadioButton = class(TRadioButton)
+  TMultiRadioButton = class (TRadioButton)
   private
     fMultiLine: Boolean;
-    procedure SetMultiLine(Value: Boolean);
-  protected
-    procedure CreateParams (var Params: TCreateParams); override;
   public
     constructor Create (AOwner: TComponent); override;
   published
-    property MultiLine: Boolean read fMultiLine write SetMultiLine default True;
+    property MultiLine: Boolean read fMultiLine write fMultiLine default True;
   end;
 
-
-procedure Register;
 
 implementation
 
-{$R MLCBRB.RES}
 
-
-{  TMultiCheckBox component }
 constructor TMultiCheckBox.Create (AOwner: TComponent);
 begin
   inherited Create (AOwner);
-  fMultiLine := true;
-end;
-
-procedure TMultiCheckBox.SetMultiLine(Value: Boolean);
-begin
-  if fMultiLine<>Value then begin
-    fMultiLine := Value;
-    RecreateWnd;
-  end;
-end;
-
-procedure TMultiCheckBox.CreateParams (var Params: TCreateParams);
-begin
-  inherited CreateParams (Params);
-  if MultiLine then Params.Style := Params.Style or BS_MULTILINE or BS_TOP
-               else Params.Style := Params.Style and not BS_MULTILINE and not BS_TOP;
+  fMultiLine := True;
+  AutoSize := false;
 end;
 
 
-{  TMultiRadioButton component }
 constructor TMultiRadioButton.Create (AOwner: TComponent);
 begin
   inherited Create (AOwner);
-  fMultiLine := true;
+  fMultiLine := True;
+  AutoSize := false;
 end;
 
-procedure TMultiRadioButton.SetMultiLine(Value: Boolean);
-begin
-  if fMultiLine<>Value then begin
-    fMultiLine := Value;
-    RecreateWnd;
-  end;
-end;
-
-procedure TMultiRadioButton.CreateParams (var Params: TCreateParams);
-begin
-  inherited CreateParams (Params);
-  if MultiLine then Params.Style := Params.Style or BS_MULTILINE or BS_TOP
-               else Params.Style := Params.Style and not BS_MULTILINE and not BS_TOP;
-end;
-
-
-procedure Register;
-begin
-  RegisterComponents('Paxon', [TMultiCheckBox]);
-  RegisterComponents('Paxon', [TMultiRadioButton]);
-end;
 
 end.

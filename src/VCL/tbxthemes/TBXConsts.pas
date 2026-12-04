@@ -31,7 +31,7 @@ interface
 
 {$I TBXVer.inc}
 
-resourcestring
+const
 
   { Exceptions }
   STBXCannotInsertIntoMultiDock = 'Cannot insert %s into TTBXMultiDock';

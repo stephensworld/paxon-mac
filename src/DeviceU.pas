@@ -12,13 +12,14 @@
 
 unit DeviceU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils,
-  Forms, Messages, InterfacesU, SyncObjs;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, Forms, LMessages, Messages, InterfacesU, SyncObjs;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -309,7 +310,7 @@ end;
 
 
 function    TDevice.DeviceStatusText (GS: TDeviceStatus): String;
-resourcestring
+const
   SStatusReady = 'Bereit';
   SStatusInit = 'Init';
   SStatusError = 'Fehler';

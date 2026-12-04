@@ -12,14 +12,14 @@
 
 unit HostmodeSerialDeviceU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Classes, SysUtils, Messages,
-  Forms, Controls, SyncObjs, DebOutU, HostmodeSerialDeviceSettingsU,
-  GlobalU, InterfacesU, DeviceU, HostmodeDeviceU;
+  LCLIntf, LCLType, PaxWin, Classes, SysUtils, LMessages, Messages, Forms, Controls, SyncObjs, DebOutU, HostmodeSerialDeviceSettingsU, GlobalU, InterfacesU, DeviceU, HostmodeDeviceU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -12,12 +12,14 @@
 
 unit SoundsPCSpkU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows;
+  LCLIntf, LCLType, PaxWin;
 
 
 var

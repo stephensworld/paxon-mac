@@ -12,13 +12,14 @@
 
 unit SsidIteratorU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, Controls,
-  Forms, GlobalU, InterfacesU, MyCallsU, MyCallU;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, Controls, Forms, GlobalU, InterfacesU, MyCallsU, MyCallU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

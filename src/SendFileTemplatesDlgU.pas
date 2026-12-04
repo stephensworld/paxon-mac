@@ -12,13 +12,14 @@
 
 unit SendFileTemplatesDlgU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, ExtCtrls, ComCtrls, DebOutU, FormU, SendFileTemplatesU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ExtCtrls, ComCtrls, DebOutU, FormU, SendFileTemplatesU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -64,7 +65,7 @@ type
 
 implementation
 
-{$R *.DFM}
+{$R *.dfm}
 
 uses
   GlobalU, Registry;

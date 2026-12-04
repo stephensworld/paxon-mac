@@ -12,13 +12,14 @@
 
 unit SendFileQueueU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, SysUtils, Classes, InterfacesU, GlobalU, SyncObjs, PublisherU,
-  SendFileU;
+  LCLIntf, LCLType, PaxWin, SysUtils, Classes, InterfacesU, GlobalU, SyncObjs, PublisherU, SendFileU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

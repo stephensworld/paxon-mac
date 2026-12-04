@@ -43,6 +43,8 @@
 
 unit RegexU;
 
+{$mode delphi}{$H+}
+
 interface
 
 uses

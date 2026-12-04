@@ -12,16 +12,14 @@
 
 unit ChannelU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Forms, ActnList,
-  Controls, StdCtrls, ComCtrls, ExtCtrls, Dialogs, ImgList, Graphics,
-  SyncObjs, Buttons, ActiveX,
-  GlobalU, InterfacesU, PublisherU, FileStreamUlfU, ConsoleU, RicheditPaxonU,
-  SendFileDlgU, BoxListU, ToolbarU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Forms, ActnList, Controls, StdCtrls, ComCtrls, ExtCtrls, Dialogs, ImgList, Graphics, SyncObjs, Buttons, GlobalU, InterfacesU, PublisherU, FileStreamUlfU, ConsoleU, RicheditPaxonU, SendFileDlgU, BoxListU, ToolbarU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -207,9 +205,7 @@ implementation
 
 
 uses
-  Printers, DebOutU, MainU, ChannelsU, ConnectionU, StationDatabaseU, MessageBoxU,
-  FolderU, OverwriteAppendFileFormU, SoundsU, SoundsConstsU,
-  ConfigU, SynchronizeU, TextsU, TextsConstsU, DevicesU;
+  Printers, DebOutU, MainU, ChannelsU, ConnectionU, StationDatabaseU, MessageBoxU, FolderU, OverwriteAppendFileFormU, SoundsU, SoundsConstsU, ConfigU, SynchronizeU, TextsU, TextsConstsU, DevicesU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -226,7 +222,7 @@ const
 
   BoldOnReceived = false;
 
-resourcestring
+const
   STimestamp = 'c';
   SMonitorCaption = 'Monitor';
 
@@ -324,7 +320,7 @@ end;
 
 
 constructor  TChannel.Create (aChannelNo: Integer; aQuantity: Integer);
-resourcestring
+const
   SBufferError = 'Fehler beim Öffnen der Textpuffer. Bitte starten Sie Windows neu.';
   SBufferErrorCaption = 'Fehler';
 
@@ -899,7 +895,7 @@ end;
 
 
 procedure    TChannel.DoSendText (Sender: TObject; Text: String);
-resourcestring
+const
   SNoUIPort = 'Kein Kanal für UI-Pakete ausgewählt.';
   SNoUIDestination = 'Kein Ziel für UI-Pakete ausgewählt.';
   SNoUIMycall = 'Kein eigenes Rufzeichen für UI-Pakete ausgewählt.';
@@ -1019,7 +1015,7 @@ procedure    TChannel.CallChange;
 const
   MethodName = 'CallChange';
 
-resourcestring
+const
   SUnknownName = 'Unbekannt';
   SName = 'Name';
   SType = 'Typ';
@@ -1065,7 +1061,7 @@ procedure    TChannel.ConnectionEstablished;
 const
   MethodName = 'ConnectionEstablished';
 
-resourcestring
+const
   SConnectedTo = '%s: Verbunden mit %s';
   SConnectedVia = ' (via %s)';
 
@@ -1112,7 +1108,7 @@ end;
 
 
 procedure    TChannel.Disconnected (Reason: TDisconnectReason);
-resourcestring
+const
   SDisconnectedFrom = '%s: Getrennt von %s';
   SDisconnectedFromFailure = '%s: Verbindungsfehler. Getrennt von %s';
   SDisconnectedFromBusy = '%s: Besetzt. Getrennt von %s';
@@ -1189,7 +1185,7 @@ end;
 
 procedure    TChannel.DisplayStatus;
 
-resourcestring
+const
   SStateDisconnect = 'Trenne...';
   SStateDisconnected = 'Getrennt';
   SStateConnect = 'Verbinde...';
@@ -1783,7 +1779,7 @@ procedure   TChannel.SaveChannelText;
 const
   MethodName = 'SaveChannelText';
 
-resourcestring
+const
   SSaveDialogFilter = 'Text Dateien (*.txt)|*.txt|Alle Dateien (*.*)|*.*';
   SSaveDialogTitle = 'Speichern';
   SOverwriteOrAppend = 'Soll die bereits existierende Datei "%s" überschrieben werden oder möchten Sie den Text an diese anhängen?';
@@ -2022,7 +2018,7 @@ function    TChannel.ConsoleHint (Sender: TConsole; HintType: THintType; XT, YT:
 const
   MethodName = 'ConsoleHint';
 
-resourcestring
+const
   SDay = 'Tag';
   SDays = 'Tagen';
   SHour = 'Stunde';

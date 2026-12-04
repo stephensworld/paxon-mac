@@ -12,13 +12,14 @@
 
 unit ReceiveFilePostprocessorU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, SysUtils, Classes, InterfacesU, GlobalU, SyncObjs, PublisherU,
-  BinSplitPartU, FileStreamUlfU;
+  LCLIntf, LCLType, PaxWin, SysUtils, Classes, InterfacesU, GlobalU, SyncObjs, PublisherU, BinSplitPartU, FileStreamUlfU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -127,7 +128,7 @@ procedure   TReceiveFilePostprocessor.Execute (aSendFile: ISendFile);
 const
   MethodName = 'Execute';
 
-resourcestring
+const
   SFileSaved = 'Empfangene Datei gespeichert:'#13'%s';
   SErrorSavingFile = 'Fehler beim Speichern der Datei:'#13'%s';
   SFileNotSaved = 'Empfangene Datei NICHT gespeichert.';
@@ -202,7 +203,7 @@ function    TReceiveFilePostprocessor.BinSplitCombine: Boolean;
 const
   MethodName = 'BinSplitCombine';
 
-resourcestring
+const
   SPartReceived = 'Teil %d von %s empfangen.';
   SAllPartsAvailable = 'Alle Teile verfügbar. Kombiniere...';
   SPartsMissing = 'Folgende Teile fehlen noch:';

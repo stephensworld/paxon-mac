@@ -15,12 +15,14 @@
 
 unit FlexnetApiU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, SysUtils, Registry;
+  LCLIntf, LCLType, PaxWin, SysUtils, Registry;
 
 
 type

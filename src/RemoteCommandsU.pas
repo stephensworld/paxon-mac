@@ -12,13 +12,14 @@
 
 unit RemoteCommandsU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, Messages, SyncObjs, Registry,
-  GlobalU, InterfacesU;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, LMessages, Messages, SyncObjs, Registry, GlobalU, InterfacesU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -217,8 +218,7 @@ implementation
 
 
 uses
-  StrUtils, DebOutU, FolderU, SoundsU, SoundsConstsU, TextsU, TextsConstsU,
-  StationDatabaseU, ConnectionsListU, SendFilePreprocessorU, FileStreamUlfU;
+  StrUtils, DebOutU, FolderU, SoundsU, SoundsConstsU, TextsU, TextsConstsU, StationDatabaseU, ConnectionsListU, SendFilePreprocessorU, FileStreamUlfU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -533,7 +533,7 @@ end;
 
 
 procedure   TRemoteCommands.call (TextLine: String);
-resourcestring
+const
   SInvalidRemoteCommand = 'Ungültiger Fernsteuerbefehl.';
   SRemoteCommandDenied = 'Fernsteuerbefehl gesperrt.';
   SRemoteCommandError = 'Fehler bei der Ausführung des Fernsteuerbefehls.';
@@ -653,7 +653,7 @@ end;
 
 
 class function TRemoteCommandEcho.Help (Long: Boolean): String;
-resourcestring
+const
   SRemoteCommandEchoHelp = 'Sendet Text zurück';
 begin
   result := SRemoteCommandEchoHelp;
@@ -664,7 +664,7 @@ end;
 
 
 procedure   TRemoteCommandHelp.Call (Params: String);
-resourcestring
+const
   SHelpEnabled = 'Verfügbare Fernsteuerbefehle:';
   SHelpDisabled = 'Gesperrte Fernsteuerbefehle:';
 
@@ -762,7 +762,7 @@ end;
 
 
 class function TRemoteCommandHelp.Help (Long: Boolean): String;
-resourcestring
+const
   SRemoteCommandHelpHelp = 'Zeigt diese Hilfe an';
 begin
   result := SRemoteCommandHelpHelp;;
@@ -780,7 +780,7 @@ end;
 
 
 class function TRemoteCommandQuit.Help (Long: Boolean): String;
-resourcestring
+const
   SRemoteCommandQuitHelp = 'Sendet Abschiedstext und trennt die Verbindung';
 begin
   result := SRemoteCommandQuitHelp;
@@ -791,7 +791,7 @@ end;
 
 
 procedure   TRemoteCommandVersion.Call (Params: String);
-resourcestring
+const
   SVersion = 'Version %s';
 begin
   SendTextData (RemotePrompt + Format (SVersion, [Version]) + #13);
@@ -799,7 +799,7 @@ end;
 
 
 class function TRemoteCommandVersion.Help (Long: Boolean): String;
-resourcestring
+const
   SRemoteCommandVersionHelp = 'Gibt die Version von Paxon aus';
 begin
   result := SRemoteCommandVersionHelp;
@@ -816,7 +816,7 @@ end;
 
 
 class function TRemoteCommandDisconnect.Help (Long: Boolean): String;
-resourcestring
+const
   SRemoteCommandDisconnectHelp = 'Trennt die Verbindung';
 begin
   result := SRemoteCommandDisconnectHelp;
@@ -833,7 +833,7 @@ end;
 
 
 class function TRemoteCommandSID.Help (Long: Boolean): String;
-resourcestring
+const
   SRemoteCommandSIDHelp = 'Sendet die Terminal-Station-ID';
 begin
   result := SRemoteCommandSIDHelp;
@@ -844,7 +844,7 @@ end;
 
 
 procedure   TRemoteCommandRing.Call (Params: String);
-resourcestring
+const
   SDidRing = 'Es hat geklingelt.';
   SDidntRing = 'Es hat nicht geklingelt.';
 begin
@@ -857,7 +857,7 @@ end;
 
 
 class function TRemoteCommandRing.Help (Long: Boolean): String;
-resourcestring
+const
   SRemoteCommandRingHelp = 'Ruft den Benutzer';
 begin
   result := SRemoteCommandRingHelp;
@@ -868,7 +868,7 @@ end;
 
 
 procedure   TRemoteCommandInfo.Call (Params: String);
-resourcestring
+const
   SNoInfo = 'Kein Info-Text vorhanden.';
 var
   T: String;
@@ -882,7 +882,7 @@ end;
 
 
 class function TRemoteCommandInfo.Help (Long: Boolean): String;
-resourcestring
+const
   SRemoteCommandInfoHelp = 'Zeigt Informationen über diese Station';
 begin
   result := SRemoteCommandInfoHelp;
@@ -893,7 +893,7 @@ end;
 
 
 procedure   TRemoteCommandName.Call (Params: String);
-resourcestring
+const
   SNameUnknown = 'Name unbekannt.';
   SNameHello = 'Hallo %s.';
   SNameError = 'Fehler.';
@@ -958,7 +958,7 @@ end;
 
 
 class function TRemoteCommandName.Help (Long: Boolean): String;
-resourcestring
+const
   SRemoteCommandNameHelp = 'Trägt den Namen in die Datenbank ein';
 begin
   result := SRemoteCommandNameHelp;
@@ -969,7 +969,7 @@ end;
 
 
 procedure   TRemoteCommandNews.Call (Params: String);
-resourcestring
+const
   SNoNews = 'Keine Neuigkeiten.';
 var
   T: String;
@@ -983,7 +983,7 @@ end;
 
 
 class function TRemoteCommandNews.Help (Long: Boolean): String;
-resourcestring
+const
   SRemoteCommandNewsHelp = 'Zeigt aktuelle Informationen';
 begin
   result := SRemoteCommandNewsHelp;
@@ -994,7 +994,7 @@ end;
 
 
 procedure   TRemoteCommandCStatus.Call (Params: String);
-resourcestring
+const
   SCStatusTitle = 'Verbindungs-Status:';
 var
   I: Integer;
@@ -1021,7 +1021,7 @@ end;
 
 
 class function TRemoteCommandCStatus.Help (Long: Boolean): String;
-resourcestring
+const
   SRemoteCommandCStatusHelp = 'Zeigt die bestehenden Verbindungen an';
 begin
   result := SRemoteCommandCStatusHelp;
@@ -1032,7 +1032,7 @@ end;
 
 
 procedure   TRemoteCommandRTT.Call (Params: String);
-resourcestring
+const
   SRttError = 'Fehler.';
   SRttResult = 'Laufzeit: %d sek.';
 var
@@ -1053,7 +1053,7 @@ end;
 
 
 class function TRemoteCommandRTT.Help (Long: Boolean): String;
-resourcestring
+const
   SRemoteCommandRTTHelp = 'Misst die Laufzeit (hin und zurück)';
 begin
   result := SRemoteCommandRTTHelp;
@@ -1079,7 +1079,7 @@ end;
 
 
 procedure   TRemoteCommandDir.Call (Params: String);
-resourcestring
+const
   SRemoteCommandDirFolderAccessDenied = 'Zugriff verweigert. Ordner: %s';
   SRemoteCommandDirHeader = 'Inhalt von %s%s%s';
   SRemoteCommandDirSummary = '%d Dateien, %.0n Bytes';
@@ -1142,7 +1142,7 @@ end;
 
 
 class function TRemoteCommandDir.Help (Long: Boolean): String;
-resourcestring
+const
   SRemoteCommandDirHelp = 'Zeigt den Inhalt des aktuellen Ordners an';
 begin
   result := SRemoteCommandDirHelp;
@@ -1156,7 +1156,7 @@ procedure   TRemoteCommandCD.Call (Params: String);
 const
   MethodName = 'Call';
 
-resourcestring
+const
   SRemoteCommandCDCurrentDirectory = 'Aktueller Ordner: %s';
   SRemoteCommandCDInvalidParameter = 'Ungültiger Parameter';
 
@@ -1244,7 +1244,7 @@ end;
 
 
 class function TRemoteCommandCD.Help (Long: Boolean): String;
-resourcestring
+const
   SRemoteCommandCDHelp = 'Wechselt den aktuellen Ordner';
 begin
   result := SRemoteCommandCDHelp;
@@ -1258,7 +1258,7 @@ procedure TRemoteCommandRead.Call (Params: String);
 const
   MethodName = 'Call';
 
-resourcestring
+const
   SRemoteCommandReadFolderAccessDenied = 'Zugriff verweigert. Ordner: %s';
 
 const
@@ -1389,7 +1389,7 @@ end;
 
 
 class function TRemoteCommandRead.Help (Long: Boolean): String;
-resourcestring
+const
   SRemoteCommandReadHelp = 'Lädt eine Datei herunter';
 begin
   result := SRemoteCommandReadHelp;
@@ -1403,7 +1403,7 @@ procedure TRemoteCommandDelete.Call (Params: String);
 const
   MethodName = 'Call';
 
-resourcestring
+const
   SRemoteCommandDeleteNoParam = 'Parameter erforderlich';
   SRemoteCommandDeleteNotFound = 'Datei(en) nicht gefunden';
   SRemoteCommandDeleteFileDeleted = '%s: gelöscht';
@@ -1469,7 +1469,7 @@ end;
 
 
 class function TRemoteCommandDelete.Help (Long: Boolean): String;
-resourcestring
+const
   SRemoteCommandDeleteHelp = 'Löscht eine Datei';
 begin
   result := SRemoteCommandDeleteHelp;
@@ -1507,7 +1507,7 @@ end;
 
 
 class function TRemoteCommandBinmode.Help (Long: Boolean): String;
-resourcestring
+const
   SRemoteCommandBinmodeHelp = 'Wählt ein Binärübertragungsprotokoll aus';
 begin
   result := SRemoteCommandBinmodeHelp;

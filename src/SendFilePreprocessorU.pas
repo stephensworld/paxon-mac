@@ -12,13 +12,14 @@
 
 unit SendFilePreprocessorU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, SysUtils, Classes, InterfacesU, GlobalU, SyncObjs, PublisherU,
-  FileStreamUlfU, PGPClassU;
+  LCLIntf, LCLType, PaxWin, SysUtils, Classes, InterfacesU, GlobalU, SyncObjs, PublisherU, FileStreamUlfU, PGPClassU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -163,7 +164,7 @@ procedure   TSendFilePreprocessor.BinSplit;
 const
   MethodName = 'BinSplit';
 
-resourcestring
+const
   SPartFileError = 'Die Teildatei "%s" kann nicht angelegt werden, das Senden wird abgebrochen:'#13'%s';
 
 var
@@ -550,7 +551,7 @@ procedure   TSendFilePreprocessor.PGPSign (InStream: TStream; OutStream: TStream
 const
   MethodName = 'PGPSign';
 
-resourcestring
+const
   SPGPNotAvailable = 'PGP ist nicht verfügbar.';
   SNoPGPKey = 'Es ist kein PGP-Schlüssel ausgewählt.';
   SNoResult = 'PGP hat keine signierte Nachricht geliefert.';

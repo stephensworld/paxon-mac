@@ -12,13 +12,14 @@
 
 unit SoundsU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Classes, SysUtils, Messages, SyncObjs,
-  InterfacesU, QueueU, SoundsConstsU;
+  LCLIntf, LCLType, PaxWin, Classes, SysUtils, LMessages, Messages, SyncObjs, InterfacesU, QueueU, SoundsConstsU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -91,8 +92,7 @@ var
 implementation
 
 uses
-  Forms, GlobalU, Registry, StationDatabaseU, MMsystem, DebOutU,
-  UnhandledExceptionU, SoundsPCSpkU;
+  Forms, GlobalU, Registry, StationDatabaseU, DebOutU, UnhandledExceptionU, SoundsPCSpkU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

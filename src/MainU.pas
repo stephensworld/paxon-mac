@@ -12,20 +12,14 @@
 
 unit MainU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Forms,
-  Dialogs, StdCtrls, Graphics, ActiveX,
-  ComCtrls, ExtCtrls, Menus, AppEvnts, ActnList, ImgList, Controls,
-  FormU, ToolbarU,
-  CheckInstanceU, GlobalU, InterfacesU, DevicesU, ChannelsU, ChannelU,
-  UnhandledExceptionU, MessageboxU, RicheditPaxonU, QueueU, SplashU, ConfigU,
-  MyCallsU, FolderU, StationDatabaseU,
-  SettingsU, Gauges, PanelUlfU,
-  TBXStatusBars, ShellApi;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Forms, Dialogs, StdCtrls, Graphics, ComCtrls, ExtCtrls, Menus, ActnList, ImgList, Controls, FormU, ToolbarU, CheckInstanceU, GlobalU, InterfacesU, DevicesU, ChannelsU, ChannelU, UnhandledExceptionU, MessageboxU, RicheditPaxonU, QueueU, SplashU, ConfigU, MyCallsU, FolderU, StationDatabaseU, SettingsU, Gauges, PanelUlfU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -264,15 +258,11 @@ var
 
 implementation
 
-{$R *.DFM}
+{$R *.dfm}
 {$R WinXP.res}
 
 uses
-  DebOutU, StationDatabaseDlgU, InfoU, CommandU, ConnectCommandU,
-  DeviceStatusU, PGPClassU, Commctrl, Registry, MultiMon,
-  ReceiveFilePostprocessorU, SoundsU, SoundsConstsU,
-  TextsU, TextsConstsU, DropTargetU, LanguagesU,
-  RemoteCommandsU, ConnectionsListU, SendFileDlgU;
+  DebOutU, StationDatabaseDlgU, InfoU, CommandU, ConnectCommandU, DeviceStatusU, PGPClassU, Registry, MultiMon, ReceiveFilePostprocessorU, SoundsU, SoundsConstsU, TextsU, TextsConstsU, DropTargetU, LanguagesU, RemoteCommandsU, ConnectionsListU, SendFileDlgU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -296,7 +286,7 @@ end;
 
 
 procedure   TMainWindow.FormCreate (Sender: TObject);
-resourcestring
+const
   SInitFonts = 'Initialisiere Schriften...';
   SInitStations = 'Initialisiere Datenbank...';
   SInitChannels = 'Initialisiere Kanäle...';
@@ -1341,7 +1331,7 @@ end;
 
 
 procedure   TMainWindow.DevicesReady (B: Boolean);
-resourcestring
+const
   SHintReady = 'Alle Geräte sind bereit|';
   SHintNotReady = 'Ein Gerät ist nicht bereit|';
 begin
@@ -1420,7 +1410,7 @@ end;
 
 
 procedure   TMainWindow.ActionRepairStationDatabaseExecute (Sender: TObject);
-resourcestring
+const
   SDatabaseRepair = 'Die Datenbank wird beim nächsten Start von Paxon repariert und optimiert.';
 begin
   with TDlgMessage.create (self) do begin
@@ -1504,7 +1494,7 @@ end;
 
 
 procedure   TMainWindow.ActionClearConsoleExecute(Sender: TObject);
-resourcestring
+const
   SClearConsole = 'Ausgabefenster löschen?';
   SClearConsoleTitle = 'Paxon';
 
@@ -1524,7 +1514,7 @@ end;
 
 
 procedure   TMainWindow.FontInit;
-resourcestring
+const
   SCanNotLoadRequiredFile = 'Die erforderliche Datei "%s" kann nicht geladen werden.';
 
 var

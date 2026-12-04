@@ -12,6 +12,8 @@
 
 unit StationDatabaseProgressU;
 
+{$mode delphi}{$H+}
+
 interface
 
 uses

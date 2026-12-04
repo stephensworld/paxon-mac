@@ -12,14 +12,14 @@
 
 unit ConnectCommandU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Forms,
-  Controls, StdCtrls, ComCtrls, ExtCtrls, Dialogs, ImgList,
-  GlobalU, InterfacesU, DevicesU, ComboBoxUlfU, FormU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Forms, Controls, StdCtrls, ComCtrls, ExtCtrls, Dialogs, ImgList, GlobalU, InterfacesU, DevicesU, ComboBoxUlfU, FormU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -75,11 +75,10 @@ implementation
 
 
 uses
-  DebOutU, MainU, ChannelsU, MyCallsU, MessageBoxU, Registry, JPEG,
-  FlexnetApiU, ConfigU;
+  DebOutU, MainU, ChannelsU, MyCallsU, MessageBoxU, Registry, FlexnetApiU, ConfigU;
 
 
-{$R *.DFM}
+{$R *.dfm}
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -104,7 +103,7 @@ end;
 
 
 procedure   TDlgConnectCommand.FormCreate (Sender: TObject);
-resourcestring
+const
   SUIDestination = 'UI-Ziel';
   SUIDestinationTitle = 'UI-Ziel einstellen';
 
@@ -367,7 +366,7 @@ end;
 
 
 procedure   TDlgConnectCommand.BtnOkClick (Sender: TObject);
-resourcestring
+const
   SMessageboxCaption = 'Verbinden';
   SNoChannelSelected = 'Kein Kanal ausgewählt.';
   SDeviceTimeout = 'Das Gerät antwortet nicht.';

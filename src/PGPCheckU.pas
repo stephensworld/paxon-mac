@@ -12,13 +12,14 @@
 
 unit PGPCheckU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, Messages, Forms, SyncObjs,
-  InterfacesU, PublisherU, GlobalU, PGPClassU;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, LMessages, Messages, Forms, SyncObjs, InterfacesU, PublisherU, GlobalU, PGPClassU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -90,7 +91,7 @@ procedure   TPGPCheck.Receive (S: string);
 const
   MethodName = 'Receive';
 
-resourcestring
+const
   SNoAutoAddPublicKey = 'Das automatische Hinzufügen von öffentlichen Schlüsseln zum Schlüsselbund ist ausgeschaltet.';
   SPGPMessageTooBig = 'PGP-signierte Nachricht zu groß.';
 

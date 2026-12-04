@@ -12,13 +12,14 @@
 
 unit DevicesU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, ComCtrls,
-  GlobalU, InterfacesU, DeviceU, UnhandledExceptionU, SettingsU, PublisherU;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, ComCtrls, GlobalU, InterfacesU, DeviceU, UnhandledExceptionU, SettingsU, PublisherU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

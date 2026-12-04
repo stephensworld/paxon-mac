@@ -12,12 +12,14 @@
 
 unit HostmodeDeviceStatisticsU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, Forms, Controls, Messages;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, Forms, Controls, LMessages, Messages;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

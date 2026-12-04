@@ -12,13 +12,14 @@
 
 unit ConnectionGoTextReceiveU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, Messages, GlobalU,
-  InterfacesU, SendFileU, ConnectionAbstractU;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, LMessages, Messages, GlobalU, InterfacesU, SendFileU, ConnectionAbstractU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -181,7 +182,7 @@ procedure   TConnectionGoTextReceive.Terminated (Why: TWhyTerminated);
 const
   MethodName = 'Terminated';
 
-resourcestring
+const
   SGoTextReceiveOk = 'GoText-Empfang ok.';
   SGoTextReceiveError = 'GoText-Empfang Fehler.';
   SReceivedFileSaved = 'Empfangene Datei gespeichert:';

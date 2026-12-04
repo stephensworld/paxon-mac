@@ -12,537 +12,163 @@
 
 unit RicheditPaxonU;
 
+{$mode delphi}{$H+}
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, ComCtrls, RichEdit, ActiveX;
+  LCLIntf, LCLType, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls;
 
 
 type
-
   TSendTextEvent = procedure (Sender: TObject; Text: String) of object;
 
-
-  TRichEditPaxon = class;
-
-
-  IRichEditOleCallback = interface
-    ['{00020D03-0000-0000-C000-000000000046}']
-    function    GetNewStorage (out stg: IStorage): HRESULT; stdcall;
-    function    GetInPlaceContext (out Frame: IOleInPlaceFrame; out Doc: IOleInPlaceUIWindow;
-                                   var FrameInfo: TOleInPlaceFrameInfo): HRESULT; stdcall;
-    function    ShowContainerUI (fShow: BOOL): HRESULT; stdcall;
-    function    QueryInsertObject (const clsid: TCLSID; stg: IStorage; cp: longint): HRESULT; stdcall;
-    function    DeleteObject (oleobj: IOLEObject): HRESULT; stdcall;
-    function    QueryAcceptData (dataobj: IDataObject; var cfFormat: TClipFormat; reco: DWORD; fReally: BOOL;
-                                 hMetaPict: HGLOBAL): HRESULT; stdcall;
-    function    ContextSensitiveHelp (fEnterMode: BOOL): HRESULT; stdcall;
-    function    GetClipboardData (const chrg: TCharRange; reco: DWORD; out dataobj: IDataObject): HRESULT; stdcall;
-    function    GetDragDropEffect (fDrag: BOOL; grfKeyState: DWORD; var dwEffect: DWORD): HRESULT; stdcall;
-    function    GetContextMenu (seltype: Word; oleobj: IOleObject; const chrg: TCharRange; var menu: HMENU): HRESULT; stdcall;
-  end;
-
-
-  TRichEditOleCallback = class (TInterfacedObject, IRichEditOleCallback)
-  private
-    RichEditPaxon: TRichEditPaxon;
-  public
-    procedure   AfterConstruction; override;
-    function    GetNewStorage (out stg: IStorage): HRESULT; overload; stdcall;
-    function    GetInPlaceContext (out Frame: IOleInPlaceFrame; out Doc: IOleInPlaceUIWindow;
-                                   var FrameInfo: TOleInPlaceFrameInfo): HRESULT; overload; stdcall;
-    function    ShowContainerUI (fShow: BOOL): HRESULT; overload; stdcall;
-    function    QueryInsertObject (const clsid: TCLSID; stg: IStorage; cp: longint): HRESULT; overload; stdcall;
-    function    DeleteObject (oleobj: IOLEObject): HRESULT; overload; stdcall;
-    function    QueryAcceptData (dataobj: IDataObject; var cfFormat: TClipFormat; reco: DWORD; fReally: BOOL;
-                                 hMetaPict: HGLOBAL): HRESULT; overload; stdcall;
-    function    ContextSensitiveHelp (fEnterMode: BOOL): HRESULT; overload; stdcall;
-    function    GetClipboardData (const chrg: TCharRange; reco: DWORD; out dataobj: IDataObject): HRESULT; overload; stdcall;
-    function    GetDragDropEffect (fDrag: BOOL; grfKeyState: DWORD; var dwEffect: DWORD): HRESULT; overload; stdcall;
-    function    GetContextMenu (seltype: Word; oleobj: IOleObject; const chrg: TCharRange;
-                                var menu: HMENU): HRESULT; overload; stdcall;
-  end;
-
-
-  TRichEditPaxon = class (TRichedit)
+  // The input editor. Return sends the paragraph the caret is in.
+  // macOS port: based on the native text view (TMemo) instead of the Windows
+  // rich edit control; sent text is therefore not shown in another colour.
+  TRichEditPaxon = class (TMemo)
   private
     FOnSendText: TSendTextEvent;
-    RichEditOleCallback: IRichEditOleCallback;
     FColorNewText: TColor;
     FColorSentText: TColor;
-    procedure   wmKeyDown (var Msg: TMessage);  message wm_keydown;
-    procedure   wmChar (var Msg: TMessage);     message wm_char;
-    procedure   wmContextMenu (var Msg: TMessage); message wm_contextmenu;
-    function    ParagraphStart: Integer;
-    function    ParagraphEnd: Integer;
+    FPlainText: Boolean;
+    FHideScrollBars: Boolean;
     procedure   SetColorNewText (const Value: TColor);
-    procedure   SetColorSentText (const Value: TColor);
+    // Paragraph around the caret: B..E are positions in W (0-based, E exclusive)
+    procedure   Paragraph (out W: UnicodeString; out B, E: Integer);
   protected
-    FInContextMenu: Boolean;
-    procedure   CreateParams (var Params: TCreateParams); override;
+    procedure   KeyDown (var Key: Word; Shift: TShiftState); override;
+    procedure   KeyPress (var Key: Char); override;
   public
+    constructor Create (AOwner: TComponent); override;
     function    TextRange (FromPos, ToPos: Integer): String;
     procedure   ShowSelection (TheValue: Boolean);
-    procedure   AfterConstruction; override;
-    procedure   BeforeDestruction; override;
-    procedure   CreateWnd; override;
   published
     property    OnSendText: TSendTextEvent read FOnSendText write FOnSendText;
     property    ColorNewText: TColor read FColorNewText write SetColorNewText;
-    property    ColorSentText: TColor read FColorSentText write SetColorSentText;
+    property    ColorSentText: TColor read FColorSentText write FColorSentText;
+    property    PlainText: Boolean read FPlainText write FPlainText default true;
+    property    HideScrollBars: Boolean read FHideScrollBars write FHideScrollBars default true;
   end;
-
-
-procedure Register;
-
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 implementation
 
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-const
-  RICHEDIT_CLASS10A = 'RICHEDIT';
-  RICHEDIT_CLASSA = 'RichEdit20A';
-  RICHEDIT_CLASS = RICHEDIT_CLASSA;
-  EM_AUTOURLDETECT = WM_USER + 91;
-  ENM_LINK = $04000000;
-  EN_LINK = $070b;
-
-
-type
-  TTextRange = record
-    chrg: TCharRange;
-    lpstrText: PAnsiChar;
-  end;
-
-  PEnLink = ^TEnLink;
-  TENLink = record
-    nmhdr: TNMHdr;
-    msg: UINT;
-    wParam: WPARAM;
-    lParam: LPARAM;
-    chrg: TCharRange;
-  end;
-
-
-(*
-var
-  RichEditModule: HMODULE = 0;
-  RichEditUseCount: Integer = 0;
-  RichEditVersion: Integer = 0;
-
-
-procedure LoadRichEdit;
+constructor TRichEditPaxon.Create (AOwner: TComponent);
 begin
-  if (RichEditUseCount <= 0) then begin
-    RichEditVersion := 0;
-    RichEditModule := LoadLibrary ('RICHED20.DLL');
-    if (RichEditModule <> 0) then begin
-      RichEditVersion := 2;
-    end else begin
-      if (RichEditModule = 0) then begin
-        RichEditModule := LoadLibrary ('RICHED32.DLL');
-        if (RichEditModule <> 0) then begin
-          RichEditVersion := 1;
-        end;
-      end;
-    end;
-  end;
-  if (RichEditVersion > 0) then begin
-    Inc (RichEditUseCount);
-  end;
-end;
-
-
-procedure UnloadRichEdit;
-begin
-  if (RichEditUseCount > 0) then begin
-    Dec (RichEditUseCount);
-    if (RichEditUseCount = 0) then begin
-      FreeLibrary (RichEditModule);
-      RichEditModule := 0;
-    end;
-  end;
-end;
-
-
-*)
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-procedure   TRichEditPaxon.AfterConstruction;
-var
-  REOC: TRichEditOleCallback;
-begin
-  inherited;
-  // LoadRichEdit;
-  REOC := TRichEditOleCallback.create;
-  REOC.RichEditPaxon := self;
-  RichEditOleCallback := REOC;
-  PlainText := true;
-end;
-
-
-procedure   TRichEditPaxon.BeforeDestruction;
-begin
-  RichEditOleCallback := nil;
-  // UnloadRichEdit;
-  inherited;
-end;
-
-
-procedure   TRichEditPaxon.CreateParams (var Params: TCreateParams);
-const
-  AHideScrollBars: array[Boolean] of DWORD = (ES_DISABLENOSCROLL, 0);
-  AHideSelections: array[Boolean] of DWORD = (ES_NOHIDESEL, 0);
-begin
-  inherited;
-  with Params do begin
-    Style := Style or AHideScrollBars[HideScrollBars] or AHideSelections[HideSelection];
-    WindowClass.style := WindowClass.style and not (CS_HREDRAW or CS_VREDRAW);
-  end;
-  // if (RichEditVersion = 2) then CreateSubClass (Params, RICHEDIT_CLASS) else CreateSubClass (Params, RICHEDIT_CLASS10A);
-end;
-
-
-procedure   TRichEditPaxon.CreateWnd;
-begin
-  inherited;
-  SendMessage (Handle, EM_SETOLECALLBACK, 0, Integer(RichEditOleCallback));
-end;
-
-
-function    TRichEditPaxon.ParagraphStart: Integer;
-var
-  N: Integer;
-  C: Array[0..2] of Char;
-  TR: TTextRange;
-begin
-  if SelStart > 0 then begin
-    for N := SelStart - 1 downto 0 do begin
-      with TR do begin
-        chrg.cpMin := N;
-        chrg.cpMax := N+1;
-        lpStrText := PChar(@C);
-      end;
-      SendMessage (Handle, em_gettextrange, 0, LongInt(@TR));
-      if (C[0] = #13) or (C[0] = #10) then break;
-    end;
-    Result := N + 1;
-  end else begin
-    Result := 0;
-  end;
-end;
-
-
-function    TRichEditPaxon.ParagraphEnd: Integer;
-var
-  I, N: Integer;
-  C: Array[0..2] of Char;
-  TR: TTextRange;
-begin
-  for N := SelStart to MaxInt do begin
-    with TR do begin
-      chrg.cpMin := N;
-      chrg.cpMax := N + 1;
-      lpStrText := PChar(@C);
-    end;
-    I := SendMessage (Handle, em_gettextrange, 0, LongInt(@TR));
-    if (I = 0) or (C[0] = #13) or (C[0] = #0) then break;
-  end;
-  Result := N;
-end;
-
-
-function    TRichEditPaxon.TextRange (FromPos, ToPos: Integer): String;
-var
-  TR: TTextRange;
-  I: Integer;
-begin
-  SetLength (Result, ToPos - FromPos + 1);
-  TR.chrg.cpMin := FromPos;
-  TR.chrg.cpMax := ToPos;
-  TR.lpStrText := PChar(Result);
-  I := SendMessage (Handle, em_gettextrange, 0, LongInt(@TR));
-  SetLength (Result, I);
-end;
-
-
-procedure   TRichEditPaxon.wmKeyDown (var Msg: TMessage);
-const
-  MethodName = 'wmKeyDown';
-
-var
-  B, E, Y, L: Integer;
-  S: string;
-  AltPressed, Ctrl, Shift: Boolean;
-
-begin
-
-  AltPressed := ((GetAsyncKeyState (VK_MENU) and $80000000) <> 0);
-  Ctrl := ((GetAsyncKeyState (VK_CONTROL) and $80000000) <> 0);
-  Shift := ((GetAsyncKeyState (VK_SHIFT) and $80000000) <> 0);
-
-  case (Msg.wParam) of
-
-    vk_return: begin
-      if (not Ctrl) or (Ctrl and Shift) then begin
-        ShowSelection (false);
-        B := ParagraphStart;
-        E := ParagraphEnd;
-        SelStart := B;
-        SelLength := E - B;
-        SelAttributes.Color := FColorSentText;
-        if TextRange (E, E + 1) <> #13 then begin
-          SelStart := E + 1;
-          SelLength := 0;
-          SelAttributes.Color := FColorNewText;
-          SelText := #13#10;
-        end else begin
-          SelStart := E + 2;
-          SelLength := 0;
-          SelAttributes.Color := FColorNewText;
-        end;
-        ShowSelection (true);
-        if assigned (OnSendText) then begin
-          S := TextRange (B, E);
-          if (Shift and Ctrl) then begin
-            OnSendText (self, S);
-          end else begin
-            OnSendText (self, S + #13);
-          end;
-        end;
-        E := SelStart; SelStart := E + 2; SelStart := E;
-      end;
-    end;
-
-    vk_down: begin
-      // X := CaretPos.X;
-      Y := CaretPos.Y;
-      L := Lines.Count - 1;
-      if (Y >= L) then begin
-        Lines.Add ('');
-        Msg.wParam := 0;
-        Msg.lParam := 0;
-        Msg.Result := 0;
-      end else begin
-        inherited;
-      end;
-    end;
-
-    vk_tab: begin
-      if (Shift) then begin
-        if (Owner is TCustomForm) then begin
-          PostMessage (TCustomForm(Owner).Handle, WM_NEXTDLGCTL, 1, 0);
-        end;
-      end else begin
-        Msg.Result := 0;
-      end;
-    end;
-
-    ord ('A') .. ord ('Z'): begin
-      if (not AltPressed) and (Ctrl) then begin
-        if (Shift) then begin
-          SelText := '^' + Chr(Msg.wParam);
-          Msg.wParam := 0;
-          Msg.lParam := 0;
-          Msg.Result := 0;
-        end else begin
-          if (Chr(Msg.wParam) in ['A', 'X', 'C', 'V']) then begin
-            inherited;
-          end else begin
-            Msg.wParam := 0;
-            Msg.lParam := 0;
-            Msg.Result := 0;
-          end;
-        end;
-      end else begin
-        inherited;
-      end;
-    end;
-
-    else begin
-      inherited;
-    end;
-
-  end;
-
-end;
-
-
-procedure   TRichEditPaxon.wmChar (var Msg: TMessage);
-begin
-  case (Msg.wParam) of
-    13, 26, 9: begin
-      Msg.wParam := 0;
-      Msg.lParam := 0;
-      Msg.Result := 0;
-    end;
-    else begin
-      inherited;
-    end;
-  end;
-end;
-
-
-procedure   TRichEditPaxon.ShowSelection (TheValue: Boolean);
-begin
-  SendMessage (Handle, em_hideselection, LongInt(not TheValue), 0);
-end;
-
-
-procedure   TRichEditPaxon.wmContextMenu (var Msg: TMessage);
-begin
-  if (not FInContextMenu) then begin
-    FInContextMenu := true;
-    try
-      inherited;
-    finally
-      FInContextMenu := false;
-    end;
-  end else begin
-    Abort;
-  end;
-end;
-
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-procedure   TRichEditOleCallback.AfterConstruction;
-begin
-  inherited;
-end;
-
-
-function    TRichEditOleCallback.ContextSensitiveHelp (fEnterMode: BOOL): HRESULT;
-begin
-  Result := E_NOTIMPL;
-end;
-
-
-function    TRichEditOleCallback.DeleteObject (oleobj: IOLEObject): HRESULT;
-begin
-  Result := E_NOTIMPL;
-end;
-
-
-function    TRichEditOleCallback.GetClipboardData (const chrg: TCharRange; reco: DWORD; out dataobj: IDataObject): HRESULT;
-begin
-  Result := E_NOTIMPL;
-end;
-
-
-function    TRichEditOleCallback.GetContextMenu (seltype: Word; oleobj: IOleObject; const chrg: TCharRange;
-                                                 var menu: HMENU): HRESULT;
-var
-  P: TPoint;
-  Handled: Boolean;
-begin
-  if (not RichEditPaxon.FInContextMenu) then begin
-    RichEditPaxon.FInContextMenu := true;
-    try
-      GetCursorPos (P);
-      SendMessage (RichEditPaxon.Handle, wm_cancelmode, 0, 0);
-      SendMessage (RichEditPaxon.Handle, wm_lbuttonup, 0, 0);
-      SendMessage (RichEditPaxon.Handle, wm_mbuttonup, 0, 0);
-      SendMessage (RichEditPaxon.Handle, wm_rbuttonup, 0, 0);
-      Handled := false;
-      if (assigned (RichEditPaxon.OnContextPopup)) then
-        RichEditPaxon.OnContextPopup (RichEditPaxon, RichEditPaxon.ScreenToClient (P), Handled);
-      Menu := CreatePopupMenu;
-      //PostMessage (RichEditPaxon.Handle, wm_contextmenu, RichEditPaxon.Handle, MakeLong (P.X, P.Y));
-    finally
-      RichEditPaxon.FInContextMenu := false;
-    end;
-  end;
-  Result := S_OK;
-end;
-
-
-function    TRichEditOleCallback.GetDragDropEffect (fDrag: BOOL; grfKeyState: DWORD; var dwEffect: DWORD): HRESULT;
-begin
-  Result := E_NOTIMPL;
-end;
-
-
-function    TRichEditOleCallback.GetInPlaceContext (out Frame: IOleInPlaceFrame; out Doc: IOleInPlaceUIWindow;
-                                                    var FrameInfo: TOleInPlaceFrameInfo): HRESULT;
-begin
-  Result :=  E_NOTIMPL;
-end;
-
-
-function    TRichEditOleCallback.GetNewStorage (out Stg: IStorage): HRESULT;
-begin
-  Result := E_NOTIMPL;
-end;
-
-
-function    TRichEditOleCallback.QueryAcceptData (dataobj: IDataObject; var cfFormat: TClipFormat; reco: DWORD; fReally: BOOL;
-                                                  hMetaPict: HGLOBAL): HRESULT;
-begin
-  cfFormat := CF_Text;
-  Result := S_OK;
-end;
-
-
-function    TRichEditOleCallback.QueryInsertObject (const clsid: TCLSID; stg: IStorage; cp: longint): HRESULT;
-begin
-  Result :=  E_INVALIDARG;
-end;
-
-
-function    TRichEditOleCallback.ShowContainerUI (fShow: BOOL): HRESULT;
-begin
-  Result :=  E_NOTIMPL;
+  inherited Create (AOwner);
+  FPlainText := true;
+  FHideScrollBars := true;
+  WantReturns := true;
+  WantTabs := true;
+  ScrollBars := ssAutoVertical;
 end;
 
 
 procedure   TRichEditPaxon.SetColorNewText (const Value: TColor);
 begin
   FColorNewText := Value;
-  SelStart := 0;
-  SelLength := MaxInt;
-  SelAttributes.Color := FColorNewText;
-  SelStart := MaxInt;
-  SelLength := 0;
+  Font.Color := Value;
 end;
 
 
-procedure   TRichEditPaxon.SetColorSentText (const Value: TColor);
+procedure   TRichEditPaxon.Paragraph (out W: UnicodeString; out B, E: Integer);
+var
+  P: Integer;
 begin
-  FColorSentText := Value;
+  W := UTF8Decode (Text);
+  P := SelStart;
+  if (P > Length (W)) then P := Length (W);
+  B := P;
+  while (B > 0) and (W[B] <> #10) and (W[B] <> #13) do Dec (B);
+  E := P;
+  while (E < Length (W)) and (W[E + 1] <> #10) and (W[E + 1] <> #13) do Inc (E);
 end;
 
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-procedure Register;
+function    TRichEditPaxon.TextRange (FromPos, ToPos: Integer): String;
+var
+  W: UnicodeString;
 begin
-  RegisterComponents ('Paxon', [TRichEditPaxon]);
+  W := UTF8Decode (Text);
+  Result := UTF8Encode (Copy (W, FromPos + 1, ToPos - FromPos));
 end;
 
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+procedure   TRichEditPaxon.ShowSelection (TheValue: Boolean);
+begin
+end;
 
 
-initialization
+procedure   TRichEditPaxon.KeyDown (var Key: Word; Shift: TShiftState);
+var
+  W: UnicodeString;
+  B, E: Integer;
+  S: String;
+  Ctrl, ShiftKey: Boolean;
+begin
+  Ctrl := (ssCtrl in Shift);
+  ShiftKey := (ssShift in Shift);
+
+  case Key of
+
+    VK_RETURN: begin
+      if (not Ctrl) or (Ctrl and ShiftKey) then begin
+        Paragraph (W, B, E);
+        S := UTF8Encode (Copy (W, B + 1, E - B));
+        if (E >= Length (W)) then begin
+          // last paragraph: start a new one
+          SelStart := Length (W);
+          SelLength := 0;
+          SelText := LineEnding;
+        end else begin
+          // go to the start of the next paragraph
+          Inc (E);
+          if (W[E] = #13) and (E < Length (W)) and (W[E + 1] = #10) then Inc (E);
+          SelStart := E;
+          SelLength := 0;
+        end;
+        Key := 0;
+        if (assigned (FOnSendText)) then begin
+          if (ShiftKey and Ctrl) then FOnSendText (self, S) else FOnSendText (self, S + #13);
+        end;
+      end else begin
+        // Ctrl+Return: new line without sending
+        SelText := LineEnding;
+        Key := 0;
+      end;
+    end;
+
+    VK_TAB: begin
+      Key := 0;
+      if (ShiftKey) and (Owner is TCustomForm) then TCustomForm (Owner).SelectNext (self, false, true);
+    end;
+
+    Ord ('A') .. Ord ('Z'): begin
+      if (Ctrl) and (not (ssAlt in Shift)) and (not (ssMeta in Shift)) then begin
+        // Ctrl+Shift+letter enters a control character in the notation ^X
+        if (ShiftKey) then SelText := '^' + Chr (Key);
+        Key := 0;
+      end else begin
+        inherited KeyDown (Key, Shift);
+      end;
+    end;
+
+    else begin
+      inherited KeyDown (Key, Shift);
+    end;
+
+  end;
+end;
 
 
-finalization
+procedure   TRichEditPaxon.KeyPress (var Key: Char);
+begin
+  if (Key in [#13, #26, #9]) then Key := #0;
+  inherited KeyPress (Key);
+end;
 
-  // UnloadRichEdit;
 
 end.
-

@@ -12,14 +12,14 @@
 
 unit DisplaySettingsU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, ConsoleU, ExtCtrls, ComCtrls,
-  GlobalU, SettingsU, ColorButtonUlfU, PanelUlfU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ConsoleU, ExtCtrls, ComCtrls, GlobalU, SettingsU, ColorButtonUlfU, PanelUlfU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -99,13 +99,13 @@ uses
   ConfigU, ChannelsU, MainU, Registry;
 
 
-{$R *.DFM}
+{$R *.dfm}
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-resourcestring
+const
   SOutput = 'Ausgabe';
   SOutputReceivedText = 'Empfangener Text';
   SOutputSentText = 'Gesendeter Text';
@@ -284,7 +284,7 @@ end;
 
 
 procedure   TDisplaySettings.PageControlChange (Sender: TObject);
-resourcestring
+const
   SExampleConnectedTo = 'DG1FAZ: Verbunden mit DB0FT';
   SExampleDisconnectedFrom = 'DG1FAZ: Getrennt von DB0FT';
 

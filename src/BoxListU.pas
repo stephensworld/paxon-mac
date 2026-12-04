@@ -12,14 +12,14 @@
 
 unit BoxListU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Classes, SysUtils, Contnrs,
-  GlobalU, InterfacesU,
-  ConsoleU;
+  LCLIntf, LCLType, PaxWin, Classes, SysUtils, Contnrs, GlobalU, InterfacesU, ConsoleU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

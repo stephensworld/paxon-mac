@@ -12,16 +12,14 @@
 
 unit StationDatabaseDlgU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Dialogs,
-  Forms, Menus, StdCtrls, CheckLst, ExtCtrls, ComCtrls,
-  FormU, StationDatabaseU,
-  GlobalU, ImgList, InterfacesU, SoundSettingsU,
-  ActnList, TextsFormU, SoundsFormU, RemoteCommandsFormU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Dialogs, Forms, Menus, StdCtrls, CheckLst, ExtCtrls, ComCtrls, FormU, StationDatabaseU, GlobalU, ImgList, InterfacesU, SoundSettingsU, ActnList, TextsFormU, SoundsFormU, RemoteCommandsFormU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -114,12 +112,10 @@ var
 
 implementation
 
-{$R *.DFM}
+{$R *.dfm}
 
 uses
-  CommCtrl, DebOutU, StationDatabaseEntryU, StationDatabaseEditDlgU,
-  StationDatabasePasswordDlgU, SoundsU, TextsU, MessageBoxU,
-  MyCallsU, MyCallU, ConfigU, MainU;
+  DebOutU, StationDatabaseEntryU, StationDatabaseEditDlgU, StationDatabasePasswordDlgU, SoundsU, TextsU, MessageBoxU, MyCallsU, MyCallU, ConfigU, MainU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -262,7 +258,7 @@ end;
 
 
 procedure   TStationDatabaseDlg.RemoveClick (Sender: TObject);
-resourcestring
+const
   SRemoveCaption = 'Entfernen';
   SRemove = 'Station wirklich entfernen?';
 var
@@ -328,7 +324,7 @@ end;
 procedure   TStationDatabaseDlg.AddNewEntryClick (Sender: TObject);
 const
   MethodName = 'AddNewEntryClick';
-resourcestring
+const
   NewButtonCaption = 'Neu...';
   SInvalidCallsign = 'Ungültiges Rufzeichen';
   SStationExists = 'Die Station ist bereits in der Datenbank vorhanden.';
@@ -469,7 +465,7 @@ end;
 
 
 procedure   TStationDatabaseDlg.CallsignListViewSelectItem (Sender: TObject; Item: TListItem; Selected: Boolean);
-resourcestring
+const
   SPropertiesOf = 'Einstellungen für %s:';
 
 const

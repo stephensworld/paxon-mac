@@ -12,15 +12,14 @@
 
 unit DeviceSettingsU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  Buttons, ComCtrls, StdCtrls, PublisherU,
-  SettingsU, DeviceU, DevicesU, GlobalU, ExtCtrls,
-  PanelUlfU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Buttons, ComCtrls, StdCtrls, PublisherU, SettingsU, DeviceU, DevicesU, GlobalU, ExtCtrls, PanelUlfU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -83,7 +82,7 @@ type
 implementation
 
 
-{$R *.DFM}
+{$R *.dfm}
 
 
 uses
@@ -190,7 +189,7 @@ procedure   TDeviceSettings.AddBtnClick (Sender: TObject);
 const
   MethodName = 'AddBtnClick';
 
-resourcestring
+const
   STooManyDevices = 'Es können höchstens %d Geräte eingerichtet werden.';
 
 var
@@ -263,7 +262,7 @@ end;
 
 
 procedure   TDeviceSettings.RemoveBtnClick (Sender: TObject);
-resourcestring
+const
   SRemoveDeviceCaption = 'Entfernen';
   SRemoveDevice = 'Gerät wirklich entfernen?';
 var

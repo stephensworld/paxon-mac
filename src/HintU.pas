@@ -12,12 +12,14 @@
 
 unit HintU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, Graphics, Messages, Controls, Forms, SysUtils;
+  Classes, LCLIntf, LCLType, PaxWin, Graphics, LMessages, Messages, Controls, Forms, SysUtils;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

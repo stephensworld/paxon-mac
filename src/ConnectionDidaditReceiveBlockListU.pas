@@ -12,6 +12,8 @@
 
 unit ConnectionDidaditReceiveBlockListU;
 
+{$mode delphi}{$H+}
+
 
 interface
 

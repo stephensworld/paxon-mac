@@ -12,47 +12,33 @@
 
 unit MemoUlfU;
 
+{$mode delphi}{$H+}
 
 interface
 
 
 uses
-  Windows, Classes, SysUtils, Messages, ComCtrls, StdCtrls;
-
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  LCLIntf, LCLType, Classes, SysUtils, Controls, StdCtrls;
 
 
 type
   TMemoUlf = class (TMemo)
   private
     FDigitsOnly: Boolean;
-    EatNextKey: Boolean;
+    FAutoSelect: Boolean;
     procedure   SetDigitsOnly (const Value: Boolean);
   protected
-    procedure   wmSetText (var Msg: TMessage); message wm_settext;
+    procedure   KeyDown (var Key: Word; Shift: TShiftState); override;
     procedure   KeyPress (var Key: Char); override;
-    procedure   wmKeyDown (var Msg: TMessage);  message wm_keydown;
-    procedure   wmChar (var Msg: TMessage);     message wm_char;
+    procedure   UTF8KeyPress (var UTF8Key: TUTF8Char); override;
+    procedure   DoEnter; override;
   published
     property    DigitsOnly: Boolean read FDigitsOnly write SetDigitsOnly;
-    property    AutoSelect;
+    property    AutoSelect: Boolean read FAutoSelect write FAutoSelect default false;
   end;
 
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-procedure Register;
-
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
 implementation
-
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 procedure   TMemoUlf.SetDigitsOnly (const Value: Boolean);
@@ -76,22 +62,14 @@ begin
 end;
 
 
-procedure   TMemoUlf.wmSetText (var Msg: TMessage);
+procedure   TMemoUlf.DoEnter;
 begin
   inherited;
-  if HandleAllocated and Assigned (Parent) then begin    SelStart := Length (Text);
-    if (not (csLoading in ComponentState)) and
-       (not (csDesigning in ComponentState)) and
-       (not (csReading in ComponentState)) then begin
-      Change;
-    end;
-  end;
+  if (FAutoSelect) then SelectAll;
 end;
 
 
 procedure   TMemoUlf.KeyPress (var Key: Char);
-const
-  MethodName = 'KeyPress';
 begin
   if (FDigitsOnly) then begin
     if not (Key in ['0'..'9', #8]) then Key := #0;
@@ -100,81 +78,23 @@ begin
 end;
 
 
-procedure   TMemoUlf.wmKeyDown (var Msg: TMessage);
-const
-  MethodName = 'wmKeyDown';
-
-var
-  AltPressed, Ctrl, Shift: Boolean;
-
+procedure   TMemoUlf.UTF8KeyPress (var UTF8Key: TUTF8Char);
 begin
-
-  AltPressed := ((GetAsyncKeyState (VK_MENU) and $80000000) <> 0);
-  Ctrl := ((GetAsyncKeyState (VK_CONTROL) and $80000000) <> 0);
-  Shift := ((GetAsyncKeyState (VK_SHIFT) and $80000000) <> 0);
-
-  case (Msg.wParam) of
-
-    ord ('A') .. ord ('Z'): begin
-      if (not AltPressed) and (Ctrl) then begin
-        if (Shift) then begin
-          SelText := '^' + Chr(Msg.wParam);
-          Msg.wParam := 0;
-          Msg.lParam := 0;
-          Msg.Result := 0;
-          EatNextKey := true;
-        end else begin
-          // Ctrl+Z (undo), like Ctrl+C/V/X, goes through WM_CHAR and must pass through
-          if (Chr(Msg.wParam) in ['A', 'X', 'C', 'V', 'Z']) then begin
-            inherited;
-          end else begin
-            Msg.wParam := 0;
-            Msg.lParam := 0;
-            Msg.Result := 0;
-            // TranslateMessage has already generated the control character (WM_CHAR)
-            EatNextKey := true;
-          end;
-        end;
-      end else begin
-        inherited;
-      end;
-    end;
-
-    else begin
-      inherited;
-    end;
-
-  end;
-
+  if (FDigitsOnly) and (Length (UTF8Key) > 1) then UTF8Key := '';
+  inherited UTF8KeyPress (UTF8Key);
 end;
 
 
-procedure   TMemoUlf.wmChar (var Msg: TMessage);
-const
-  MethodName = 'wmChar';
+procedure   TMemoUlf.KeyDown (var Key: Word; Shift: TShiftState);
 begin
-  if (Msg.wParam < 32) and (EatNextKey) then begin
-    Msg.wParam := 0;
-    Msg.lParam := 0;
-    Msg.Result := 0;
+  // Ctrl+Shift+letter enters a control character in the notation ^X
+  if (Key >= Ord ('A')) and (Key <= Ord ('Z')) and (ssCtrl in Shift) and (ssShift in Shift) and (not (ssAlt in Shift)) then begin
+    SelText := '^' + Chr (Key);
+    Key := 0;
   end else begin
-    inherited;
+    inherited KeyDown (Key, Shift);
   end;
-  EatNextKey := false;
 end;
-
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-procedure Register;
-begin
-  RegisterComponents('Paxon', [TMemoUlf]);
-end;
-
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 end.
-

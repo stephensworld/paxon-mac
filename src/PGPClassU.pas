@@ -12,12 +12,14 @@
 
 unit PGPClassU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, PGPApiU, Classes, InterfacesU;
+  LCLIntf, LCLType, PaxWin, PGPApiU, Classes, InterfacesU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -61,8 +63,7 @@ implementation
 
 
 uses
-  DebOutU, SysUtils, Dialogs, GlobalU, ConfigU, SoundsU, SoundsConstsU,
-  UnhandledExceptionU;
+  DebOutU, SysUtils, Dialogs, GlobalU, ConfigU, SoundsU, SoundsConstsU, UnhandledExceptionU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -317,7 +318,7 @@ procedure   TPGP.SignatureEvent (SignatureData: TPGPEventSignatureData);
 const
   MethodName = 'SignatureEvent';
 
-resourcestring
+const
   SSignatureNotChecked = 'Die Unterschrift wurde nicht überprüft.';
   SUnknownKey = 'Unbekannt (ID=%s)';
   SValidityUnknown = 'Die Echtheit des Unterzeichnerschlüssels ist unbekannt.';
@@ -589,7 +590,7 @@ end;
 
 
 procedure   TPGP.DoCheckSignature (Data: PChar; Len: Integer);
-resourcestring
+const
   SShareError = 'Die Schlüssel können nicht zum Schlüsselbund hinzugefügt werden,'#13
               + 'da eine andere Anwendung (z.B. PGPKeys) auf diesen zugreift.';
   SKeysAdded = 'Folgende Schlüssel wurden dem Schlüsselring hinzugefügt:';

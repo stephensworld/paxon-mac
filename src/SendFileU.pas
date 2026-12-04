@@ -12,12 +12,14 @@
 
 unit SendFileU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, SysUtils, Classes, InterfacesU, GlobalU, SyncObjs, PublisherU;
+  LCLIntf, LCLType, PaxWin, SysUtils, Classes, InterfacesU, GlobalU, SyncObjs, PublisherU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -129,7 +131,7 @@ implementation
 
 
 uses
-  Messages, DebOutU, FileStreamUlfU, StrUtils;
+  LMessages, Messages, DebOutU, FileStreamUlfU, StrUtils;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

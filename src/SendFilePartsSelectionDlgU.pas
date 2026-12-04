@@ -12,13 +12,14 @@
 
 unit SendFilePartsSelectionDlgU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, CheckLst, ComCtrls, Menus, FormU;
+  LCLIntf, LCLType, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, CheckLst, ComCtrls, Menus, FormU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -45,14 +46,14 @@ type
 implementation
 
 
-{$R *.DFM}
+{$R *.dfm}
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 function    TSendFilePartsSelectionDlg.Execute (FileNameStr: String; var PartItems: array of Boolean): Boolean;
-resourcestring
+const
   SListItem = 'Teil %0:3.3d (.B%0:2.2x)';
 var
   N: Integer;

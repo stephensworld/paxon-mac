@@ -12,14 +12,14 @@
 
 unit ConnectionDidaditSendU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, Messages,
-  GlobalU, MD5U, InterfacesU, SendFileU, ConnectionAbstractU,
-  QueueU, ConnectionDidaditU;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, LMessages, Messages, GlobalU, MD5U, InterfacesU, SendFileU, ConnectionAbstractU, QueueU, ConnectionDidaditU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -535,7 +535,7 @@ procedure   TConnectionDidaditSend.Terminated (Why: TWhyTerminated);
 const
   MethodName = 'Terminated';
 
-resourcestring
+const
   SDidaditSendOK = 'Didadit-Senden ok.';
   SDidaditSendAbort = 'Didadit-Senden abgebrochen.';
 

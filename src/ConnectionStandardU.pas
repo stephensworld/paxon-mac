@@ -12,13 +12,14 @@
 
 unit ConnectionStandardU;
 
+{$mode delphi}{$H+}
+
 
 interface
 
 
 uses
-  Classes, Windows, SysUtils, Messages, GlobalU,
-  InterfacesU, SendFileU, ConnectionAbstractU, PGPCheckU, RegexU;
+  Classes, LCLIntf, LCLType, PaxWin, SysUtils, LMessages, Messages, GlobalU, InterfacesU, SendFileU, ConnectionAbstractU, PGPCheckU, RegexU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -64,10 +65,7 @@ implementation
 
 
 uses
-  DebOutU, Connection7PlusReceiveU, ConnectionGoTextReceiveU, ConnectionAutobinReceiveU,
-  MD5U, ConnectionTextSendU, ConnectionAutobinSendU, ConnectionDidaditSendU,
-  ConnectionDidaditReceiveU, FileStreamUlfU, StationDatabaseU, ConfigU,
-  BoxListU, DateUtils;
+  DebOutU, Connection7PlusReceiveU, ConnectionGoTextReceiveU, ConnectionAutobinReceiveU, MD5U, ConnectionTextSendU, ConnectionAutobinSendU, ConnectionDidaditSendU, ConnectionDidaditReceiveU, FileStreamUlfU, StationDatabaseU, ConfigU, BoxListU, DateUtils;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -143,7 +141,7 @@ procedure   TConnectionStandard.ReceiveData;
 const
   MethodName = 'ReceiveData';
 
-resourcestring
+const
   SNoRemote = 'Keine Auswertung von Fernsteuerbefehlen.';
 
 var
@@ -676,7 +674,7 @@ const
   MethodName = 'PasswordBaycom';
   RandomStringLength = 67;
 
-resourcestring
+const
   STooManyValues = 'Passwort-Prompt enthält zu viele Positionen.';
   SInvalidChars = 'Passwort-Prompt enthält ungültige Zeichen.';
   STooShort = 'Gespeichertes Passwort zu kurz.';
@@ -812,7 +810,7 @@ procedure   TConnectionStandard.PasswordDieBox (Prompt: String);
 const
   MethodName = 'PasswordDieBox';
   RandomStringLength = 67;
-resourcestring
+const
   SNotLength1620 = 'Das in der Datenbank gespeicherte Passwort hat nicht die erforderliche Länge von 1620 Zeichen.';
 var
   RegExpr: TRegex;
