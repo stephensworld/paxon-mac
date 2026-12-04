@@ -460,7 +460,7 @@ begin
       OpenDialog.FilterIndex := 1;
       OpenDialog.Options := [ofEnableSizing, ofHideReadOnly];
       OpenDialog.Title := SOpenDialogTitle;
-      OpenDialog.InitialDir := ExtractFilePath (Forms.Application.ExeName) + 'Sound';
+      OpenDialog.InitialDir := ProgramResourcePath + 'Sound';
       if (OpenDialog.Execute) then begin
         SoundWaveEdit.Text := OpenDialog.FileName;
       end;
@@ -506,13 +506,15 @@ var
   // Saving stores paths relative to the scheme file where possible; a path on
   // another drive or share stays absolute and must not be prefixed.
   function    SchemeFileName (const aName: String): String;
+  var
+    N: String;
   begin
-    if (ExtractFileDrive (aName) <> '') then begin
-      Result := aName;
-    end else if (aName[1] = '\') then begin
-      Result := ExtractFileDrive (FilePath) + aName;
+    // the supplied schemes were written on Windows
+    N := StringReplace (aName, '\', PathDelim, [rfReplaceAll]);
+    if (N[1] = PathDelim) then begin
+      Result := N;
     end else begin
-      Result := IncludeTrailingPathDelimiter (FilePath) + aName;
+      Result := IncludeTrailingPathDelimiter (FilePath) + N;
     end;
     Result := ExpandFileName (Result);
   end;
@@ -529,7 +531,7 @@ begin
     OpenDialog.Title := SLoadDialogTitle;
     // User-defined sound schemes are in the application data folder, the supplied ones in the program folder
     S := ApplicationDataPath + 'Sound';
-    if (not DirectoryExists (S)) then S := ExtractFilePath (Forms.Application.ExeName) + 'Sound';
+    if (not DirectoryExists (S)) then S := ProgramResourcePath + 'Sound';
     OpenDialog.InitialDir := S;
     B := (OpenDialog.Execute);
     FileName := OpenDialog.FileName;

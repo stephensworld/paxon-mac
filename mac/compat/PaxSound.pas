@@ -41,45 +41,95 @@ implementation
 uses
   SysUtils, CocoaAll;
 
+// NSSound is used in the main thread only: a thread that has played a sound itself
+// brings the program down when it ends. Other threads hand their request to the
+// main thread and wait there for the sound to end.
+type
+  TSoundPlayer = objcclass (NSObject)
+    FileName: NSString;       // in: the file to play, or
+    Data: NSData;             // in: the sound itself
+    Sound: NSSound;           // out: the playing sound, nil if it could not be played
+    Duration: Integer;        // out: ms
+    procedure start (Sender: id); message 'start:';
+    procedure finish (Sender: id); message 'finish:';
+  end;
+
 var
   AsyncSound: NSSound = nil;    // main thread only
 
 
-procedure   WaitFor (Snd: NSSound; MaxTime: Integer);
-var
-  T: Integer;
+procedure   TSoundPlayer.start (Sender: id);
 begin
-  T := 0;
-  while (Snd.isPlaying) and (T < MaxTime) do begin
-    Sleep (5);
-    Inc (T, 5);
+  if (Data <> nil) then Sound := NSSound.alloc.initWithData (Data)
+  else Sound := NSSound.alloc.initWithContentsOfFile_byReference (FileName, true);
+  if (Sound = nil) then exit;
+  Duration := Round (Sound.duration * 1000);
+  if (not Sound.play) then begin
+    Sound.release;
+    Sound := nil;
   end;
+end;
+
+
+procedure   TSoundPlayer.finish (Sender: id);
+begin
+  if (Sound <> nil) then begin
+    Sound.stop;
+    Sound.release;
+    Sound := nil;
+  end;
+end;
+
+
+procedure   StopAsync (Sender: id);
+begin
+  if (AsyncSound <> nil) then begin
+    AsyncSound.stop;
+    AsyncSound.release;
+    AsyncSound := nil;
+  end;
+end;
+
+
+// Plays and waits for the end (Wait) or keeps the sound as the asynchronous one,
+// which only the main thread may ask for.
+function    Play (FileName: NSString; Data: NSData; Wait: Boolean; MaxTime: Integer): Boolean;
+var
+  P: TSoundPlayer;
+  Main: Boolean;
+begin
+  Main := NSThread.currentThread.isMainThread;
+  P := TSoundPlayer.alloc.init;
+  P.FileName := FileName;
+  P.Data := Data;
+  if (Main) then P.start (nil) else P.performSelectorOnMainThread_withObject_waitUntilDone (objcselector ('start:'), nil, true);
+  Result := (P.Sound <> nil);
+  if (Result) then begin
+    if (Wait) then begin
+      if (MaxTime <= 0) or (P.Duration < MaxTime) then MaxTime := P.Duration;
+      Sleep (MaxTime);
+      if (Main) then P.finish (nil) else P.performSelectorOnMainThread_withObject_waitUntilDone (objcselector ('finish:'), nil, true);
+    end else begin
+      AsyncSound := P.Sound;
+    end;
+  end;
+  P.release;
 end;
 
 
 function    PlaySound (FileName: PChar; Module: PtrUInt; Flags: Cardinal): Boolean;
 var
   Pool: NSAutoreleasePool;
-  Snd: NSSound;
+  Async: Boolean;
 begin
   Result := false;
   Pool := NSAutoreleasePool.alloc.init;
   try
-    if ((Flags and SND_ASYNC) <> 0) and (AsyncSound <> nil) then begin
-      AsyncSound.stop;
-      AsyncSound.release;
-      AsyncSound := nil;
-    end;
+    // asynchronous sounds are those of the dialogs, in the main thread
+    Async := ((Flags and SND_ASYNC) <> 0) and (NSThread.currentThread.isMainThread);
+    if (Async) then StopAsync (nil);
     if (FileName = nil) or (FileName^ = #0) then exit;
-    Snd := NSSound.alloc.initWithContentsOfFile_byReference (NSString.stringWithUTF8String (FileName), true);
-    if (Snd = nil) then exit;
-    Result := Snd.play;
-    if ((Flags and SND_ASYNC) <> 0) then begin
-      AsyncSound := Snd;
-    end else begin
-      if (Result) then WaitFor (Snd, Round (Snd.duration * 1000) + 500);
-      Snd.release;
-    end;
+    Result := Play (NSString.stringWithUTF8String (FileName), nil, not Async, 0);
   finally
     Pool.release;
   end;
@@ -112,7 +162,6 @@ type
   end;
 var
   Pool: NSAutoreleasePool;
-  Snd: NSSound;
   B: array of Byte;
   H: THeader;
   I, N, Half: Integer;
@@ -134,14 +183,7 @@ begin
   end;
   Pool := NSAutoreleasePool.alloc.init;
   try
-    Snd := NSSound.alloc.initWithData (NSData.dataWithBytes_length (@B[0], Length (B)));
-    if (Snd <> nil) then begin
-      if (Snd.play) then WaitFor (Snd, Duration + 200) else Sleep (Duration);
-      Snd.stop;
-      Snd.release;
-    end else begin
-      Sleep (Duration);
-    end;
+    if (not Play (nil, NSData.dataWithBytes_length (@B[0], Length (B)), true, Duration)) then Sleep (Duration);
   finally
     Pool.release;
   end;

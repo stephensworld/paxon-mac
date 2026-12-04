@@ -12,6 +12,7 @@ cp build/Paxon "$APP/Contents/MacOS/Paxon"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 cp ../LICENSE.md "$APP/Contents/Resources/LICENSE.md"
 cp ../src/VCL/tbxthemes/LICENSE "$APP/Contents/Resources/LICENSE-TBX.txt"
+cp -R ../src/Sound "$APP/Contents/Resources/Sound"
 
 # Symbol: größtes Bild der Windows-Symboldatei, auf die Größen von macOS gebracht
 ICONSET=build/Paxon.iconset

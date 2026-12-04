@@ -141,7 +141,7 @@ begin
   assert (not assigned (ChannelList));
   ChannelList := self;
 
-  FTextBufferPath := 'Text Buffers\';
+  FTextBufferPath := 'Text Buffers' + PathDelim;
 
   FCurrentChannelNo := 1;
 

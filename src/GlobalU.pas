@@ -156,6 +156,11 @@ function    CreateIncompleteFile (MD5: String): String; overload;
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
+// The folder of the files supplied with the program (sounds): in an application
+// bundle its Resources folder, otherwise the folder of the program
+function    ProgramResourcePath: String;
+
+
 implementation
 
 
@@ -265,6 +270,16 @@ begin
   end else begin
     result := Call;
   end;
+end;
+
+
+function    ProgramResourcePath: String;
+var
+  S: String;
+begin
+  Result := ExtractFilePath (ParamStr (0));
+  S := ExpandFileName (Result + '../Resources/');
+  if (ExtractFileName (ExcludeTrailingPathDelimiter (Result)) = 'MacOS') and (DirectoryExists (S)) then Result := S;
 end;
 
 

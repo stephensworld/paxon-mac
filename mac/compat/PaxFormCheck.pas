@@ -27,7 +27,7 @@ procedure   InstallSnapshot;
 implementation
 
 uses
-  ExtCtrls, Graphics, Controls, Menus, LCLProc, PaxCtrls;
+  ExtCtrls, Graphics, Controls, Menus, LCLProc, LCLIntf, PaxCtrls, PaxSound;
 
 type
   TSnapshot = class
@@ -67,6 +67,35 @@ begin
 end;
 
 
+// PAXON_SOUNDTEST=<sound file>: plays it and a tone as the program does, from a thread
+type
+  TSoundTest = class (TThread)
+    procedure   Execute; override;
+  end;
+
+var
+  SoundResult: String = '';
+
+procedure   TSoundTest.Execute;
+var
+  T: QWord;
+  B: Boolean;
+  R: String;
+begin
+  try
+  T := GetTickCount64;
+  B := PlaySound (PChar (GetEnvironmentVariable ('PAXON_SOUNDTEST')), 0, SND_SYNC or SND_FILENAME or SND_NODEFAULT);
+  R := 'file: ' + BoolToStr (B, true) + ' ' + IntToStr (GetTickCount64 - T) + ' ms';
+  T := GetTickCount64;
+  Tone (523, 80);
+  Tone (698, 80);
+  SoundResult := R + ', tones: ' + IntToStr (GetTickCount64 - T) + ' ms';
+  except
+    on E: Exception do SoundResult := 'EXCEPTION ' + E.ClassName + ': ' + E.Message;
+  end;
+end;
+
+
 // PAXON_MENU=1: lists the native menu of the main form
 procedure   DumpMenu (M: TMenuItem; const Indent: String);
 var
@@ -89,8 +118,20 @@ var
 begin
   Inc (Ticks);
   if (Ticks = 1) and (GetEnvironmentVariable ('PAXON_ACTION') <> '') then Application.QueueAsyncCall (RunAction, 0);
+  if (SoundResult <> '') then begin
+    WriteLn (StdErr, 'SOUND ', SoundResult);
+    Flush (StdErr);
+    SoundResult := '';
+  end;
+  if (Ticks = 2) and (GetEnvironmentVariable ('PAXON_SOUNDTEST') <> '') then begin
+    with TSoundTest.Create (true) do begin
+      FreeOnTerminate := true;
+      Start;
+    end;
+  end;
   if (Ticks = 2) and (GetEnvironmentVariable ('PAXON_MENU') <> '') then begin
     if (Application.MainForm.Menu = nil) then WriteLn (StdErr, 'MENU none') else DumpMenu (Application.MainForm.Menu.Items, '');
+    Flush (StdErr);
   end;
   if (Ticks = 3) and (GetEnvironmentVariable ('PAXON_TAB') <> '') then begin
     for I := 0 to Screen.FormCount - 1 do begin
