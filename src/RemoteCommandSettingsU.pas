@@ -19,7 +19,7 @@ interface
 
 
 uses
-  LCLIntf, LCLType, Types, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, SettingsU, RemoteCommandsFormU, Buttons, ExtCtrls, PanelUlfU;
+  LCLIntf, LCLType, Types, PaxWin, LMessages, Messages, SysUtils, FormU, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, SettingsU, RemoteCommandsFormU, Buttons, ExtCtrls, PanelUlfU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -70,14 +70,13 @@ begin
   DisableAlign;
 
   RemoteCommandsForm := TRemoteCommandsForm.create (self);
-  RemoteCommandsForm.ClientWidth := ClientWidth - 12;
-  RemoteCommandsForm.ClientHeight := ClientHeight - 51;
+  SetFormClientSize (RemoteCommandsForm, ClientWidth - MacPx (12), ClientHeight - MacPx (51));
 
   for I := 0 to RemoteCommandsForm.ControlCount - 1 do begin
     C := RemoteCommandsForm.Controls[0];
     C.Parent := self;
-    C.Left := C.Left + 6;
-    C.Top := C.Top + 6;
+    C.Left := C.Left + MacPx (6);
+    C.Top := C.Top + MacPx (6);
   end;
 
   EnableAlign;

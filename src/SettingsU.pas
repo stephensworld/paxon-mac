@@ -162,8 +162,7 @@ begin
 
     TabForm[Index] := TabFormClass[Index].create (self);
 
-    TabForm[Index].ClientWidth  := Tab.ClientWidth;
-    TabForm[Index].ClientHeight := Tab.ClientHeight;
+    SetFormClientSize (TabForm[Index], Tab.ClientWidth, Tab.ClientHeight);
 
     Forms.Application.ProcessMessages;
 

@@ -19,7 +19,7 @@ interface
 
 
 uses
-  LCLIntf, LCLType, Types, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, SettingsU, ExtCtrls, ComCtrls, SoundsFormU, Buttons, PanelUlfU, PaxCtrls;
+  LCLIntf, LCLType, Types, PaxWin, LMessages, Messages, SysUtils, FormU, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, SettingsU, ExtCtrls, ComCtrls, SoundsFormU, Buttons, PanelUlfU, PaxCtrls;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -80,14 +80,13 @@ begin
   DisableAlign;
 
   SoundsForm := TSoundsForm.create (self);
-  SoundsForm.ClientWidth := ClientWidth - 12;
-  SoundsForm.ClientHeight := ClientHeight - 51;
+  SetFormClientSize (SoundsForm, ClientWidth - MacPx (12), ClientHeight - MacPx (51));
 
   for I := 0 to SoundsForm.ControlCount - 1 do begin
     C := SoundsForm.Controls[0];
     C.Parent := self;
-    C.Left := C.Left + 6;
-    C.Top := C.Top + 6;
+    C.Left := C.Left + MacPx (6);
+    C.Top := C.Top + MacPx (6);
   end;
 
   EnableAlign;

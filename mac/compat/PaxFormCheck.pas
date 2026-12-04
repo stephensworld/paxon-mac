@@ -27,7 +27,7 @@ procedure   InstallSnapshot;
 implementation
 
 uses
-  ExtCtrls, Graphics, Controls;
+  ExtCtrls, Graphics, Controls, PaxCtrls;
 
 type
   TSnapshot = class
@@ -52,6 +52,21 @@ begin
 end;
 
 
+// PAXON_TAB=<n>: shows page n of the first page control of every other form
+procedure   SelectTab (W: TWinControl; N: Integer);
+var
+  I: Integer;
+begin
+  for I := 0 to W.ControlCount - 1 do begin
+    if (W.Controls[I] is TPageControl) then begin
+      with TPageControl (W.Controls[I]) do if (N < PageCount) then SelectPage (Pages[N]);
+      exit;
+    end;
+    if (W.Controls[I] is TWinControl) then SelectTab (TWinControl (W.Controls[I]), N);
+  end;
+end;
+
+
 procedure   TSnapshot.Tick (Sender: TObject);
 var
   I: Integer;
@@ -61,6 +76,18 @@ var
 begin
   Inc (Ticks);
   if (Ticks = 1) and (GetEnvironmentVariable ('PAXON_ACTION') <> '') then Application.QueueAsyncCall (RunAction, 0);
+  if (Ticks = 3) and (GetEnvironmentVariable ('PAXON_TAB') <> '') then begin
+    for I := 0 to Screen.FormCount - 1 do begin
+      F := Screen.Forms[I];
+      if (F.Visible) and (F <> Application.MainForm) then begin
+        try
+          SelectTab (F, StrToIntDef (GetEnvironmentVariable ('PAXON_TAB'), 0));
+        except
+          on E: Exception do WriteLn (StdErr, 'EXCEPTION TAB ', E.ClassName, ': ', E.Message);
+        end;
+      end;
+    end;
+  end;
   for I := 0 to Screen.FormCount - 1 do begin
     F := Screen.Forms[I];
     if (not F.Visible) then continue;
@@ -70,7 +97,7 @@ begin
         Png := TPortableNetworkGraphic.Create;
         try
           Png.Assign (Bmp);
-          Png.SaveToFile (Path + F.Name + '.png');
+          Png.SaveToFile (Path + F.Name + GetEnvironmentVariable ('PAXON_TAB') + '.png');
         finally
           Png.Free;
         end;

@@ -38,6 +38,15 @@ type
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
+// A form whose controls are moved into another window is never shown, and the LCL
+// lays out only what is visible: this gives it its size and moves its controls by
+// their anchors at once.
+procedure   SetFormClientSize (F: TCustomForm; W, H: Integer);
+
+// A length of the Windows layout in the enlarged layout of macOS
+function    MacPx (N: Integer): Integer;
+
+
 implementation
 
 uses
@@ -110,6 +119,70 @@ begin
   if (C is TWinControl) then begin
     for I := 0 to TWinControl (C).ControlCount - 1 do ReleaseAnchors (TWinControl (C).Controls[I], List);
   end;
+end;
+
+
+function    MacPx (N: Integer): Integer;
+begin
+  Result := MulDiv (N, MacScale, 100);
+end;
+
+
+procedure   GrowChildren (W: TWinControl; DX, DY: Integer);
+var
+  I, L, T, CW, CH: Integer;
+  C: TControl;
+  A: TAnchors;
+begin
+  for I := 0 to W.ControlCount - 1 do begin
+    C := W.Controls[I];
+    if (C is TTabSheet) then begin
+      GrowChildren (TWinControl (C), DX, DY);
+      continue;
+    end;
+    case C.Align of
+      alNone: A := C.Anchors;
+      alTop: A := [akLeft, akTop, akRight];
+      alBottom: A := [akLeft, akRight, akBottom];
+      alLeft: A := [akLeft, akTop, akBottom];
+      alRight: A := [akTop, akRight, akBottom];
+      alClient: A := [akLeft, akTop, akRight, akBottom];
+      else A := [akLeft, akTop];
+    end;
+    L := C.Left; T := C.Top; CW := C.Width; CH := C.Height;
+    if (akRight in A) then begin
+      if (akLeft in A) then Inc (CW, DX) else Inc (L, DX);
+    end;
+    if (akBottom in A) then begin
+      if (akTop in A) then Inc (CH, DY) else Inc (T, DY);
+    end;
+    if (CW < 0) then CW := 0;
+    if (CH < 0) then CH := 0;
+    if (C is TWinControl) then GrowChildren (TWinControl (C), CW - C.Width, CH - C.Height);
+    C.SetBounds (L, T, CW, CH);
+  end;
+end;
+
+
+procedure   SetFormClientSize (F: TCustomForm; W, H: Integer);
+var
+  List: TAnchorList;
+  I, DX, DY: Integer;
+begin
+  DX := W - F.ClientWidth;
+  DY := H - F.ClientHeight;
+  if (DX = 0) and (DY = 0) then exit;
+  F.DisableAlign;
+  try
+    GrowChildren (F, DX, DY);
+    SetLength (List, 0);
+    for I := 0 to F.ControlCount - 1 do ReleaseAnchors (F.Controls[I], List);
+    F.ClientWidth := W;
+    F.ClientHeight := H;
+  finally
+    F.EnableAlign;
+  end;
+  for I := 0 to High (List) do List[I].Control.Anchors := List[I].Anchors;
 end;
 
 

@@ -146,8 +146,7 @@ var
 
     aParent.DisableAlign;
 
-    aForm.ClientWidth  := aParent.ClientWidth - 12;
-    aForm.ClientHeight := aParent.ClientHeight - 10;
+    SetFormClientSize (aForm, aParent.ClientWidth - MacPx (12), aParent.ClientHeight - MacPx (10));
 
     Forms.Application.ProcessMessages;
 
@@ -162,8 +161,8 @@ var
 
     for I := 0 to N - 1 do begin
       A[I].Parent := aParent;
-      A[I].Left := A[I].Left + 6;
-      A[I].Top := A[I].Top + 3;
+      A[I].Left := A[I].Left + MacPx (6);
+      A[I].Top := A[I].Top + MacPx (3);
     end;
 
     aParent.EnableAlign;

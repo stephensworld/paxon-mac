@@ -19,7 +19,7 @@ interface
 
 
 uses
-  LCLIntf, LCLType, Types, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, SettingsU, TextsFormU, Buttons, ExtCtrls, PanelUlfU;
+  LCLIntf, LCLType, Types, PaxWin, LMessages, Messages, SysUtils, FormU, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, SettingsU, TextsFormU, Buttons, ExtCtrls, PanelUlfU;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -70,14 +70,13 @@ begin
   DisableAlign;
 
   TextsForm := TTextsForm.create (self);
-  TextsForm.ClientWidth := ClientWidth - 12;
-  TextsForm.ClientHeight := ClientHeight - 48;
+  SetFormClientSize (TextsForm, ClientWidth - MacPx (12), ClientHeight - MacPx (48));
 
   for I := 0 to TextsForm.ControlCount - 1 do begin
     C := TextsForm.Controls[0];
     C.Parent := self;
-    C.Left := C.Left + 6;
-    C.Top := C.Top + 6;
+    C.Left := C.Left + MacPx (6);
+    C.Top := C.Top + MacPx (6);
   end;
 
   EnableAlign;
