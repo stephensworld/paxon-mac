@@ -21,6 +21,6 @@
     </SearchPaths>
     <Parsing><SyntaxOptions><SyntaxMode Value="Delphi"/></SyntaxOptions></Parsing>
     <Linking><Debugging><DebugInfoType Value="dsDwarf2Set"/></Debugging></Linking>
-    <Other><CustomOptions Value="-k-ld_classic -dPAXON_MAC -vm5024,5023,4055,4056,4082,5057,5058,5091,5092,5093,5094,6058,3124,3123,4079,4080,4081"/></Other>
+    <Other><CustomOptions Value="-gl -k-ld_classic -dPAXON_MAC -vm5024,5023,5057,5058,5091,5092,5093,5094,6058,3124,3123,4079,4080,4081"/></Other>
   </CompilerOptions>
 </CONFIG>

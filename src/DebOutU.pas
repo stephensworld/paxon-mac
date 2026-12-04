@@ -55,19 +55,23 @@ implementation
 const
   wm_DebugMonitor = wm_user + $4091;
 
+var
+  DeboutLock: TRTLCriticalSection;
+
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 procedure   InitDebug;
 begin
-{$IFDEF PAXON_DEBUG}
-  DeboutHandle := FindWindow (nil, 'Paxon DebugMonitor');
-  if (DeboutHandle <> 0) then begin
-    SendMessage (DeboutHandle, WM_DEBUGMONITOR, 1, 0);
-  end;
+{$IFDEF PAXON_MAC}
+  // macOS: the debug output goes to stderr if the environment variable PAXON_DEBUG is set
+  InitCriticalSection (DeboutLock);
+  if (GetEnvironmentVariable ('PAXON_DEBUG') <> '') then DeboutHandle := 1 else DeboutHandle := 0;
   DeboutOrigin := GetTickCount;
   DebOut (FormatDateTime ('dddddd tt', Now));
+  // to translate the addresses of a backtrace (atos): where this routine was loaded
+  DebOut ('ADDRREF ' + IntToHex (PtrUInt (@InitDebug), 16));
 {$ELSE}
   DeboutHandle := 0;
   DeboutOrigin := 0;
@@ -76,15 +80,14 @@ end;
 
 
 procedure   Debout (Text: String);
-{$IFDEF PAXON_DEBUG}
+{$IFDEF PAXON_MAC}
 var
-  CopyDataStruct: TCopyDataStruct;
   I, L: Integer;
   T, U: String;
-  D: DWord;
+  D: TThreadID;
 {$ENDIF}
 begin
-{$IFDEF PAXON_DEBUG}
+{$IFDEF PAXON_MAC}
 
   if (DeboutHandle = 0) then exit;
 
@@ -106,18 +109,22 @@ begin
   if (Text <> #13) then begin
     I := GetTickCount - DeboutOrigin;
     D := GetCurrentThreadID;
-    if (D = MainThreadID) then U := '  main  ' else U := IntToHex (D, 8);
+    if (D = MainThreadID) then U := '  main  ' else U := IntToHex (PtrUInt (D) and $FFFFFFFF, 8);
     T := Format ('%5u.%.3u [%8s] ', [I div 1000, I mod 1000, U]) + Text;
   end else begin
     T := #13;
   end;
 
-  with CopyDataStruct do begin
-    dwData := 0;
-    cbData := Length (T);
-    lpData := PChar(T);
+  EnterCriticalSection (DeboutLock);
+  try
+    {$I-}
+    Write (StdErr, StringReplace (T, #13, LineEnding, [rfReplaceAll]));
+    Flush (StdErr);
+    IOResult;
+    {$I+}
+  finally
+    LeaveCriticalSection (DeboutLock);
   end;
-  SendMessage (DeboutHandle, wm_copydata, 0, Integer(@CopyDataStruct));
 
 {$ENDIF}
 end;
@@ -125,7 +132,7 @@ end;
 
 procedure   DebOut (Text: string; const Args: array of const); overload;
 begin
-{$IFDEF PAXON_DEBUG}
+{$IFDEF PAXON_MAC}
   if (DeboutHandle = 0) then exit;
   DebOut (Format (Text, Args));
 {$ENDIF}
@@ -134,7 +141,7 @@ end;
 
 procedure   Debout (Obj: TObject; Text: String);
 begin
-{$IFDEF PAXON_DEBUG}
+{$IFDEF PAXON_MAC}
   if (DeboutHandle = 0) then exit;
   DebOut (Obj.ClassName + ': ' + Text);
 {$ENDIF}
@@ -143,7 +150,7 @@ end;
 
 procedure   DebOut (Obj: TObject; Text: string; const Args: array of const); overload;
 begin
-{$IFDEF PAXON_DEBUG}
+{$IFDEF PAXON_MAC}
   if (DeboutHandle = 0) then exit;
   DebOut (Obj, Format (Text, Args));
 {$ENDIF}
@@ -151,12 +158,12 @@ end;
 
 
 procedure   DebOut (Obj: TObject; Method: string; Text: string);
-{$IFDEF PAXON_DEBUG}
+{$IFDEF PAXON_MAC}
 var
   S: string;
 {$ENDIF}
 begin
-{$IFDEF PAXON_DEBUG}
+{$IFDEF PAXON_MAC}
   if (DeboutHandle = 0) then exit;
   S := Obj.ClassName + '.' + Method;
   if Text <> '' then S := S + ': ' + Text;
@@ -167,7 +174,7 @@ end;
 
 procedure   DebOut (Obj: TObject; Method: string; Text: string; const Args: array of const); overload;
 begin
-{$IFDEF PAXON_DEBUG}
+{$IFDEF PAXON_MAC}
   if (DeboutHandle = 0) then exit;
   DebOut (Obj, Method, Format (Text, Args));
 {$ENDIF}

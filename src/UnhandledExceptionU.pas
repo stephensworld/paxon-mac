@@ -194,6 +194,8 @@ begin
     DebOut (T);
     DebOut ('-------------------------------------------------------------------');
     DebOut ('');
+    // where it happened; only inside an except block there is something to dump
+    if (GetEnvironmentVariable ('PAXON_DEBUG') <> '') and (ExceptObject <> nil) then DumpExceptionBackTrace (StdErr);
   except;
   end;
 

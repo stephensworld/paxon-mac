@@ -123,7 +123,7 @@ type
     function    SetTimeouts (aResync: Boolean): Boolean; virtual; abstract;
     procedure   UpdateParamText; virtual; abstract;
 
-    function    ThreadMessage (aMsg: Cardinal; aWParam, aLParam: Integer): Boolean;
+    function    ThreadMessage (aMsg: Cardinal; aWParam: WPARAM; aLParam: LPARAM): Boolean;
 
   public
 
@@ -2756,7 +2756,7 @@ begin
       ExpiryDate := GetTickCount + 8000;
 
       Debout (self, MethodName, 'Sende msg_connect...');
-      if (not ThreadMessage (msg_connect, Integer(ExpiryDate), Integer(RecConnect))) then begin
+      if (not ThreadMessage (msg_connect, WPARAM (ExpiryDate), LPARAM (RecConnect))) then begin
         Debout (self, MethodName, 'msg_connect nicht zugestellt.');
         RecConnectRelease (RecConnect); // the message's reference
         ExpiryDate := GetTickCount;
@@ -3071,7 +3071,7 @@ begin
 end;
 
 
-function    THostmodeDevice.ThreadMessage (aMsg: Cardinal; aWParam, aLParam: Integer): Boolean;
+function    THostmodeDevice.ThreadMessage (aMsg: Cardinal; aWParam: WPARAM; aLParam: LPARAM): Boolean;
 var
   T: TDeviceThread;
 begin
@@ -3564,7 +3564,7 @@ begin
   P.Dest := aDestination;
   P.Text := aText;
   P.Port := aRadioChannel.Handle;
-  result := ThreadMessage (msg_uiframe, 0, Integer(P));
+  result := ThreadMessage (msg_uiframe, 0, LPARAM (P));
   if (not result) then Dispose (P);
 end;
 

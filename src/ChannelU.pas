@@ -584,7 +584,7 @@ end;
 function    TChannel.WriteOutput (aTextColor: Integer; const aText: String): Integer;
 begin
   SaveOutput (aText);
-  result := SendMessage (SyncWindow, WM_SYNC_OUTPUT, MakeLong (aTextColor, 0), Integer(Pointer(aText)));
+  result := SendMessage (SyncWindow, WM_SYNC_OUTPUT, MakeLong (aTextColor, 0), LPARAM (Pointer(aText)));
 end;
 
 
@@ -712,7 +712,7 @@ begin
     dt_pgp:     Color :=  8;
     else        Color :=  9;
   end;
-  SendMessage (SyncWindow, WM_SYNC_OUTPUT, Color, Integer(Pointer(aText)));
+  SendMessage (SyncWindow, WM_SYNC_OUTPUT, Color, LPARAM (Pointer(aText)));
 end;
 
 
@@ -721,12 +721,12 @@ begin
   SaveOutput (#13 + aHeader + #13 + aText);
   FOutputCriticalSection.Enter;
   if (Sent) then begin
-    SendMessage (SyncWindow, WM_SYNC_OUTPUT, 1, Integer(Pointer(aHeader + #13)));
+    SendMessage (SyncWindow, WM_SYNC_OUTPUT, 1, LPARAM (Pointer(aHeader + #13)));
   end else begin
-    SendMessage (SyncWindow, WM_SYNC_OUTPUT, 10, Integer(Pointer(aHeader + #13)));
+    SendMessage (SyncWindow, WM_SYNC_OUTPUT, 10, LPARAM (Pointer(aHeader + #13)));
   end;
   if (Length (aText) > 0) then begin
-    SendMessage (SyncWindow, WM_SYNC_OUTPUT, 5, Integer(Pointer(aText + #13)));
+    SendMessage (SyncWindow, WM_SYNC_OUTPUT, 5, LPARAM (Pointer(aText + #13)));
   end;
   FOutputCriticalSection.Leave;
 end;
@@ -832,7 +832,7 @@ begin
       if (not FSendFileDialog.Active) then begin
         SetWindowPos (FSendFileDialog.Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE);
         try
-          FSendFileDialog.SetFocus;
+          TryFocus (FSendFileDialog);
           FocusSet := true;
         except
         end;
@@ -843,14 +843,10 @@ begin
 
     if (not FocusSet) then begin
       if (MainWindow.Visible) and (not MainWindow.Active) then begin
-        MainWindow.SetFocus;
+        TryFocus (MainWindow);
       end;
       if (assigned (FInputEdit)) then begin
-        if (FInputEdit.CanFocus) then FInputEdit.SetFocus;
-        try
-          FInputEdit.SetFocus;
-        except
-        end;
+        TryFocus (FInputEdit);
       end;
     end;
 
@@ -985,7 +981,7 @@ end;
 procedure    TChannel.StatusText (const aText: String; ImageIndex: Integer);
 begin
   SaveOutput (#13 + aText);
-  SendMessage (SyncWindow, WM_SYNC_STATUSTEXT, MakeLong (15, ImageIndex), Integer(Pointer(aText)));
+  SendMessage (SyncWindow, WM_SYNC_STATUSTEXT, MakeLong (15, ImageIndex), LPARAM (Pointer(aText)));
 end;
 
 
@@ -1033,7 +1029,7 @@ begin
   DebOut (self, MethodName, 'Call %s MyCall %s', [V.Call, V.MyCall]);
 
   S := V.Call;
-  SendMessage (SyncWindow, WM_SYNC_BUTTONCAPTION, 0, Integer(Pointer(S)));
+  SendMessage (SyncWindow, WM_SYNC_BUTTONCAPTION, 0, LPARAM (Pointer(S)));
 
   E := V.StationDatabaseEntry;
 
@@ -1044,7 +1040,7 @@ begin
   end;
 
   S := Format ('%s'#13'%s: %s'#13'%s: %s|', [V.Path, SName, T, SType, StationTypeText(V.StationType)]);
-  SendMessage (SyncWindow, WM_SYNC_BUTTONHINT, 0, Integer(Pointer(S)));
+  SendMessage (SyncWindow, WM_SYNC_BUTTONHINT, 0, LPARAM (Pointer(S)));
 
   NotifySubscribers (nil);
 
@@ -1137,9 +1133,9 @@ begin
   end;
 
   S := '         ';
-  SendMessage (SyncWindow, WM_SYNC_BUTTONCAPTION, 0, Integer(Pointer(S)));
+  SendMessage (SyncWindow, WM_SYNC_BUTTONCAPTION, 0, LPARAM (Pointer(S)));
   S := '|';
-  SendMessage (SyncWindow, WM_SYNC_BUTTONHINT, 0, Integer(Pointer(S)));
+  SendMessage (SyncWindow, WM_SYNC_BUTTONHINT, 0, LPARAM (Pointer(S)));
 
   if (assigned (V)) then V.Status.ChannelRef := nil;
   StatusUpdate (true);
@@ -1225,12 +1221,12 @@ begin
       end else begin
         S := T[A];
       end;
-      SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 1, Integer(Pointer(S)));
+      SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 1, LPARAM (Pointer(S)));
 
     end else begin
 
       S := T[A];
-      SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 0, Integer(Pointer(S)));
+      SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 0, LPARAM (Pointer(S)));
 
       // Fetch only the file name under the lock. SendMessage waits for the
       // main thread, which in turn may wait for the lock in ActivateChannel/SaveChannelText.
@@ -1244,7 +1240,7 @@ begin
       finally
         FSaveCriticalSection.Leave;
       end;
-      SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 1, Integer(Pointer(S)));
+      SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 1, LPARAM (Pointer(S)));
 
     end;
 
@@ -1255,15 +1251,15 @@ begin
       S := V.MyCall;
     end else begin
       S := '';
-      SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 7, Integer(Pointer(S)));
+      SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 7, LPARAM (Pointer(S)));
     end;
-    SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 8, Integer(Pointer(S)));
+    SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 8, LPARAM (Pointer(S)));
 
   end else begin
 
     S := '';
     for N := 1 to 6 do begin
-      SendMessage (SyncWindow, WM_SYNC_STATUSLINE, N, Integer(Pointer(S)));
+      SendMessage (SyncWindow, WM_SYNC_STATUSLINE, N, LPARAM (Pointer(S)));
     end;
 
   end;
@@ -1504,7 +1500,7 @@ begin
 
       Key := 0;
       try
-        FConsole.SetFocus;
+        TryFocus (FConsole);
       except
       end;
 
@@ -1518,7 +1514,7 @@ begin
       Key := 0;
 
       try
-        FConsole.SetFocus;
+        TryFocus (FConsole);
       except
       end;
 
@@ -1545,7 +1541,7 @@ begin
 
       Key := 0;
       try
-        FInputEdit.SetFocus;
+        TryFocus (FInputEdit);
       except
       end;
 
@@ -1553,7 +1549,7 @@ begin
 
       Key := 0;
       try
-        FInputEdit.SetFocus;
+        TryFocus (FInputEdit);
       except
       end;
 
@@ -1653,11 +1649,7 @@ begin
     BoxList.free;
     BoxList := nil;
     if (assigned (FInputEdit)) then begin
-      if (FInputEdit.CanFocus) then FInputEdit.SetFocus;
-      try
-        FInputEdit.SetFocus;
-      except
-      end;
+      TryFocus (FInputEdit);
     end;
     FConsole.ScrollBottom;
   end;
@@ -1673,7 +1665,7 @@ begin
     // dropped on a channel whose dialog is already open: add instead of dropping it
     FSendFileDialog.AddText (aText);
     try
-      FSendFileDialog.SetFocus;
+      TryFocus (FSendFileDialog);
     except
     end;
   end;
@@ -1689,7 +1681,7 @@ begin
     // dropped on a channel whose dialog is already open: add instead of dropping them
     FSendFileDialog.AddFiles (aFiles);
     try
-      FSendFileDialog.SetFocus;
+      TryFocus (FSendFileDialog);
     except
     end;
   end;
@@ -1703,7 +1695,7 @@ begin
     FSendFileDialog.Execute (self);
   end else begin
     try
-      FSendFileDialog.SetFocus;
+      TryFocus (FSendFileDialog);
     except
     end;
   end;
@@ -2327,7 +2319,7 @@ begin
           end else begin
             S := '';
           end;
-          SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 3, Integer(Pointer(S)));
+          SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 3, LPARAM (Pointer(S)));
         end;
 
         if (All) or (UnackChanged) then begin
@@ -2341,7 +2333,7 @@ begin
           end else begin
             S := Format ('%d', [I]);
           end;
-          SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 4, Integer(Pointer(S)));
+          SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 4, LPARAM (Pointer(S)));
         end;
 
         if (All) or (FrackChanged) then begin
@@ -2355,7 +2347,7 @@ begin
               S := Format ('F%d', [I]);
             end;
           end;
-          SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 5, Integer(Pointer(S)));
+          SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 5, LPARAM (Pointer(S)));
         end;
 
         if (All) or (MaxframeChanged) then begin
@@ -2365,7 +2357,7 @@ begin
           end else begin
             S := Format ('M%d', [I]);
           end;
-          SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 6, Integer(Pointer(S)));
+          SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 6, LPARAM (Pointer(S)));
         end;
 
         if (All) or (Ax25stateChanged) then begin
@@ -2394,7 +2386,7 @@ begin
 
           end;
 
-          SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 7, Integer(Pointer(S)));
+          SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 7, LPARAM (Pointer(S)));
 
         end;
 
@@ -2429,7 +2421,7 @@ begin
 
           end;
 
-          SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 2, Integer(Pointer(S)));
+          SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 2, LPARAM (Pointer(S)));
 
         end;
 
@@ -2441,23 +2433,23 @@ begin
 
         S := '';
         for I := 1 to 6 do begin
-          SendMessage (SyncWindow, WM_SYNC_STATUSLINE, I, Integer(Pointer(S)));
+          SendMessage (SyncWindow, WM_SYNC_STATUSLINE, I, LPARAM (Pointer(S)));
         end;
 
         S := SMonitorCaption;
-        SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 0, Integer(Pointer(S)));
+        SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 0, LPARAM (Pointer(S)));
 
         S := Config.UIDestination;
-        SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 7, Integer(Pointer(S)));
+        SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 7, LPARAM (Pointer(S)));
 
         S := Config.UIMyCall;
-        SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 8, Integer(Pointer(S)));
+        SendMessage (SyncWindow, WM_SYNC_STATUSLINE, 8, LPARAM (Pointer(S)));
 
       end else begin
 
         S := '';
         for I := 1 to 8 do begin
-          SendMessage (SyncWindow, WM_SYNC_STATUSLINE, I, Integer(Pointer(S)));
+          SendMessage (SyncWindow, WM_SYNC_STATUSLINE, I, LPARAM (Pointer(S)));
         end;
 
       end;

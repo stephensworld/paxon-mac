@@ -90,7 +90,7 @@ begin
   try
     if (Subscribers.IndexOf (Subscriber) < 0) then begin
       Subscribers.Add (Subscriber);
-      DebOut (self, MethodName, 'Subscribe ' + IntTohex (Integer(Pointer(Subscriber)), 8));
+      DebOut (self, MethodName, 'Subscribe ' + IntTohex (PtrUInt (Pointer(Subscriber)), 8));
     end;
   finally
     CriticalSection.Leave;
@@ -108,9 +108,9 @@ begin
   try
     I := Subscribers.Remove (Subscriber);
     if (I >= 0) then begin
-      DebOut (self, MethodName, 'Unsubscribed ' + IntTohex (Integer(Pointer(Subscriber)), 8));
+      DebOut (self, MethodName, 'Unsubscribed ' + IntTohex (PtrUInt (Pointer(Subscriber)), 8));
     end else begin
-      DebOut (self, MethodName, 'Not unsubscribed ' + IntTohex (Integer(Pointer(Subscriber)), 8));
+      DebOut (self, MethodName, 'Not unsubscribed ' + IntTohex (PtrUInt (Pointer(Subscriber)), 8));
     end;
   finally
     CriticalSection.Leave;

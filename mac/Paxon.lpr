@@ -103,7 +103,8 @@ uses
   MLCBRB,
   PageControlUlf,
   PanelUlfU,
-  RicheditPaxonU;
+  RicheditPaxonU,
+  PaxFormCheck;
 
 
 
@@ -112,6 +113,12 @@ uses
 
 
 begin
+
+  if (GetEnvironmentVariable ('PAXON_CHECKFORMS') <> '') then begin
+    Forms.Application.Initialize;
+    {$I checkforms.inc}
+    Halt (0);
+  end;
 
   // Initialize the main thread for COM/OLE (ShellExecute, structured storage of the
   // station database, drag & drop). Previously ComObj did this as a side effect via ComServ.
@@ -135,6 +142,8 @@ begin
       raise;
     end;
   end;
+
+  InstallSnapshot;
 
   try
     Forms.Application.Run;

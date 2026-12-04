@@ -92,6 +92,8 @@ function    ToAir (const S: String): String;
 function    AirToUTF8 (const S: String): String;
 // Windows-1252 to the DOS code page 437, byte by byte (Src and Dst may be the same)
 procedure   CharToOem (Src, Dst: PChar);
+// Gives the control the focus if that is possible now (its form is shown); never raises
+procedure   TryFocus (C: TWinControl);
 function    IsPositiveResult (ModalResult: TModalResult): Boolean;
 function    MessageBeep (Kind: Cardinal): Boolean;
 // Upper case in place; the text is one byte per character (Windows-1252)
@@ -106,7 +108,7 @@ procedure   LoadImageStrip (List: TCustomImageList; const ResName: String; Image
 implementation
 
 uses
-  BaseUnix, FileUtil, LazFileUtils, LazUTF8, LConvEncoding;
+  BaseUnix, FileUtil, LazFileUtils, LazUTF8, LConvEncoding, LResources, ComCtrls;
 
 threadvar
   LastErr: Integer;
@@ -443,6 +445,7 @@ var
   I: Integer;
 begin
   List.Clear;
+  if (List.AllocBy < 1) then List.AllocBy := 4;
   List.Width := ImageWidth;
   List.Height := ImageHeight;
   Strip := TBitmap.Create;
@@ -533,6 +536,20 @@ begin
     Inc (Dst);
   end;
   Dst^ := #0;
+end;
+
+
+procedure   TryFocus (C: TWinControl);
+var
+  Form: TCustomForm;
+begin
+  if (C = nil) then exit;
+  Form := GetParentForm (C);
+  if (Form = nil) or (not Form.Visible) then exit;
+  try
+    if (C.CanFocus) then C.SetFocus;
+  except
+  end;
 end;
 
 
@@ -807,6 +824,18 @@ end;
 initialization
 
   RegisterClass (TApplicationEvents);
+  RegisterClass (TPage);
+
+  // Properties of the VCL in the form files that the LCL does not have
+  RegisterPropertyToSkip (TCustomForm, 'TextHeight', 'VCL', '');
+  RegisterPropertyToSkip (TCustomForm, 'OldCreateOrder', 'VCL', '');
+  RegisterPropertyToSkip (TCustomForm, 'PrintScale', 'VCL', '');
+  RegisterPropertyToSkip (TControl, 'DesignSize', 'VCL', '');
+  RegisterPropertyToSkip (TControl, 'IsControl', 'VCL', '');
+  RegisterPropertyToSkip (TControl, 'Ctl3D', 'VCL', '');
+  RegisterPropertyToSkip (TControl, 'ParentCtl3D', 'VCL', '');
+  RegisterPropertyToSkip (TControl, 'Locked', 'VCL', '');
+  RegisterPropertyToSkip (TCustomListView, 'FullDrag', 'VCL', '');
 
   QueueLock := SyncObjs.TCriticalSection.Create;
   Queues := TList.Create;
