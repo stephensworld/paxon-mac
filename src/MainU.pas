@@ -1009,7 +1009,10 @@ begin
       Settings := TSettingsForm.Create (self);
     end;
   except
-    Settings := nil;
+    on E: Exception do begin
+      ShowUnhandledException (E, ClassName, 'ActionSettings');
+      Settings := nil;
+    end;
   end;
   if (assigned (Settings)) then begin
     Settings.Show;

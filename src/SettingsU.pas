@@ -19,7 +19,7 @@ interface
 
 
 uses
-  LCLIntf, LCLType, Types, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ComCtrls, ExtCtrls, Buttons, FormU, PanelUlfU, GlobalU;
+  LCLIntf, LCLType, Types, PaxWin, LMessages, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ComCtrls, ExtCtrls, Buttons, FormU, PanelUlfU, GlobalU, PaxCtrls;
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -165,7 +165,7 @@ begin
     TabForm[Index].ClientWidth  := Tab.ClientWidth;
     TabForm[Index].ClientHeight := Tab.ClientHeight;
 
-    Forms.Application.HandleMessage;
+    Forms.Application.ProcessMessages;
 
     result := TabForm[Index].FindNextControl (nil, true, true, false);
 

@@ -836,6 +836,7 @@ initialization
   RegisterPropertyToSkip (TControl, 'ParentCtl3D', 'VCL', '');
   RegisterPropertyToSkip (TControl, 'Locked', 'VCL', '');
   RegisterPropertyToSkip (TCustomListView, 'FullDrag', 'VCL', '');
+  RegisterPropertyToSkip (TPage, 'Caption', 'VCL', '');
 
   QueueLock := SyncObjs.TCriticalSection.Create;
   Queues := TList.Create;

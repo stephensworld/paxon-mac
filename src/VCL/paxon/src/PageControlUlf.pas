@@ -18,7 +18,7 @@ interface
 
 
 uses
-  SysUtils, Classes, Controls, ComCtrls;
+  SysUtils, Classes, Controls, ComCtrls, PaxCtrls;
 
 
 type

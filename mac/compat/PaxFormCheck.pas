@@ -33,11 +33,23 @@ type
   TSnapshot = class
     Timer: TTimer;
     Path: String;
+    Ticks: Integer;
     procedure   Tick (Sender: TObject);
+    procedure   RunAction (Data: PtrInt);
   end;
 
 var
   Snapshot: TSnapshot = nil;
+
+
+procedure   TSnapshot.RunAction (Data: PtrInt);
+// PAXON_ACTION=<name of an action of the main form>: executed once, to look at its dialog
+var
+  C: TComponent;
+begin
+  C := Application.MainForm.FindComponent (GetEnvironmentVariable ('PAXON_ACTION'));
+  if (C is TBasicAction) then TBasicAction (C).Execute else WriteLn (StdErr, 'ACTION not found');
+end;
 
 
 procedure   TSnapshot.Tick (Sender: TObject);
@@ -47,6 +59,8 @@ var
   Png: TPortableNetworkGraphic;
   F: TCustomForm;
 begin
+  Inc (Ticks);
+  if (Ticks = 1) and (GetEnvironmentVariable ('PAXON_ACTION') <> '') then Application.QueueAsyncCall (RunAction, 0);
   for I := 0 to Screen.FormCount - 1 do begin
     F := Screen.Forms[I];
     if (not F.Visible) then continue;
