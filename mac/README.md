@@ -13,6 +13,12 @@ Benötigt werden Free Pascal 3.2.2 und ein Lazarus-Quellbaum mit gebautem
 
 Das Ergebnis liegt in `mac/build/Paxon.app`.
 
+Für App Store Connect wird außerdem Xcode benötigt (`xcode-select` auf Xcode.app):
+`build.sh` trägt die SDK-Version des installierten Xcode in `LC_BUILD_VERSION`
+ein (Mindestversion 11.0; gelinkt wird weiter gegen das SDK, das FPC wählt),
+`make-app.sh` ergänzt die Info.plist um die Xcode-Schlüssel (`DTSDKName`,
+`DTXcode` usw.), alles zur Bauzeit ermittelt.
+
 ## Signieren und Sandbox
 
 `mac/make-app.sh` signiert ohne weitere Angaben ad hoc. Mit Umgebungsvariablen:

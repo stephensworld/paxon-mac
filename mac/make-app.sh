@@ -41,6 +41,26 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp build/Paxon "$APP/Contents/MacOS/Paxon"
 /usr/bin/strip "$APP/Contents/MacOS/Paxon"
+
+# SDK- und Xcode-Angaben zur Bauzeit (für LC_BUILD_VERSION und Info.plist)
+MINOS=11.0
+SDKVER=$(xcrun --sdk macosx --show-sdk-version 2>/dev/null)
+SDKBUILD=$(xcrun --sdk macosx --show-sdk-build-version 2>/dev/null)
+PLATVER=$(xcrun --sdk macosx --show-sdk-platform-version 2>/dev/null)
+XCVER=$(xcodebuild -version 2>/dev/null | awk '/^Xcode /{print $2; exit}')
+XCBUILD=$(xcodebuild -version 2>/dev/null | awk '/^Build version /{print $3; exit}')
+OSBUILD=$(sw_vers -buildVersion)
+[ -n "$SDKVER" ] && [ -n "$SDKBUILD" ] && [ -n "$XCVER" ] && [ -n "$XCBUILD" ] ||
+  { echo "make-app.sh: Xcode/SDK nicht ermittelbar (xcode-select auf Xcode.app setzen)" >&2; exit 1; }
+[ -n "$PLATVER" ] || PLATVER=$SDKVER
+# DTXcode wie Xcode: 16.2 -> 1620, 16.2.1 -> 1621
+DTXCODE=$(echo "$XCVER" | awk -F. '{printf "%02d%d%d", $1, $2, $3}')
+# Falls der Linker die SDK-Version nicht gesetzt hat: nachträglich eintragen
+if ! /usr/bin/vtool -show-build "$APP/Contents/MacOS/Paxon" | grep -Eq "^ *sdk $SDKVER\$"; then
+  /usr/bin/vtool -set-build-version macos "$MINOS" "$SDKVER" -replace \
+    -output "$APP/Contents/MacOS/Paxon.tmp" "$APP/Contents/MacOS/Paxon" || exit 1
+  mv "$APP/Contents/MacOS/Paxon.tmp" "$APP/Contents/MacOS/Paxon"
+fi
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 cp ../LICENSE.md "$APP/Contents/Resources/LICENSE.md"
 cp ../src/VCL/tbxthemes/LICENSE "$APP/Contents/Resources/LICENSE-TBX.txt"
@@ -74,7 +94,17 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleIconFile</key><string>Paxon</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
   <key>ITSAppUsesNonExemptEncryption</key><false/>
-  <key>LSMinimumSystemVersion</key><string>11.0</string>
+  <key>LSMinimumSystemVersion</key><string>$MINOS</string>
+  <key>CFBundleSupportedPlatforms</key><array><string>MacOSX</string></array>
+  <key>DTCompiler</key><string>com.apple.compilers.llvm.clang.1_0</string>
+  <key>DTPlatformName</key><string>macosx</string>
+  <key>DTPlatformVersion</key><string>$PLATVER</string>
+  <key>DTPlatformBuild</key><string>$SDKBUILD</string>
+  <key>DTSDKName</key><string>macosx$SDKVER</string>
+  <key>DTSDKBuild</key><string>$SDKBUILD</string>
+  <key>DTXcode</key><string>$DTXCODE</string>
+  <key>DTXcodeBuild</key><string>$XCBUILD</string>
+  <key>BuildMachineOSBuild</key><string>$OSBUILD</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSQuitAlwaysKeepsWindows</key><false/>
   <key>NSHumanReadableCopyright</key><string>Copyright 1996-2026 Ulf Haueisen. Inoffizielle macOS-Portierung. MIT-Lizenz.</string>
